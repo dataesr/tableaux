@@ -3,55 +3,53 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useSearchParams } from "react-router-dom";
-// import Callout from "../../../../../../../components/callout.js";
 import ChartFooter from "../../../../../../../components/chart-footer/index.js";
 import ChartWrapper from "../../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../../components/charts-skeletons/default";
-import { getI18nLabel } from "../../../../../../../utils.js";
 import { EPChartsSources } from "../../../../../config.js";
 import i18nGlobal from "../../../../../i18n-global.json";
 import i18nLocal from "./i18n.json";
 import optionsCoordinationNumber from "./options-coordination_number";
 import optionCoordinationNumberSuccessRate from "./options-coordination_number-succes-rate";
 import { getData } from "./query";
-import { readingKey, renderDataTableCoordination, renderDataTableCoordinationSuccessRate, useGetParams } from "./utils";
+import { comment, readingKey, renderDataTableCoordination, renderDataTableCoordinationSuccessRate, useGetParams } from "./utils";
 
 export default function FundingRankingCoordination() {
   const [searchParams] = useSearchParams();
   const currentLang = searchParams.get("language") || "fr";
   const [sortBy, setSortBy] = useState("winning");
-  const params = useGetParams()
-  const i18n = { ...i18nGlobal, ...i18nLocal }
+  const params = useGetParams();
 
-  const chartId = "fundingRankingCoordination";
-  const { data: response, isLoading } = useQuery({
-    queryKey: [chartId, params],
-    queryFn: () => getData(params),
-  });
-
-  if (isLoading || !response) return <DefaultSkeleton />;
-  // Tableau des pays : la route renvoie soit [...] soit { data: [...], level }
-  const data = response.data;
+  const i18n = { ...i18nGlobal, ...i18nLocal };
+  function getI18nLabel(key) {
+    return i18n[key][currentLang];
+  }
 
   const configChart2a = {
     id: "fundingRankingCoordination",
     integrationURL: `/integration?chart_id=FundingRankingCoordination&${params}`,
-    title: getI18nLabel(i18n, "configChart2a-title", currentLang),
+    title: getI18nLabel("configChart2a-title"),
   };
 
   const configChart2b = {
     id: "fundingRankingCoordinationSuccessRate",
     integrationURL: `/integration?chart_id=FundingRankingCoordination&${params}`,
-    title: getI18nLabel(i18n, "configChart2b-title", currentLang),
+    title: getI18nLabel("configChart2b-title"),
   };
 
-  const prepareData = (data, sortKey) => {
+  // response : { data: [...pays], level }
+  const { data: response, isLoading } = useQuery({
+    queryKey: ["fundingRankingCoordination", params],
+    queryFn: () => getData(params),
+  });
+
+  if (isLoading || !response) return <DefaultSkeleton />;
+
+  const data = response.data ?? [];
+
+  const prepareData = (data) => {
+    const sortKey = sortBy === "submitted" ? "total_coordination_number_evaluated" : "total_coordination_number_successful";
     data.sort((a, b) => b[sortKey] - a[sortKey]);
-    if (sortBy === "submitted") {
-      data.sort((a, b) => b.total_coordination_number_evaluated - a.total_coordination_number_evaluated);
-    } else {
-      data.sort((a, b) => b.total_coordination_number_successful - a.total_coordination_number_successful);
-    }
     // Add selected country if it is not in the top 10
     const dataToReturn = data.slice(0, 10);
     const selectedCountry = searchParams.get("country_code");
@@ -71,7 +69,7 @@ export default function FundingRankingCoordination() {
       <Row>
         <Col>
           <Title as="h2" look="h4">
-            {getI18nLabel(i18n, "title", currentLang)}
+            {getI18nLabel("title")}
           </Title>
           {/* <Callout className="callout-style">
             Ce graphique présente le classement des pays en fonction du nombre de coordinations de projets européens déposés et lauréats. Les coordinations représentent le rôle principal dans un projet européen. La barre bleue indique le nombre de
@@ -84,12 +82,12 @@ export default function FundingRankingCoordination() {
       <Row>
         <Col>
           <fieldset className="fr-mb-2w">
-            <legend>{getI18nLabel(i18n, "sort-by", currentLang)}</legend>
+            <legend>{getI18nLabel("sort-by")}</legend>
             <Radio
               checked={sortBy === "submitted"}
               className="fr-mb-1w"
               defaultValue="submitted"
-              label={getI18nLabel(i18n, "sort-by-submitted-projects", currentLang)}
+              label={getI18nLabel("sort-by-submitted-projects")}
               name="FundingRankingCoordination-radio"
               onChange={(e) => {
                 setSortBy((e.target as HTMLInputElement).value);
@@ -99,7 +97,7 @@ export default function FundingRankingCoordination() {
               checked={sortBy === "winning"}
               className="fr-mb-1w"
               defaultValue="winning"
-              label={getI18nLabel(i18n, "sort-by-winning-projects", currentLang)}
+              label={getI18nLabel("sort-by-winning-projects")}
               name="FundingRankingCoordination-radio"
               onChange={(e) => {
                 setSortBy((e.target as HTMLInputElement).value);
@@ -112,34 +110,19 @@ export default function FundingRankingCoordination() {
         <Col xs={12}>
           <ChartWrapper
             config={configChart2a}
-            options={optionsCoordinationNumber(prepareData(data, "total_coordination_number_successful"), currentLang)}
-            renderData={() => renderDataTableCoordination(prepareData(data, "total_coordination_number_successful"), currentLang, searchParams.get("country_code") ?? null)}
+            options={optionsCoordinationNumber(prepareData(data), currentLang)}
+            renderData={() => renderDataTableCoordination(prepareData(data), currentLang, searchParams.get("country_code") ?? null)}
           />
         </Col>
         <Col xs={12}>
           <ChartWrapper
             config={configChart2b}
-            options={optionCoordinationNumberSuccessRate(prepareData(data, "total_coordination_number_successful"), currentLang)}
-            renderData={() => renderDataTableCoordinationSuccessRate(prepareData(data, "total_coordination_number_successful"), currentLang, searchParams.get("country_code") ?? null)}
+            options={optionCoordinationNumberSuccessRate(prepareData(data), currentLang)}
+            renderData={() => renderDataTableCoordinationSuccessRate(prepareData(data), currentLang, searchParams.get("country_code") ?? null)}
           />
         </Col>
         <Col xs={12} md={12} className="chart-footer">
-          <ChartFooter
-            comment={{
-              fr: (
-                <>
-                  Ce graphique compare les taux de succès des pays qui coordonnent le plus de projets.
-                </>
-              ),
-              en: (
-                <>
-                  This chart compares the success rates of the countries that coordinate the most projects.
-                </>
-              ),
-            }}
-            readingKey={readingKey(data)}
-            sources={EPChartsSources}
-          />
+          <ChartFooter comment={comment(response)} readingKey={readingKey(response)} sources={EPChartsSources} />
         </Col>
       </Row>
     </Container>

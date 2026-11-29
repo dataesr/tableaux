@@ -23,6 +23,18 @@
     "fr": "Taux de succès individuel des participants",
     "en": "Participant level success rate"
   },
+  "evaluated-involved": {
+    "fr": "Candidats",
+    "en": "Applicants"
+  },
+  "successful-involved": {
+    "fr": "Participants",
+    "en": "Participants"
+  },
+  "yAxis-title": {
+    "fr": "Nombre de candidats et de participants",
+    "en": "Number of applicants and participants"
+  },
   "evaluated-projects": {
     "fr": "Projets évalués",
     "en": "Evaluated projects"
@@ -38,5 +50,19 @@
   "average-success-rate": {
     "fr": "Taux de succès moyen",
     "en": "Average success rate"
+  },
+  "comment": {
+    "fr": "Le premier graphique présente, {selectedText}, le positionnement du pays sélectionné par rapport aux autres pays en fonction du nombre de candidats et participants et le second compare le taux de succès individuel du pays sélectionné avec la moyenne de tous les pays.",
+    "en": "The first chart shows, {selectedText}, the position of the selected country relative to the other countries based on number of the applicants and the participants, and the second compares the selected country's success rate with the all countries average."
+  },
+  "readingKey": {
+    "sameRank": {
+      "fr": "{levelPrefix} **{country}** arrive en **{rankEvaluated}** position en nombre de candidats (**{evaluated}**) et de participants (**{successful}**), soit un taux de succès de **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for both the number of applicants (**{evaluated}**) and the number of participants (**{successful}**), a participant-level success rate of **{rate}**."
+    },
+    "differentRank": {
+      "fr": "{levelPrefix} **{country}** arrive en **{rankEvaluated}** position en nombre de candidats (**{evaluated}**) et en **{rankSuccessful}** position en nombre de participants (**{successful}**), soit un taux de succès de **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for the number of applicants (**{evaluated}**) and **{rankSuccessful}** for the number of participants (**{successful}**), a participant-level success rate of **{rate}**."
+    }
   }
 }

@@ -1,8 +1,16 @@
 import { useSearchParams } from "react-router-dom";
 
 import { getI18nLabel } from "../../../../../../../utils";
+import { formatNumberLang } from "../../../../../../../utils/format";
 import i18n from "../../../../../i18n-global.json";
+import { fillPlaceholders, renderBold } from "../../../../../utils/levelsGet";
 import { isEjoParam } from "../../../../../utils/params";
+import i18nLocal from "./i18n.json";
+// levels-text.tsx est dans pages/positioning (ce graph est rangé dans charts/<dossier>/<graph>)
+import { getLevelFromResponse, getLevelText, getSelectedText } from "../../../levels-text";
+import { getCountryNameWithArticle } from "../../../../../utils/country-mapping";
+
+type Lang = "fr" | "en";
 
 export function useGetParams() {
   const [searchParams] = useSearchParams();
@@ -49,10 +57,38 @@ export function useGetParams() {
     params.push(isEjoParam());
   }
 
-  return params.join("&");
+  return params.filter((item) => !!item).join("&");
 }
 
-export function readingKey(data) {
+const upperFirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// Début de phrase avec le niveau : "Dans le pilier Excellence scientifique," (rien si aucun niveau)
+function getLevelPrefix(response, lang: Lang): string {
+  const { level, name, count } = getLevelFromResponse(response);
+  if (!level) return "";
+  return `${upperFirst(getLevelText({ level, lang, name, count }))},`;
+}
+
+// Commentaire du graph : "Ce graphique compare, pour le pilier sélectionné, …"
+// response : réponse de l'API { data, level }
+export function comment(response) {
+  const { level, count } = getLevelFromResponse(response);
+  const build = (lang: Lang) => <>{fillPlaceholders(i18nLocal.comment[lang], { selectedText: getSelectedText(level, lang, count) })}</>;
+  return { fr: build("fr"), en: build("en") };
+}
+
+// Suffixe ordinal : 1ère / 2ème (fr), 1st / 2nd / 3rd / 4th (en)
+const getOrdinal = (rank: number, lang: Lang) => {
+  if (lang === "fr") return rank === 1 ? "ère" : "ème";
+  if (rank === 1) return "st";
+  if (rank === 2) return "nd";
+  if (rank === 3) return "rd";
+  return "th";
+};
+
+// response : réponse de l'API { data, level }
+export function readingKey(response) {
+  const data = response?.data;
   if (!data || data.length === 0) {
     return {
       fr: <></>,
@@ -60,82 +96,35 @@ export function readingKey(data) {
     };
   }
 
-  // Prendre le premier pays de la liste
+  // Premier pays de la liste
   const firstCountry = data[0];
+  const key = firstCountry.rank_coordination_number_evaluated === firstCountry.rank_coordination_number_successful ? "sameRank" : "differentRank";
 
-  // Fonction pour obtenir le suffixe ordinal
-  const getOrdinal = (rank, lang) => {
-    if (lang === "fr") {
-      return rank === 1 ? "ère" : "ème";
+  const build = (lang: Lang) => {
+    // "Dans le pilier XXX," ou "" si aucun niveau
+    const levelPrefix = getLevelPrefix(response, lang);
+
+    // Nom du pays avec article : "L'Allemagne"
+    let country = getCountryNameWithArticle(firstCountry.id, lang);
+    if (levelPrefix) {
+      // Article en minuscule en milieu de phrase ("Dans le pilier XXX, l'Allemagne…")
+      country = country.replace(/^(Le |La |Les |L')/, (m) => m.toLowerCase());
     }
-    if (rank === 1) return "st";
-    if (rank === 2) return "nd";
-    if (rank === 3) return "rd";
-    return "th";
+
+    const text = fillPlaceholders(i18nLocal.readingKey[key][lang], {
+      levelPrefix,
+      country,
+      rankEvaluated: `${firstCountry.rank_coordination_number_evaluated}${getOrdinal(firstCountry.rank_coordination_number_evaluated, lang)}`,
+      rankSuccessful: `${firstCountry.rank_coordination_number_successful}${getOrdinal(firstCountry.rank_coordination_number_successful, lang)}`,
+      evaluated: formatNumberLang(firstCountry.total_coordination_number_evaluated, lang),
+      successful: formatNumberLang(firstCountry.total_coordination_number_successful, lang),
+      rate: `${(firstCountry.ratio_coordination_number ?? 0).toFixed(1)}${lang === "fr" ? " %" : "%"}`,
+    });
+    // trim : retire l'espace de début quand il n'y a pas de niveau
+    return renderBold(upperFirst(text.trim()));
   };
 
-  return {
-    fr: (
-      <>
-        {firstCountry.rank_coordination_number_evaluated === firstCountry.rank_coordination_number_successful ? (
-          <>
-            Le pays <strong>{firstCountry.name_fr}</strong> se place en{" "}
-            <strong>
-              {firstCountry.rank_coordination_number_evaluated}
-              {getOrdinal(firstCountry.rank_coordination_number_evaluated, "fr")}
-            </strong>{" "}
-            position pour la coordination de projets évalués (<strong>{firstCountry.total_coordination_number_evaluated}</strong>) et de projets lauréats (<strong>{firstCountry.total_coordination_number_successful}</strong>). Son
-            taux de succès des coordinations de projets est de <strong>{firstCountry?.ratio_coordination_number?.toFixed(1)}%</strong>.
-          </>
-        ) : (
-          <>
-            Le pays <strong>{firstCountry.name_fr}</strong> se place en{" "}
-            <strong>
-              {firstCountry.rank_coordination_number_evaluated}
-              {getOrdinal(firstCountry.rank_coordination_number_evaluated, "fr")}
-            </strong>{" "}
-            position pour la coordination de projets évalués (<strong>{firstCountry.total_coordination_number_evaluated}</strong>) et en {" "}
-            <strong>
-              {firstCountry.rank_coordination_number_successful}
-              {getOrdinal(firstCountry.rank_coordination_number_successful, "fr")}
-            </strong>{" "}
-            position pour la coordination de projets lauréats (<strong>{firstCountry.total_coordination_number_successful}</strong>). Son
-            taux de succès des coordinations de projets est de <strong>{firstCountry?.ratio_coordination_number?.toFixed(1)}%</strong>.
-          </>
-        )}
-      </>
-    ),
-    en: (
-      <>
-        {firstCountry.rank_coordination_number_evaluated === firstCountry.rank_coordination_number_successful ? (
-          <>
-            <strong>{firstCountry.name_en}</strong> ranks{" "}
-            <strong>
-              {firstCountry.rank_coordination_number_evaluated}
-              {getOrdinal(firstCountry.rank_coordination_number_evaluated, "en")}
-            </strong>{" "}
-            for both evaluated project coordinations (<strong>{firstCountry.total_coordination_number_evaluated}</strong>) and successful project coordinations (<strong>{firstCountry.total_coordination_number_successful}</strong>).{" "}
-            Its success rate of project coordinations is <strong>{firstCountry?.ratio_coordination_number?.toFixed(1)}%</strong>.
-          </>
-        ) : (
-          <>
-            <strong>{firstCountry.name_en}</strong> ranks{" "}
-            <strong>
-              {firstCountry.rank_coordination_number_evaluated}
-              {getOrdinal(firstCountry.rank_coordination_number_evaluated, "en")}
-            </strong>{" "}
-            for evaluated project coordinations (<strong>{firstCountry?.total_coordination_number_evaluated}</strong>) and{" "}
-            <strong>
-              {firstCountry.rank_coordination_number_successful}
-              {getOrdinal(firstCountry?.rank_coordination_number_successful, "en")}
-            </strong>{" "}
-            for successful project coordinations (<strong>{firstCountry?.total_coordination_number_successful}</strong>). Its
-            coordination success rate is <strong>{firstCountry?.ratio_coordination_number?.toFixed(1)}%</strong>.
-          </>
-        )}
-      </>
-    ),
-  };
+  return { fr: build("fr"), en: build("en") };
 }
 
 export function renderDataTableCoordination(data, currentLang, selectedCountryCode) {
@@ -182,12 +171,16 @@ export function renderDataTableCoordination(data, currentLang, selectedCountryCo
                   const isSelectedCountry = item.id === selectedCountryCode;
 
                   return (
-                    <tr key={item.id} style={isSelectedCountry ? { fontWeight: "bold" } : undefined} aria-current={isSelectedCountry ? "true" : undefined}>
+                    <tr
+                      key={item.id}
+                      style={isSelectedCountry ? { fontWeight: "bold" } : undefined}
+                      aria-current={isSelectedCountry ? "true" : undefined}
+                    >
                       <th scope="row">{index + 1}</th>
                       <td>{countryName}</td>
-                      <td style={{ textAlign: "right" }}>{item.total_coordination_number_evaluated}</td>
+                      <td style={{ textAlign: "right" }}>{formatNumberLang(item.total_coordination_number_evaluated, currentLang)}</td>
                       <td style={{ textAlign: "right" }}>{item.rank_coordination_number_evaluated}e</td>
-                      <td style={{ textAlign: "right" }}>{item.total_coordination_number_successful}</td>
+                      <td style={{ textAlign: "right" }}>{formatNumberLang(item.total_coordination_number_successful, currentLang)}</td>
                       <td style={{ textAlign: "right" }}>{item.rank_coordination_number_successful}e</td>
                     </tr>
                   );
@@ -203,6 +196,7 @@ export function renderDataTableCoordination(data, currentLang, selectedCountryCo
 
 export function renderDataTableCoordinationSuccessRate(data, currentLang, selectedCountryCode) {
   if (!data || data.length === 0) return null;
+
   // Calculer le taux moyen
   const total = data.reduce((acc, el) => acc + el.ratio_coordination_number, 0);
   const average = total / data.length;

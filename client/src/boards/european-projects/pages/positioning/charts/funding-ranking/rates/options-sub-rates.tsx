@@ -1,10 +1,20 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 
 import { CreateChartOptions } from "../../../../../components/chart-ep";
+import { getI18nLabel } from "../../../../../../../utils";
 import { getCssColor } from "../../../../../../../utils/colors";
+import { formatToPercentLang } from "../../../../../../../utils/format";
+import type { Lang } from "../../../../../utils/levelsGet";
+import { getDisplayType, getLabel, getRankLabel, INDICATORS } from "./utils";
+import i18nLocal from "./i18n.json";
 
-export default function Options(data, currentLang) {
+export default function Options(data, currentLang: Lang, displayType: string = "total_fund_eur") {
   if (!data) return null;
+
+  const { evaluated, successful, rankEvaluated, rankSuccessful } = INDICATORS[getDisplayType(displayType)];
+  const colon = currentLang === "fr" ? " : " : ": ";
+  const shareEvaluated = getLabel(displayType, "share-evaluated", currentLang);
+  const shareSuccessful = getLabel(displayType, "share-successful", currentLang);
 
   const newOptions: HighchartsInstance.Options = {
     legend: {
@@ -18,7 +28,7 @@ export default function Options(data, currentLang) {
       {
         min: 0,
         title: {
-          text: "Part (%)",
+          text: getI18nLabel(i18nLocal, "yAxis", currentLang),
         },
       },
     ],
@@ -34,41 +44,45 @@ export default function Options(data, currentLang) {
     },
     series: [
       {
-        name: "Financements demandés",
+        name: getLabel(displayType, "serie-evaluated", currentLang),
         type: "column",
         color: getCssColor("evaluated-project"),
         data: data.map((item) => ({
           name: item[`name_${currentLang}`],
-          y: parseFloat(item.total_evaluated_ratio),
-          rank_evaluated: item.rank_evaluated,
+          y: Number(item[`${evaluated}_ratio`] ?? 0),
+          rankLabel: getRankLabel(item[rankEvaluated], currentLang),
         })),
         dataLabels: [
           {
             align: "right",
-            format: "{point.rank_evaluated}e",
+            format: "{point.rankLabel}",
           },
         ],
         tooltip: {
-          pointFormat: "Part des financements demandés : <b>{point.y:.1f} %</b>",
+          pointFormatter: function () {
+            return `${shareEvaluated}${colon}<b>${formatToPercentLang(this.y ?? 0, currentLang)}</b>`;
+          },
         },
       },
       {
-        name: "Financements obtenus",
+        name: getLabel(displayType, "serie-successful", currentLang),
         type: "column",
         color: getCssColor("successful-project"),
         data: data.map((item) => ({
           name: item[`name_${currentLang}`],
-          y: parseFloat(item.total_successful_ratio),
-          rank_successful: item.rank_successful,
+          y: Number(item[`${successful}_ratio`] ?? 0),
+          rankLabel: getRankLabel(item[rankSuccessful], currentLang),
         })),
         dataLabels: [
           {
             align: "right",
-            format: "{point.rank_successful}e",
+            format: "{point.rankLabel}",
           },
         ],
         tooltip: {
-          pointFormat: "Part des financements obtenus : <b>{point.y:.1f} %</b>",
+          pointFormatter: function () {
+            return `${shareSuccessful}${colon}<b>${formatToPercentLang(this.y ?? 0, currentLang)}</b>`;
+          },
         },
       },
     ],

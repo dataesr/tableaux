@@ -163,29 +163,36 @@ router
       getSelectedLevel(req.query, collection),
     ]);
 
-    const total_evaluated_all_country = data.reduce(
-      (acc, el) => acc + el.total_evaluated,
-      0,
-    );
-    const total_successful_all_country = data.reduce(
-      (acc, el) => acc + el.total_successful,
-      0,
-    );
+    // Parts de chaque pays dans le total de tous les pays, pour chaque indicateur (demandés / obtenus)
+    // -> champs `${key}_ratio` : total_evaluated_ratio, total_successful_ratio, total_projects_evaluated_ratio...
+    const shareKeys = [
+      "total_evaluated",
+      "total_successful",
+      "total_coordination_number_evaluated",
+      "total_coordination_number_successful",
+      "total_number_involved_evaluated",
+      "total_number_involved_successful",
+      "total_projects_evaluated",
+      "total_projects_successful",
+    ];
+    const totals_all_country = {};
+    shareKeys.forEach((key) => {
+      totals_all_country[key] = data.reduce((acc, el) => acc + el[key], 0);
+    });
 
     const dataWithRatio = data.map((el) => {
+      const shares = {};
+      shareKeys.forEach((key) => {
+        shares[`${key}_ratio`] = totals_all_country[key]
+          ? (el[key] / totals_all_country[key]) * 100
+          : 0;
+      });
       if (el.total_evaluated === 0) {
-        return { ...el, ratio: 0 };
+        return { ...el, ...shares, ratio: 0 };
       }
       return {
         ...el,
-        total_evaluated_ratio: (
-          (el.total_evaluated / total_evaluated_all_country) *
-          100
-        ),
-        total_successful_ratio: (
-          (el.total_successful / total_successful_all_country) *
-          100
-        ),
+        ...shares,
         ratio: (el.total_successful / el.total_evaluated) * 100,
         ratio_coordination_number:
           (el.total_coordination_number_successful /

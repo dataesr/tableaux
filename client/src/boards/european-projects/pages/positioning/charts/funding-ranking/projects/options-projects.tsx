@@ -1,88 +1,94 @@
 import type Highcharts from "highcharts/es-modules/masters/highcharts.src.js";
 
-import { CreateChartOptions } from "../../../../../components/chart-ep";
+import { getI18nLabel, getResponsiveChartHeight } from "../../../../../../../utils";
 import { getCssColor } from "../../../../../../../utils/colors";
-import { getResponsiveChartHeight } from "../../../../../../../utils";
+import { formatNumberLang } from "../../../../../../../utils/format";
+import { CreateChartOptions } from "../../../../../components/chart-ep";
+import i18n from "./i18n.json";
 
-interface DataItem {
-  name_fr: string;
-  name_en: string;
-  total_projects_evaluated: number;
-  total_projects_successful: number;
-  rank_projects_evaluated: number;
-  rank_projects_successful: number;
-}
-
-export default function OptionsProjects(data: DataItem[], currentLang: string): Highcharts.Options | null {
+export default function OptionsProjects(data, currentLang) {
   if (!data) return null;
 
-  const t =
-    currentLang === "fr"
-      ? { axis: "Nombre de projets", tooltip: "Nombre de projets", evaluated: "Projets évalués", successful: "Projets lauréats" }
-      : { axis: "Number of projects", tooltip: "Number of projects", evaluated: "Evaluated projects", successful: "Successful projects" };
+  const label = (key: string) => getI18nLabel(i18n, key, currentLang);
 
   const newOptions: Highcharts.Options = {
     chart: {
-      type: "bar",
       height: getResponsiveChartHeight(data.length),
     },
-    credits: { enabled: false },
     xAxis: {
       type: "category",
     },
-    yAxis: {
-      min: 0,
-      title: {
-        text: t.axis,
+    yAxis: [
+      {
+        min: 0,
+        title: {
+          text: undefined,
+        },
       },
-    },
-    tooltip: {
-      pointFormat: "{series.name} : <b>{point.y}</b>",
-    },
+    ],
     plotOptions: {
-      series: { dataLabels: { enabled: true } },
+      series: {
+        dataLabels: {
+          enabled: true,
+          style: {
+            textOutline: "none",
+          },
+        },
+      },
       bar: {
         groupPadding: 0.2,
         pointPadding: 0.1,
         borderWidth: 0,
         shadow: false,
-        borderRadius: 0,
       },
     },
     series: [
       {
         type: "bar",
-        name: t.evaluated,
+        name: label("evaluated-projects"),
         color: getCssColor("evaluated-project"),
         data: data.map((item) => ({
-          name: item[`name_${currentLang}` as keyof DataItem],
+          label: formatNumberLang(item.total_projects_evaluated, currentLang),
+          name: item[`name_${currentLang}`],
+          rank_evaluated: item.rank_projects_evaluated,
           y: item.total_projects_evaluated,
-          rank_projects_evaluated: item.rank_projects_evaluated,
         })),
         dataLabels: [
           {
             align: "right",
-            format: "{point.rank_projects_evaluated}e",
+            inside: true,
+            format: "{point.rank_evaluated}e",
+            style: { textOutline: "none" },
           },
         ],
-      } as Highcharts.SeriesBarOptions,
+        tooltip: {
+          pointFormat: `${label("evaluated-projects-number")}: <b>{point.label}</b>`,
+        },
+      },
       {
         type: "bar",
-        name: t.successful,
+        name: label("successful-projects"),
         color: getCssColor("successful-project"),
         data: data.map((item) => ({
-          name: item[`name_${currentLang}` as keyof DataItem],
+          label: formatNumberLang(item.total_projects_successful, currentLang),
+          name: item[`name_${currentLang}`],
+          rank_successful: item.rank_projects_successful,
           y: item.total_projects_successful,
-          rank_projects_successful: item.rank_projects_successful,
         })),
         dataLabels: [
           {
             align: "right",
-            format: "{point.rank_projects_successful}e",
+            inside: true,
+            format: "{point.rank_successful}e",
+            style: { textOutline: "none" },
           },
         ],
-      } as Highcharts.SeriesBarOptions,
+        tooltip: {
+          pointFormat: `${label("successful-projects-number")}: <b>{point.label}</b>`,
+        },
+      },
     ],
   };
+
   return CreateChartOptions("bar", newOptions);
 }

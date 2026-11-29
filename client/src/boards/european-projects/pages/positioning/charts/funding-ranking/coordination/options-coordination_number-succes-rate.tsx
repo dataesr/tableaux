@@ -2,25 +2,24 @@ import type Highcharts from "highcharts/es-modules/masters/highcharts.src.js";
 
 import { getResponsiveChartHeight } from "../../../../../../../utils";
 import { getCssColor } from "../../../../../../../utils/colors";
+import { formatToPercentLang } from "../../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../../components/chart-ep";
+import { getI18nLabel } from "../../../../../../../utils";
+import i18n from "./i18n.json";
 
 interface DataItem {
   name: string;
   ratio_coordination_number: number;
 }
 
-export default function optionCoordinationNumberSuccessRate(data: DataItem[], currentLang: string = "fr"): Highcharts.Options | null {
+export default function optionCoordinationNumberSuccessRate(data: DataItem[], currentLang): Highcharts.Options | null {
   if (!data) return null;
 
   // average ratio
   const total = data.reduce((acc, el) => acc + el.ratio_coordination_number, 0);
   const average = total / data.length;
 
-  const translations = {
-    fr: { successRate: "Taux de succès", average: "Moyenne", successRateLabel: "Taux de succès des coordinations de projets" },
-    en: { successRate: "Success rate", average: "Average", successRateLabel: "Success rate of project coordinations" },
-  };
-  const t = translations[currentLang as keyof typeof translations] || translations.en;
+  const label = (key: string) => getI18nLabel(i18n, key, currentLang);
 
   const newOptions: Highcharts.Options = {
     chart: {
@@ -32,7 +31,7 @@ export default function optionCoordinationNumberSuccessRate(data: DataItem[], cu
     yAxis: {
       plotLines: [
         {
-          color: getCssColor("average-success-rate-color"),
+          color: getCssColor("cumulative-success-rate-color"),
           width: 4,
           value: average,
           zIndex: 4,
@@ -41,12 +40,12 @@ export default function optionCoordinationNumberSuccessRate(data: DataItem[], cu
       ],
       min: 0,
       title: {
-        text: `${t.successRate} %`,
+        text: undefined,
       },
     },
     tooltip: {
       formatter: function (this: any) {
-        return `${this.point.name}<br/>${t.successRate} : <b>${this.point.y.toFixed(1)}%</b><br/><br/>${t.average} : <b>${average.toFixed(1)}%</b>`;
+        return `<b>${this.point.name}</b><br/>${label("configChart2b-title")} : <b>${formatToPercentLang(this.point.y, currentLang)}</b><br/><br/>${label("average-success-rate")} : <b>${formatToPercentLang(average, currentLang)}</b>`;
       },
     },
     plotOptions: {
@@ -62,7 +61,7 @@ export default function optionCoordinationNumberSuccessRate(data: DataItem[], cu
     series: [
       {
         type: "bar",
-        name: t.successRateLabel,
+        name: `${label("configChart2b-title")} (%)`,
         color: getCssColor("success-rate"),
         data: data.map((item) => ({
           name: item[`name_${currentLang}`],

@@ -1,25 +1,27 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Col, Container, Radio, Row } from "@dataesr/dsfr-plus";
+import { useSearchParams } from "react-router-dom";
 
 import { getData } from "./query";
-import { useGetParams, renderDataTable } from "./utils";
+import { comment, getDisplayType, getLabel, INDICATORS, readingKey, renderDataTable, useGetParams } from "./utils";
 import optionsSubRates from "./options-sub-rates";
 import ChartWrapper from "../../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../../components/charts-skeletons/default";
-import { useSearchParams } from "react-router-dom";
+import { getI18nLabel } from "../../../../../../../utils";
 
 import { EPChartsSources } from "../../../../../config.js";
 
-import i18nGlobal from "../../../../../i18n-global.json";
 import i18nLocal from "./i18n.json";
 // import Callout from "../../../../../../../components/callout.js";
-import { readingKey } from "./utils.js";
 
 export default function FundingRankingRates() {
   const [searchParams] = useSearchParams();
   const { params, currentLang } = useGetParams();
-  const [sortBy, setSortBy] = useState("secured");
+  const [sortBy, setSortBy] = useState("successful");
+
+  // Indicateur affiché : seuls les financements sont traités pour l'instant (cf. INDICATORS dans utils et charts dans i18n.json)
+  const displayType = getDisplayType("total_fund_eur");
 
   const chartId = "fundingRankingRates";
   const { data: response, isLoading } = useQuery({
@@ -31,84 +33,67 @@ export default function FundingRankingRates() {
 
   const data = response.data ?? [];
 
-  const configChartFundingRankingSubRates = {
-    id: chartId,
-    title: {
-      fr: "Part des financements demandés et obtenus par les principaux pays bénéficiaires (M€)",
-      en: "Share of funding requested and secured by top beneficiary countries (M€)",
-    },
-    comment: {
-      fr: (
-        <>
-          Ce graphique présente la part de chaque pays dans l’ensemble des financements demandés et obtenus par les participants de tous les pays.
-        </>
-      ),
-      en: (
-        <>
-          This chart shows each country's share of all funding requested and secured by participants from all countries.
-        </>
-      ),
-    },
-    readingKey: readingKey(data, currentLang),
-    sources: EPChartsSources,
-    integrationURL: `/integration?chart_id=${chartId}&${params}`,
-  };
-
-  const prepareData = (data, sortKey) => {
-    data.sort((a, b) => b[sortKey] - a[sortKey]);
-    if (sortBy === "requested") {
-      data.sort((a, b) => b.total_evaluated - a.total_evaluated);
-    } else {
-      data.sort((a, b) => b.total_successful - a.total_successful);
-    }
-    // Add selected country if it is not in the top 10
-    const dataToReturn = data.slice(0, 10);
+  // Tri selon l'indicateur (demandés / obtenus), puis ajout du pays sélectionné s'il n'est pas dans le top 10
+  const prepareData = (data) => {
+    const { evaluated, successful } = INDICATORS[displayType];
+    const sortKey = sortBy === "evaluated" ? evaluated : successful;
+    // Copie avant tri pour ne pas modifier le cache de react-query
+    const sortedData = [...data].sort((a, b) => b[sortKey] - a[sortKey]);
+    const dataToReturn = sortedData.slice(0, 10);
     const selectedCountry = searchParams.get("country_code");
     if (selectedCountry) {
-      const pos = data.findIndex((item) => item.id === selectedCountry);
-      if (pos >= 10 && pos !== -1) {
+      const pos = sortedData.findIndex((item) => item.id === selectedCountry);
+      if (pos >= 10) {
         dataToReturn.pop();
-        const countryData = data[pos];
-        dataToReturn.push(countryData);
+        dataToReturn.push(sortedData[pos]);
       }
     }
     return dataToReturn;
   };
 
-  const i18n = { ...i18nGlobal, ...i18nLocal };
-  function getI18nLabel(key) {
-    return i18n[key][currentLang];
-  }
+  const chartData = prepareData(data);
+
+  const configChartFundingRankingSubRates = {
+    id: chartId,
+    title: {
+      fr: getLabel(displayType, "title", "fr"),
+      en: getLabel(displayType, "title", "en"),
+    },
+    comment: comment(response, displayType),
+    readingKey: readingKey(response, chartData, displayType),
+    sources: EPChartsSources,
+    integrationURL: `/integration?chart_id=${chartId}&${params}`,
+  };
 
   return (
     <Container fluid className="fr-mt-5w">
       {/* <Row>
         <Col>
           <Title as="h2" look="h4">
-            {getI18nLabel("title")}
+            {getI18nLabel(i18nLocal, "title", currentLang)}
           </Title>
-          <Callout className="callout-style">{getI18nLabel("callout")}</Callout>
+          <Callout className="callout-style">{getI18nLabel(i18nLocal, "callout", currentLang)}</Callout>
         </Col>
       </Row> */}
       <Row>
         <Col>
           <fieldset className="fr-mb-2w">
-            <legend>{getI18nLabel("sort-by")}</legend>
+            <legend>{getI18nLabel(i18nLocal, "sort-by", currentLang)}</legend>
             <Radio
-              checked={sortBy === "requested"}
+              checked={sortBy === "evaluated"}
               className="fr-mb-1w"
-              defaultValue="requested"
-              label={getI18nLabel("sort-by-requested-funding")}
+              defaultValue="evaluated"
+              label={getLabel(displayType, "sort-by-evaluated", currentLang)}
               name="FundingRankingRates-radio"
               onChange={(e) => {
                 setSortBy((e.target as HTMLInputElement).value);
               }}
             />
             <Radio
-              checked={sortBy === "secured"}
+              checked={sortBy === "successful"}
               className="fr-mb-1w"
-              defaultValue="secured"
-              label={getI18nLabel("sort-by-secured-funding")}
+              defaultValue="successful"
+              label={getLabel(displayType, "sort-by-successful", currentLang)}
               name="FundingRankingRates-radio"
               onChange={(e) => {
                 setSortBy((e.target as HTMLInputElement).value);
@@ -121,8 +106,8 @@ export default function FundingRankingRates() {
         <Col className="chart-container chart-container--default">
           <ChartWrapper
             config={configChartFundingRankingSubRates}
-            options={optionsSubRates(prepareData(data, "total_successful"), currentLang)}
-            renderData={() => renderDataTable(prepareData(data, "total_successful"), currentLang, searchParams.get("country_code") ?? null)}
+            options={optionsSubRates(chartData, currentLang, displayType)}
+            renderData={() => renderDataTable(chartData, currentLang, searchParams.get("country_code") ?? null, displayType)}
           />
         </Col>
       </Row>

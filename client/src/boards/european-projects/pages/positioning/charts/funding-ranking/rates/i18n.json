@@ -11,12 +11,60 @@
     "fr": "Trier par",
     "en": "Sort by"
   },
-  "sort-by-requested-funding": {
-    "fr": "Trier par financements demandés",
-    "en": "Sort by requested funding"
+  "yAxis": {
+    "fr": "Part (%)",
+    "en": "Share (%)"
   },
-  "sort-by-secured-funding": {
-    "fr": "Trier par financements obtenus",
-    "en": "Sort by secured funding"
+  "charts": {
+    "total_fund_eur": {
+      "title": {
+        "fr": "Part des financements demandés et obtenus par les principaux pays bénéficiaires",
+        "en": "Share of funding requested and secured by top beneficiary countries"
+      },
+      "comment": {
+        "fr": "Ce graphique présente, {selectedText}, la part de chaque pays dans l'ensemble des financements demandés et obtenus par tous les pays.",
+        "en": "This chart shows, {selectedText}, each country's share of all funding requested and secured by all countries."
+      },
+      "readingKey": {
+        "fr": "{levelPrefix} **{country}** concentre **{ratioEvaluated}** des financements demandés et **{ratioSuccessful}** des financements obtenus.",
+        "en": "{levelPrefix} **{country}** accounts for **{ratioEvaluated}** of funding requested and **{ratioSuccessful}** of funding secured."
+      },
+      "sort-by-evaluated": {
+        "fr": "Trier par financements demandés",
+        "en": "Sort by requested funding"
+      },
+      "sort-by-successful": {
+        "fr": "Trier par financements obtenus",
+        "en": "Sort by secured funding"
+      },
+      "serie-evaluated": {
+        "fr": "Financements demandés",
+        "en": "Funding requested"
+      },
+      "serie-successful": {
+        "fr": "Financements obtenus",
+        "en": "Funding secured"
+      },
+      "share-evaluated": {
+        "fr": "Part des financements demandés",
+        "en": "Share of funding requested"
+      },
+      "share-successful": {
+        "fr": "Part des financements obtenus",
+        "en": "Share of funding secured"
+      },
+      "rank-evaluated": {
+        "fr": "Rang (financements demandés)",
+        "en": "Rank (funding requested)"
+      },
+      "rank-successful": {
+        "fr": "Rang (financements obtenus)",
+        "en": "Rank (funding secured)"
+      },
+      "caption": {
+        "fr": "Part des financements demandés et obtenus par pays",
+        "en": "Share of funding requested and secured by country"
+      }
+    }
   }
 }

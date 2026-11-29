@@ -48,8 +48,8 @@
     "en": "Success funding rates"
   },
   "comment": {
-    "fr": "Ce graphique présente, {selectedText}, le positionnement du pays sélectionné par rapport aux autres pays en fonction des financements demandés et obtenus. Le taux de succès compare le pays sélectionné avec la moyenne européenne.",
-    "en": "This chart shows, {selectedText}, the position of the selected country relative to the other countries based on funding requested and secured. The success rate compares the selected country with the European average."
+    "fr": "Le premier graphique présente, {selectedText}, le positionnement du pays sélectionné par rapport aux autres pays en fonction des financements demandés et obtenus et le second compare le taux de succès du pays sélectionné avec la moyenne de tous les pays.",
+    "en": "The first chart shows, {selectedText}, the position of the selected country relative to the other countries based on funding requested and secured, and the second compares the selected country's success rate with the all countries average."
   },
   "readingKey": {
     "sameRank": {

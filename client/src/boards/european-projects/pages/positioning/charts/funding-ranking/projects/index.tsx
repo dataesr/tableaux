@@ -13,66 +13,64 @@ import i18nLocal from "./i18n.json";
 import optionsProjects from "./options-projects";
 import optionProjectsSuccessRate from "./options-projects-succes-rate";
 import { getData } from "./query";
-import { readingKey, renderDataTableProjects, renderDataTableProjectsSuccessRate, useGetParams } from "./utils";
-import { getI18nLabel } from "../../../../../../../utils.js";
+import { comment, readingKey, renderDataTableProjects, renderDataTableProjectsSuccessRate, useGetParams } from "./utils";
 
 export default function FundingRankingProjects() {
   const [searchParams] = useSearchParams();
   const currentLang = searchParams.get("language") || "fr";
   const [sortBy, setSortBy] = useState("successful");
   const params = useGetParams();
-  const selectedCountry = searchParams.get("country_code");
-  const i18n = { ...i18nGlobal, ...i18nLocal }
+
+  const i18n = { ...i18nGlobal, ...i18nLocal };
+  function getI18nLabel(key) {
+    return i18n[key][currentLang];
+  }
 
   const configChart4a = {
     id: "fundingRankingProjects",
     integrationURL: `/integration?chart_id=FundingRankingProjects&${params}`,
-    title: getI18nLabel(i18n, "configChart4a-title", currentLang),
+    title: getI18nLabel("configChart4a-title"),
   };
 
   const configChart4b = {
     id: "fundingRankingProjectsSuccessRate",
     integrationURL: `/integration?chart_id=FundingRankingProjects&${params}`,
-    title: getI18nLabel(i18n, "configChart4b-title", currentLang),
+    title: getI18nLabel("configChart4b-title"),
   };
 
-  const chartId = "fundingRankingProjects";
+  // response : { data: [...pays], level }
   const { data: response, isLoading } = useQuery({
-    queryKey: [chartId, params],
+    queryKey: ["fundingRankingProjects", params],
     queryFn: () => getData(params),
   });
 
   if (isLoading || !response) return <DefaultSkeleton />;
-  // Tableau des pays : la route renvoie soit [...] soit { data: [...], level }
-  const data = response.data;
 
-  
-  const prepareData = (items, sortKey: string) => {
-    const sorted = [...items].sort((a, b) => b[sortKey] - a[sortKey]);
-    const dataToReturn = sorted.slice(0, 10);
+  const data = response.data ?? [];
+
+  const prepareData = (data) => {
+    const sortKey = sortBy === "evaluated" ? "total_projects_evaluated" : "total_projects_successful";
+    data.sort((a, b) => b[sortKey] - a[sortKey]);
     // Add selected country if it is not in the top 10
+    const dataToReturn = data.slice(0, 10);
+    const selectedCountry = searchParams.get("country_code");
     if (selectedCountry) {
-      const pos = sorted.findIndex((item) => item.id === selectedCountry);
-      if (pos >= 10) {
+      const pos = data.findIndex((item) => item.id === selectedCountry);
+      if (pos >= 10 && pos !== -1) {
         dataToReturn.pop();
-        dataToReturn.push(sorted[pos]);
+        const countryData = data[pos];
+        dataToReturn.push(countryData);
       }
     }
     return dataToReturn;
   };
-
-  
-
-
-  const sortKey = sortBy === "evaluated" ? "total_projects_evaluated" : "total_projects_successful";
-  const chartData = prepareData(data, sortKey);
 
   return (
     <Container fluid className="fr-mt-5w">
       <Row>
         <Col>
           <Title as="h2" look="h4">
-            {getI18nLabel(i18n, "title", currentLang)}
+            {getI18nLabel("title")}
           </Title>
           <Callout className="callout-style">
             Ce graphique illustre le positionnement du pays sélectionné par rapport aux autres pays en fonction du nombre de projets évalués et lauréats. Le second graphique présente le taux de succès du pays sélectionné par rapport à la
@@ -83,12 +81,12 @@ export default function FundingRankingProjects() {
       <Row>
         <Col>
           <fieldset className="fr-mb-2w">
-            <legend>{getI18nLabel(i18n, "sort-by", currentLang)}</legend>
+            <legend>{getI18nLabel("sort-by")}</legend>
             <Radio
               checked={sortBy === "evaluated"}
               className="fr-mb-1w"
               defaultValue="evaluated"
-              label={getI18nLabel(i18n, "sort-by-evaluated-project", currentLang)}
+              label={getI18nLabel("sort-by-evaluated-project")}
               name="FundingRankingProjects-radio"
               onChange={(e) => {
                 setSortBy((e.target as HTMLInputElement).value);
@@ -98,7 +96,7 @@ export default function FundingRankingProjects() {
               checked={sortBy === "successful"}
               className="fr-mb-1w"
               defaultValue="successful"
-              label={getI18nLabel(i18n, "sort-by-successful-project", currentLang)}
+              label={getI18nLabel("sort-by-successful-project")}
               name="FundingRankingProjects-radio"
               onChange={(e) => {
                 setSortBy((e.target as HTMLInputElement).value);
@@ -109,34 +107,21 @@ export default function FundingRankingProjects() {
       </Row>
       <Row className="chart-container chart-container--default">
         <Col xs={12}>
-          <ChartWrapper config={configChart4a} options={optionsProjects(chartData, currentLang)} renderData={() => renderDataTableProjects(chartData, currentLang, selectedCountry)} />
+          <ChartWrapper
+            config={configChart4a}
+            options={optionsProjects(prepareData(data), currentLang)}
+            renderData={() => renderDataTableProjects(prepareData(data), currentLang, searchParams.get("country_code") ?? null)}
+          />
         </Col>
         <Col xs={12}>
           <ChartWrapper
             config={configChart4b}
-            options={optionProjectsSuccessRate(chartData, currentLang)}
-            renderData={() => renderDataTableProjectsSuccessRate(chartData, currentLang, selectedCountry)}
+            options={optionProjectsSuccessRate(prepareData(data), currentLang)}
+            renderData={() => renderDataTableProjectsSuccessRate(prepareData(data), currentLang, searchParams.get("country_code") ?? null)}
           />
         </Col>
         <Col xs={12} md={12} className="chart-footer">
-          <ChartFooter
-            comment={{
-              fr: (
-                <>
-                  Ce graphique présente le positionnement du pays sélectionné par rapport aux autres pays en fonction du nombre de projets évalués et lauréats. {""}
-                  Le taux de succès est le rapport entre le nombre de projets lauréats et le nombre projets évalués.
-                </>
-              ),
-              en: (
-                <>
-                  This chart shows the positioning of the selected country compared to other countries based on the number of evaluated and successful projects.{ " "}
-                  The success rate is the ratio of successful projects number to evaluated projects number.
-                </>
-              ),
-            }}
-            readingKey={readingKey(data, selectedCountry)}
-            sources={EPChartsSources}
-          />
+          <ChartFooter comment={comment(response)} readingKey={readingKey(response)} sources={EPChartsSources} />
         </Col>
       </Row>
     </Container>

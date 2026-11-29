@@ -1,37 +1,47 @@
 import { useSearchParams } from "react-router-dom";
 
 import { getI18nLabel } from "../../../../../../../utils";
-import i18nGlobal from "../../../../../i18n-global.json";
+import { formatNumberLang } from "../../../../../../../utils/format";
+import i18n from "../../../../../i18n-global.json";
+import { fillPlaceholders, renderBold } from "../../../../../utils/levelsGet";
 import { isEjoParam } from "../../../../../utils/params";
 import i18nLocal from "./i18n.json";
+// levels-text.tsx est dans pages/positioning (ce graph est rangé dans charts/<dossier>/<graph>)
+import { getLevelFromResponse, getLevelText, getSelectedText } from "../../../levels-text";
+import { getCountryNameWithArticle } from "../../../../../utils/country-mapping";
 
-const i18n = { ...i18nGlobal, ...i18nLocal };
+type Lang = "fr" | "en";
 
 export function useGetParams() {
   const [searchParams] = useSearchParams();
 
   const params: string[] = [];
 
+  // Récupérer le paramètre country_code s'il existe
   const countryCode = searchParams.get("country_code");
   if (countryCode) {
     params.push(`country_code=${countryCode}`);
   }
 
+  // Récupérer le paramètre pillarId et l'ajouter comme pillars s'il existe
   const pillarId = searchParams.get("pillarId");
   if (pillarId) {
     params.push(`pillars=${pillarId}`);
   }
 
+  // Récupérer le paramètre programId et l'ajouter comme programs s'il existe
   const programId = searchParams.get("programId");
   if (programId) {
     params.push(`programs=${programId}`);
   }
 
+  // Récupérer le paramètre thematicIds et l'ajouter comme thematics s'il existe
   const thematicIds = searchParams.get("thematicIds");
   if (thematicIds) {
     params.push(`thematics=${thematicIds}`);
   }
 
+  // Récupérer le paramètre destinationIds et l'ajouter comme destinations s'il existe
   const destinationIds = searchParams.get("destinationIds");
   if (destinationIds) {
     params.push(`destinations=${destinationIds}`);
@@ -50,72 +60,84 @@ export function useGetParams() {
   return params.filter((item) => !!item).join("&");
 }
 
-const getOrdinal = (rank: number, lang: string) => {
-  if (lang === "fr") {
-    return rank === 1 ? "ère" : "ème";
-  }
+const upperFirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// Début de phrase avec le niveau : "Dans le pilier Excellence scientifique," (rien si aucun niveau)
+function getLevelPrefix(response, lang: Lang): string {
+  const { level, name, count } = getLevelFromResponse(response);
+  if (!level) return "";
+  return `${upperFirst(getLevelText({ level, lang, name, count }))},`;
+}
+
+// Commentaire du graph : "Le premier graphique présente, pour le pilier sélectionné, …"
+// response : réponse de l'API { data, level }
+export function comment(response) {
+  const { level, count } = getLevelFromResponse(response);
+  const build = (lang: Lang) => <>{fillPlaceholders(i18nLocal.comment[lang], { selectedText: getSelectedText(level, lang, count) })}</>;
+  return { fr: build("fr"), en: build("en") };
+}
+
+// Suffixe ordinal : 1ère / 2ème (fr), 1st / 2nd / 3rd / 4th (en)
+const getOrdinal = (rank: number, lang: Lang) => {
+  if (lang === "fr") return rank === 1 ? "ère" : "ème";
   if (rank === 1) return "st";
   if (rank === 2) return "nd";
   if (rank === 3) return "rd";
   return "th";
 };
 
-export function readingKey(data, selectedCountryCode: string | null = null) {
-  const country = (selectedCountryCode && data?.find((item) => item.id === selectedCountryCode)) || data?.[0];
-  if (!country) {
-    return { fr: <></>, en: <></> };
+// response : réponse de l'API { data, level }
+export function readingKey(response) {
+  const data = response?.data;
+  if (!data || data.length === 0) {
+    return {
+      fr: <></>,
+      en: <></>,
+    };
   }
 
-  const sameRank = country.rank_projects_evaluated === country.rank_projects_successful;
-  const ratio = (country.ratio_projects ?? 0).toFixed(1);
+  // Premier pays de la liste
+  const firstCountry = data[0];
+  const key = firstCountry.rank_projects_evaluated === firstCountry.rank_projects_successful ? "sameRank" : "differentRank";
 
-  return {
-    fr: (
-      <>
-        Le pays <strong>{country.name_fr}</strong> se place au{" "}
-        <strong>
-          {country.rank_projects_evaluated}
-          {getOrdinal(country.rank_projects_evaluated, "fr")}
-        </strong>{" "}
-        rang des pays en nombre de projets évalués (<strong>{country.total_projects_evaluated}</strong>)
-        {sameRank ? " ainsi qu'au " : " et au "}
-        <strong>
-          {country.rank_projects_successful}
-          {getOrdinal(country.rank_projects_successful, "fr")}
-        </strong>{" "}
-        rang en nombre de projets lauréats (<strong>{country.total_projects_successful}</strong>). Son taux de succès s'élève à <strong>{ratio}%</strong>.
-      </>
-    ),
-    en: (
-      <>
-        <strong>{country.name_en}</strong> ranks{" "}
-        <strong>
-          {country.rank_projects_evaluated}
-          {getOrdinal(country.rank_projects_evaluated, "en")}
-        </strong>{" "}
-        among countries in terms of the number of evaluated projects (<strong>{country.total_projects_evaluated}</strong>)
-        {sameRank ? " as well as " : " and "}
-        <strong>
-          {country.rank_projects_successful}
-          {getOrdinal(country.rank_projects_successful, "en")}
-        </strong>{" "}
-        in terms of the number of successful projects (<strong>{country.total_projects_successful}</strong>). Its success rate stands at <strong>{ratio}%</strong>.
-      </>
-    ),
+  const build = (lang: Lang) => {
+    // "Dans le pilier XXX," ou "" si aucun niveau
+    const levelPrefix = getLevelPrefix(response, lang);
+
+    // Nom du pays avec article : "L'Allemagne"
+    let country = getCountryNameWithArticle(firstCountry.id, lang);
+    if (levelPrefix) {
+      // Article en minuscule en milieu de phrase ("Dans le pilier XXX, l'Allemagne…")
+      country = country.replace(/^(Le |La |Les |L')/, (m) => m.toLowerCase());
+    }
+
+    const text = fillPlaceholders(i18nLocal.readingKey[key][lang], {
+      levelPrefix,
+      country,
+      rankEvaluated: `${firstCountry.rank_projects_evaluated}${getOrdinal(firstCountry.rank_projects_evaluated, lang)}`,
+      rankSuccessful: `${firstCountry.rank_projects_successful}${getOrdinal(firstCountry.rank_projects_successful, lang)}`,
+      evaluated: formatNumberLang(firstCountry.total_projects_evaluated, lang),
+      successful: formatNumberLang(firstCountry.total_projects_successful, lang),
+      rate: `${(firstCountry.ratio_projects ?? 0).toFixed(1)}${lang === "fr" ? " %" : "%"}`,
+    });
+    // trim : retire l'espace de début quand il n'y a pas de niveau
+    return renderBold(upperFirst(text.trim()));
   };
+
+  return { fr: build("fr"), en: build("en") };
 }
 
-export function renderDataTableProjects(data, currentLang: string, selectedCountryCode: string | null) {
+export function renderDataTableProjects(data, currentLang, selectedCountryCode) {
   if (!data || data.length === 0) return null;
 
   const labels = {
-    caption: getI18nLabel(i18n, "caption-projects", currentLang),
-    position: getI18nLabel(i18n, "position", currentLang),
-    country: getI18nLabel(i18n, "country", currentLang),
-    evaluated: getI18nLabel(i18n, "evaluated-projects", currentLang),
-    rankEvaluated: getI18nLabel(i18n, "rank-evaluated-projects", currentLang),
-    successful: getI18nLabel(i18n, "successful-projects", currentLang),
-    rankSuccessful: getI18nLabel(i18n, "rank-successful-projects", currentLang),
+    caption: getI18nLabel(i18nLocal, "caption-projects"),
+    position: getI18nLabel(i18n, "position"),
+    country: getI18nLabel(i18n, "country"),
+    evaluated: getI18nLabel(i18nLocal, "evaluated-projects"),
+    rankEvaluated: getI18nLabel(i18nLocal, "rank-evaluated-projects"),
+    successful: getI18nLabel(i18nLocal, "successful-projects"),
+    rankSuccessful: getI18nLabel(i18nLocal, "rank-successful-projects"),
   };
 
   return (
@@ -129,23 +151,37 @@ export function renderDataTableProjects(data, currentLang: string, selectedCount
                 <tr>
                   <th scope="col">{labels.position}</th>
                   <th scope="col">{labels.country}</th>
-                  <th scope="col">{labels.evaluated}</th>
-                  <th scope="col">{labels.rankEvaluated}</th>
-                  <th scope="col">{labels.successful}</th>
-                  <th scope="col">{labels.rankSuccessful}</th>
+                  <th scope="col" style={{ textAlign: "right" }}>
+                    {labels.evaluated}
+                  </th>
+                  <th scope="col" style={{ textAlign: "right" }}>
+                    {labels.rankEvaluated}
+                  </th>
+                  <th scope="col" style={{ textAlign: "right" }}>
+                    {labels.successful}
+                  </th>
+                  <th scope="col" style={{ textAlign: "right" }}>
+                    {labels.rankSuccessful}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {data.map((item, index) => {
+                  const countryName = currentLang === "fr" ? item.name_fr : item.name_en;
                   const isSelectedCountry = item.id === selectedCountryCode;
+
                   return (
-                    <tr key={item.id} aria-current={isSelectedCountry ? "true" : undefined}>
+                    <tr
+                      key={item.id}
+                      style={isSelectedCountry ? { fontWeight: "bold" } : undefined}
+                      aria-current={isSelectedCountry ? "true" : undefined}
+                    >
                       <th scope="row">{index + 1}</th>
-                      <td>{isSelectedCountry ? <strong>{item[`name_${currentLang}`]}</strong> : item[`name_${currentLang}`]}</td>
-                      <td>{item.total_projects_evaluated}</td>
-                      <td>{item.rank_projects_evaluated}e</td>
-                      <td>{item.total_projects_successful}</td>
-                      <td>{item.rank_projects_successful}e</td>
+                      <td>{countryName}</td>
+                      <td style={{ textAlign: "right" }}>{formatNumberLang(item.total_projects_evaluated, currentLang)}</td>
+                      <td style={{ textAlign: "right" }}>{item.rank_projects_evaluated}e</td>
+                      <td style={{ textAlign: "right" }}>{formatNumberLang(item.total_projects_successful, currentLang)}</td>
+                      <td style={{ textAlign: "right" }}>{item.rank_projects_successful}e</td>
                     </tr>
                   );
                 })}
@@ -158,17 +194,19 @@ export function renderDataTableProjects(data, currentLang: string, selectedCount
   );
 }
 
-export function renderDataTableProjectsSuccessRate(data, currentLang: string, selectedCountryCode: string | null) {
+export function renderDataTableProjectsSuccessRate(data, currentLang, selectedCountryCode) {
   if (!data || data.length === 0) return null;
 
-  const average = data.reduce((acc, el) => acc + el.ratio_projects, 0) / data.length;
+  // Calculer le taux moyen
+  const total = data.reduce((acc, el) => acc + el.ratio_projects, 0);
+  const average = total / data.length;
 
   const labels = {
-    caption: getI18nLabel(i18n, "caption-projects-success-rate", currentLang),
-    position: getI18nLabel(i18n, "position", currentLang),
-    country: getI18nLabel(i18n, "country", currentLang),
-    successRate: getI18nLabel(i18n, "success-rate-percent", currentLang),
-    vsAverage: getI18nLabel(i18n, "vs-average", currentLang),
+    caption: getI18nLabel(i18nLocal, "caption-projects-success-rate"),
+    position: getI18nLabel(i18n, "position"),
+    country: getI18nLabel(i18n, "country"),
+    successRate: getI18nLabel(i18n, "success-rate-percent"),
+    vsAverage: getI18nLabel(i18n, "vs-average"),
     average: currentLang === "fr" ? `Moyenne : ${average.toFixed(1)} %` : `Average: ${average.toFixed(1)} %`,
   };
 
@@ -183,21 +221,28 @@ export function renderDataTableProjectsSuccessRate(data, currentLang: string, se
                 <tr>
                   <th scope="col">{labels.position}</th>
                   <th scope="col">{labels.country}</th>
-                  <th scope="col">{labels.successRate}</th>
-                  <th scope="col">{labels.vsAverage}</th>
+                  <th scope="col" style={{ textAlign: "right" }}>
+                    {labels.successRate}
+                  </th>
+                  <th scope="col" style={{ textAlign: "right" }}>
+                    {labels.vsAverage}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {data.map((item, index) => {
+                  const countryName = currentLang === "fr" ? item.name_fr : item.name_en;
                   const isSelectedCountry = item.id === selectedCountryCode;
                   const diff = item.ratio_projects - average;
+                  const diffSign = diff >= 0 ? "+" : "";
+
                   return (
-                    <tr key={item.id} aria-current={isSelectedCountry ? "true" : undefined}>
+                    <tr key={item.id} style={isSelectedCountry ? { fontWeight: "bold" } : undefined} aria-current={isSelectedCountry ? "true" : undefined}>
                       <th scope="row">{index + 1}</th>
-                      <td>{isSelectedCountry ? <strong>{item[`name_${currentLang}`]}</strong> : item[`name_${currentLang}`]}</td>
-                      <td>{item.ratio_projects.toFixed(1)} %</td>
-                      <td>
-                        {diff >= 0 ? "+" : ""}
+                      <td>{countryName}</td>
+                      <td style={{ textAlign: "right" }}>{item.ratio_projects.toFixed(1)} %</td>
+                      <td style={{ textAlign: "right" }}>
+                        {diffSign}
                         {diff.toFixed(1)} %
                       </td>
                     </tr>
@@ -206,7 +251,9 @@ export function renderDataTableProjectsSuccessRate(data, currentLang: string, se
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={4}>{labels.average}</td>
+                  <td colSpan={4} style={{ textAlign: "center", fontStyle: "italic" }}>
+                    {labels.average}
+                  </td>
                 </tr>
               </tfoot>
             </table>

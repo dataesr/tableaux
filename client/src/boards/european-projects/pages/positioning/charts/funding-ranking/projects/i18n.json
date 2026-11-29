@@ -31,6 +31,14 @@
     "fr": "Projets lauréats",
     "en": "Successful projects"
   },
+  "evaluated-projects-number": {
+    "fr": "Nombre de projets évalués",
+    "en": "Number of evaluated projects"
+  },
+  "successful-projects-number": {
+    "fr": "Nombre de projets lauréats",
+    "en": "Number of successful projects"
+  },
   "rank-evaluated-projects": {
     "fr": "Rang projets évalués",
     "en": "Evaluated projects rank"
@@ -39,6 +47,10 @@
     "fr": "Rang projets lauréats",
     "en": "Successful projects rank"
   },
+  "average-success-rate": {
+    "fr": "Taux de succès moyen",
+    "en": "Average success rate"
+  },
   "caption-projects": {
     "fr": "Classement des pays selon le nombre de projets évalués et lauréats",
     "en": "Ranking of countries by number of evaluated and successful projects"
@@ -46,5 +58,19 @@
   "caption-projects-success-rate": {
     "fr": "Taux de succès des pays sur le nombre de projets",
     "en": "Country success rate on the number of projects"
+  },
+  "comment": {
+    "fr": "Le premier graphique présente, {selectedText}, le positionnement du pays sélectionné par rapport aux autres pays en fonction du nombre de projets évalués et lauréats et le second compare le taux de succès du pays sélectionné avec la moyenne de tous les pays. Le taux de succès est le rapport entre le nombre de projets lauréats et le nombre de projets évalués.",
+    "en": "The first chart shows, {selectedText}, the position of the selected country relative to the other countries based on the number of evaluated and successful projects, and the second compares the success rate of the selected country with the average across all countries. The success rate is the ratio of the number of successful projects to the number of evaluated projects."
+  },
+  "readingKey": {
+    "sameRank": {
+      "fr": "{levelPrefix} **{country}** se place en **{rankEvaluated}** position en nombre de projets évalués et lauréats, respectivement **{evaluated}** et **{successful}**. Son taux de succès s'élève à **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for both the number of evaluated and successful projects, with **{evaluated}** and **{successful}** respectively. Its success rate stands at **{rate}**."
+    },
+    "differentRank": {
+      "fr": "{levelPrefix} **{country}** se place en **{rankEvaluated}** position en nombre de projets évalués (**{evaluated}**) et en **{rankSuccessful}** position en nombre de projets lauréats (**{successful}**). Son taux de succès s'élève à **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for the number of evaluated projects (**{evaluated}**) and **{rankSuccessful}** for the number of successful projects (**{successful}**). Its success rate stands at **{rate}**."
+    }
   }
 }

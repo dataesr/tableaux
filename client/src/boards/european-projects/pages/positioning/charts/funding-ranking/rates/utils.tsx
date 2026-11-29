@@ -4,8 +4,11 @@ import { isEjoParam } from "../../../../../utils/params";
 import { getI18nLabel } from "../../../../../../../utils";
 
 import { getCountryNameWithArticle } from "../../../../../utils/country-mapping";
+import { fillPlaceholders, renderBold, type Lang } from "../../../../../utils/levelsGet";
 import i18n from "../../../../../i18n-global.json";
 import { formatToPercentLang } from "../../../../../../../utils/format";
+import { getLevelFromResponse, getLevelText, getSelectedText } from "../../../levels-text";
+import i18nLocal from "./i18n.json";
 
 export function useGetParams() {
   const [searchParams] = useSearchParams();
@@ -57,7 +60,75 @@ export function useGetParams() {
   return { currentLang, params: params.filter((item) => !!item).join("&") };
 }
 
-export function readingKey(data, currentLang) {
+// Champs renvoyés par la route top-10-funding-ranking pour chaque indicateur
+// `${evaluated}_ratio` / `${successful}_ratio` : part du pays dans le total de tous les pays (%)
+export const INDICATORS: Record<string, { evaluated: string; successful: string; rankEvaluated: string; rankSuccessful: string }> = {
+  total_fund_eur: {
+    evaluated: "total_evaluated",
+    successful: "total_successful",
+    rankEvaluated: "rank_evaluated",
+    rankSuccessful: "rank_successful",
+  },
+  total_coordination_number: {
+    evaluated: "total_coordination_number_evaluated",
+    successful: "total_coordination_number_successful",
+    rankEvaluated: "rank_coordination_number_evaluated",
+    rankSuccessful: "rank_coordination_number_successful",
+  },
+  total_number_involved: {
+    evaluated: "total_number_involved_evaluated",
+    successful: "total_number_involved_successful",
+    rankEvaluated: "rank_involved_evaluated",
+    rankSuccessful: "rank_involved_successful",
+  },
+  total_projects: {
+    evaluated: "total_projects_evaluated",
+    successful: "total_projects_successful",
+    rankEvaluated: "rank_projects_evaluated",
+    rankSuccessful: "rank_projects_successful",
+  },
+};
+
+// Indicateur affiché : financements par défaut tant que ses textes ne sont pas dans i18n.json (charts.<displayType>)
+export const getDisplayType = (displayType: string) =>
+  INDICATORS[displayType] && displayType in i18nLocal.charts ? displayType : "total_fund_eur";
+
+// Libellé propre à l'indicateur, lu dans i18n.json : charts.<displayType>.<key>
+export const getLabel = (displayType: string, key: string, lang: Lang): string =>
+  getI18nLabel(i18nLocal, `charts.${getDisplayType(displayType)}.${key}`, lang);
+
+// Rang : "1er", "2e" (fr) / "1st", "2nd", "3rd", "11th" (en)
+export function getRankLabel(rank: number, lang: Lang) {
+  if (!rank) return "";
+  if (lang === "fr") return rank === 1 ? "1er" : `${rank}e`;
+  const mod10 = rank % 10;
+  const mod100 = rank % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${rank}st`;
+  if (mod10 === 2 && mod100 !== 12) return `${rank}nd`;
+  if (mod10 === 3 && mod100 !== 13) return `${rank}rd`;
+  return `${rank}th`;
+}
+
+const upperFirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// Début de phrase avec le niveau : "Dans le pilier Excellence scientifique," (rien si aucun niveau)
+function getLevelPrefix(response, lang: Lang): string {
+  const { level, name, count } = getLevelFromResponse(response);
+  if (!level) return "";
+  return `${upperFirst(getLevelText({ level, lang, name, count }))},`;
+}
+
+// Commentaire du graph : "Ce graphique présente, pour le pilier sélectionné, …"
+// response : réponse de l'API { data, level }
+export function comment(response, displayType: string) {
+  const { level, count } = getLevelFromResponse(response);
+  const build = (lang: Lang) => <>{fillPlaceholders(getLabel(displayType, "comment", lang), { selectedText: getSelectedText(level, lang, count) })}</>;
+  return { fr: build("fr"), en: build("en") };
+}
+
+// response : réponse de l'API { data, level }, pour le niveau
+// data : données triées du graph, la clé de lecture porte sur le premier pays
+export function readingKey(response, data, displayType: string) {
   if (!data || data.length === 0) {
     return {
       fr: <></>,
@@ -65,41 +136,46 @@ export function readingKey(data, currentLang) {
     };
   }
 
-  // Trouver les pays avec les parts les plus élevées
-  const topEvaluated = [...data].sort((a, b) => b.total_evaluated_ratio - a.total_evaluated_ratio)[0];
-  const topSuccessful = [...data].sort((a, b) => b.total_successful_ratio - a.total_successful_ratio)[0];
-  const countryN = getCountryNameWithArticle(topEvaluated?.id, currentLang);
+  const { evaluated, successful } = INDICATORS[getDisplayType(displayType)];
+  const firstCountry = data[0];
 
+  const build = (lang: Lang) => {
+    // "Dans le pilier XXX," ou "" si aucun niveau
+    const levelPrefix = getLevelPrefix(response, lang);
 
-  return {
-    fr: (
-      <>
-        {countryN} concentre{" "}
-        <strong>{formatToPercentLang(topEvaluated.total_evaluated_ratio, currentLang)}</strong> des financements demandés{" "}
-        <strong>{formatToPercentLang(topSuccessful.total_successful_ratio, currentLang)}</strong> des financements alloués.
-      </>
-    ),
-    en: (
-      <>
-        {countryN} accounts for{" "}
-        <strong>{formatToPercentLang(topEvaluated.total_evaluated_ratio, currentLang)}</strong> of funding requested and{" "}
-        <strong>{formatToPercentLang(topSuccessful.total_successful_ratio, currentLang)}</strong> of funding awarded.
-      </>
-    ),
+    // Nom du pays avec article : "L'Allemagne"
+    let country = getCountryNameWithArticle(firstCountry.id, lang);
+    if (levelPrefix) {
+      // Article en minuscule en milieu de phrase ("Dans le pilier XXX, l'Allemagne…")
+      country = country.replace(/^(Le |La |Les |L'|The )/, (m) => m.toLowerCase());
+    }
+
+    const text = fillPlaceholders(getLabel(displayType, "readingKey", lang), {
+      levelPrefix,
+      country,
+      ratioEvaluated: formatToPercentLang(firstCountry[`${evaluated}_ratio`] ?? 0, lang),
+      ratioSuccessful: formatToPercentLang(firstCountry[`${successful}_ratio`] ?? 0, lang),
+    });
+    // trim : retire l'espace de début quand il n'y a pas de niveau
+    return renderBold(upperFirst(text.trim()));
   };
+
+  return { fr: build("fr"), en: build("en") };
 }
 
-export function renderDataTable(data, currentLang, selectedCountryCode) {
+export function renderDataTable(data, currentLang: Lang, selectedCountryCode, displayType: string) {
   if (!data || data.length === 0) return null;
 
+  const { evaluated, successful, rankEvaluated, rankSuccessful } = INDICATORS[getDisplayType(displayType)];
+
   const labels = {
-    caption: getI18nLabel(i18n, "caption-funding-ranking-rates"),
-    position: getI18nLabel(i18n, "position"),
-    country: getI18nLabel(i18n, "country"),
-    ratioEvaluated: getI18nLabel(i18n, "share-requested-percent"),
-    rankEvaluated: getI18nLabel(i18n, "rank-requested"),
-    ratioSuccessful: getI18nLabel(i18n, "share-obtained-percent"),
-    rankSuccessful: getI18nLabel(i18n, "rank-obtained"),
+    caption: getLabel(displayType, "caption", currentLang),
+    position: getI18nLabel(i18n, "position", currentLang),
+    country: getI18nLabel(i18n, "country", currentLang),
+    ratioEvaluated: getLabel(displayType, "share-evaluated", currentLang),
+    rankEvaluated: getLabel(displayType, "rank-evaluated", currentLang),
+    ratioSuccessful: getLabel(displayType, "share-successful", currentLang),
+    rankSuccessful: getLabel(displayType, "rank-successful", currentLang),
   };
 
   return (
@@ -140,10 +216,10 @@ export function renderDataTable(data, currentLang, selectedCountryCode) {
                     >
                       <th scope="row">{index + 1}</th>
                       <td>{countryName}</td>
-                      <td style={{ textAlign: "right" }}>{item.total_evaluated_ratio} %</td>
-                      <td style={{ textAlign: "right" }}>{item.rank_evaluated}e</td>
-                      <td style={{ textAlign: "right" }}>{item.total_successful_ratio} %</td>
-                      <td style={{ textAlign: "right" }}>{item.rank_successful}e</td>
+                      <td style={{ textAlign: "right" }}>{formatToPercentLang(item[`${evaluated}_ratio`] ?? 0, currentLang)}</td>
+                      <td style={{ textAlign: "right" }}>{getRankLabel(item[rankEvaluated], currentLang)}</td>
+                      <td style={{ textAlign: "right" }}>{formatToPercentLang(item[`${successful}_ratio`] ?? 0, currentLang)}</td>
+                      <td style={{ textAlign: "right" }}>{getRankLabel(item[rankSuccessful], currentLang)}</td>
                     </tr>
                   );
                 })}

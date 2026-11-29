@@ -71,6 +71,7 @@ export default function optionSuccessRate(data: DataItem[], currentLang): Highch
         dataLabels: [
           {
             align: "right",
+            inside: true,
             format: "{point.name}",
           },
         ],

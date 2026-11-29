@@ -1,20 +1,15 @@
 import type Highcharts from "highcharts/es-modules/masters/highcharts.src.js";
 
-import { getResponsiveChartHeight } from "../../../../../../../utils";
+import { getI18nLabel, getResponsiveChartHeight } from "../../../../../../../utils";
 import { getCssColor } from "../../../../../../../utils/colors";
+import { formatNumberLang } from "../../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../../components/chart-ep";
+import i18n from "./i18n.json";
 
-interface DataItem {
-  name_fr: string;
-  name_en: string;
-  total_coordination_number_evaluated: number;
-  total_coordination_number_successful: number;
-  rank_coordination_number_evaluated: number;
-  rank_coordination_number_successful: number;
-}
-
-export default function OptionsCoordinationNumber(data: DataItem[], currentLang: string): Highcharts.Options | null {
+export default function OptionsCoordinationNumber(data, currentLang) {
   if (!data) return null;
+
+  const label = (key: string) => getI18nLabel(i18n, key, currentLang);
 
   const newOptions: Highcharts.Options = {
     chart: {
@@ -23,62 +18,77 @@ export default function OptionsCoordinationNumber(data: DataItem[], currentLang:
     xAxis: {
       type: "category",
     },
-    yAxis: {
-      min: 0,
-      title: {
-        text: "Nombre de projets",
+    yAxis: [
+      {
+        min: 0,
+        title: {
+          text: undefined,
+        },
       },
-    },
+    ],
     plotOptions: {
-      series: { dataLabels: { enabled: true } },
+      series: {
+        dataLabels: {
+          enabled: true,
+          style: {
+            textOutline: "none",
+          },
+        },
+      },
       bar: {
         groupPadding: 0.2,
         pointPadding: 0.1,
         borderWidth: 0,
         shadow: false,
-        borderRadius: 0,
       },
     },
     series: [
       {
         type: "bar",
-        name: "Coordinations de projets évalués",
+        name: label("evaluated-projects"),
         color: getCssColor("evaluated-project"),
         data: data.map((item) => ({
-          name: item[`name_${currentLang}` as keyof DataItem],
+          label: formatNumberLang(item.total_coordination_number_evaluated, currentLang),
+          name: item[`name_${currentLang}`],
+          rank_evaluated: item.rank_coordination_number_evaluated,
           y: item.total_coordination_number_evaluated,
-          rank_coordination_number_evaluated: item.rank_coordination_number_evaluated,
         })),
         dataLabels: [
           {
             align: "right",
-            format: "{point.rank_coordination_number_evaluated}e",
+            inside: true,
+            format: "{point.rank_evaluated}e",
+            style: { textOutline: "none" },
           },
         ],
         tooltip: {
-          pointFormat: "Nombre de projets évalués coordonnés : <b>{point.y}</b>",
+          pointFormat: `${label("evaluated-coordination")}: <b>{point.label}</b>`,
         },
-      } as Highcharts.SeriesBarOptions,
+      },
       {
         type: "bar",
-        name: "Coordinations de projets lauréats",
+        name: label("successful-projects"),
         color: getCssColor("successful-project"),
         data: data.map((item) => ({
-          name: item[`name_${currentLang}` as keyof DataItem],
+          label: formatNumberLang(item.total_coordination_number_successful, currentLang),
+          name: item[`name_${currentLang}`],
+          rank_successful: item.rank_coordination_number_successful,
           y: item.total_coordination_number_successful,
-          rank_coordination_number_successful: item.rank_coordination_number_successful,
         })),
         dataLabels: [
           {
             align: "right",
-            format: "{point.rank_coordination_number_successful}e",
+            inside: true,
+            format: "{point.rank_successful}e",
+            style: { textOutline: "none" },
           },
         ],
         tooltip: {
-          pointFormat: "Nombre de projets lauréats coordonnés : <b>{point.y}</b>",
+          pointFormat: `${label("successful-coordination")}: <b>{point.label}</b>`,
         },
-      } as Highcharts.SeriesBarOptions,
+      },
     ],
   };
+
   return CreateChartOptions("bar", newOptions);
 }

@@ -1,6 +1,16 @@
 import { useSearchParams } from "react-router-dom";
 
+import { getI18nLabel } from "../../../../../../../utils";
+import { formatNumberLang } from "../../../../../../../utils/format";
+import i18n from "../../../../../i18n-global.json";
+import { fillPlaceholders, renderBold } from "../../../../../utils/levelsGet";
 import { isEjoParam } from "../../../../../utils/params";
+import i18nLocal from "./i18n.json";
+// levels-text.tsx est dans pages/positioning (ce graph est rangé dans charts/<dossier>/<graph>)
+import { getLevelFromResponse, getLevelText, getSelectedText } from "../../../levels-text";
+import { getCountryNameWithArticle } from "../../../../../utils/country-mapping";
+
+type Lang = "fr" | "en";
 
 export function useGetParams() {
   const [searchParams] = useSearchParams();
@@ -50,99 +60,74 @@ export function useGetParams() {
   return params.filter((item) => !!item).join("&");
 }
 
-export function readingKey(data) {
+const upperFirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// Début de phrase avec le niveau : "Dans le pilier Excellence scientifique," (rien si aucun niveau)
+function getLevelPrefix(response, lang: Lang): string {
+  const { level, name, count } = getLevelFromResponse(response);
+  if (!level) return "";
+  return `${upperFirst(getLevelText({ level, lang, name, count }))},`;
+}
+
+// Commentaire du graph : "Ce graphique compare, pour le pilier sélectionné, …"
+// response : réponse de l'API { data, level }
+export function comment(response) {
+  const { level, count } = getLevelFromResponse(response);
+  const build = (lang: Lang) => <>{fillPlaceholders(i18nLocal.comment[lang], { selectedText: getSelectedText(level, lang, count) })}</>;
+  return { fr: build("fr"), en: build("en") };
+}
+
+// Suffixe ordinal : 1ère / 2ème (fr), 1st / 2nd / 3rd / 4th (en)
+const getOrdinal = (rank: number, lang: Lang) => {
+  if (lang === "fr") return rank === 1 ? "ère" : "ème";
+  if (rank === 1) return "st";
+  if (rank === 2) return "nd";
+  if (rank === 3) return "rd";
+  return "th";
+};
+
+// response : réponse de l'API { data, level }
+export function readingKey(response) {
+  const data = response?.data;
   if (!data || data.length === 0) {
     return {
       fr: <></>,
       en: <></>,
     };
   }
-  // Prendre le premier pays de la liste
+
+  // Premier pays de la liste
   const firstCountry = data[0];
+  const key = firstCountry.rank_involved_evaluated === firstCountry.rank_involved_successful ? "sameRank" : "differentRank";
 
-  // Fonction pour obtenir le suffixe ordinal
-  const getOrdinal = (rank, lang) => {
-    if (lang === "fr") {
-      return rank === 1 ? "ère" : "ème";
+  const build = (lang: Lang) => {
+    // "Dans le pilier XXX," ou "" si aucun niveau
+    const levelPrefix = getLevelPrefix(response, lang);
+
+    // Nom du pays avec article : "L'Allemagne"
+    let country = getCountryNameWithArticle(firstCountry.id, lang);
+    if (levelPrefix) {
+      // Article en minuscule en milieu de phrase ("Dans le pilier XXX, l'Allemagne…")
+      country = country.replace(/^(Le |La |Les |L')/, (m) => m.toLowerCase());
     }
-    if (rank === 1) return "st";
-    if (rank === 2) return "nd";
-    if (rank === 3) return "rd";
-    return "th";
+
+    const text = fillPlaceholders(i18nLocal.readingKey[key][lang], {
+      levelPrefix,
+      country,
+      rankEvaluated: `${firstCountry.rank_involved_evaluated}${getOrdinal(firstCountry.rank_involved_evaluated, lang)}`,
+      rankSuccessful: `${firstCountry.rank_involved_successful}${getOrdinal(firstCountry.rank_involved_successful, lang)}`,
+      evaluated: formatNumberLang(firstCountry.total_number_involved_evaluated, lang),
+      successful: formatNumberLang(firstCountry.total_number_involved_successful, lang),
+      rate: `${(firstCountry.ratio_involved ?? 0).toFixed(1)}${lang === "fr" ? " %" : "%"}`,
+    });
+    // trim : retire l'espace de début quand il n'y a pas de niveau
+    return renderBold(upperFirst(text.trim()));
   };
 
-  return {
-    fr: (
-      <>
-        {firstCountry.rank_involved_evaluated === firstCountry.rank_involved_successful ? (
-          <>
-            Le pays <strong>{firstCountry.name_fr}</strong> arrive en{" "}
-            <strong>
-              {firstCountry.rank_involved_evaluated}
-              {getOrdinal(firstCountry.rank_involved_evaluated, "fr")}
-            </strong>{" "}
-            position en nombre de candidats (<strong>{firstCountry.total_number_involved_evaluated}</strong>)
-            et de participants (<strong>{firstCountry.total_number_involved_successful}</strong>), soit un taux de succès
-            de <strong>{firstCountry.ratio_involved.toFixed(1)}%</strong>.
-          </>
-        ) : (
-          <>
-            Le pays <strong>{firstCountry.name_fr}</strong> arrive en{" "}
-            <strong>
-              {firstCountry.rank_involved_evaluated}
-              {getOrdinal(firstCountry.rank_involved_evaluated, "fr")}
-            </strong>{" "}
-            position en nombre de candidats (<strong>{firstCountry.total_number_involved_evaluated}</strong>) et
-            en{" "}
-            <strong>
-              {firstCountry.rank_involved_successful}
-              {getOrdinal(firstCountry.rank_involved_successful, "fr")}
-            </strong>{" "}
-            position en nombre de participants (<strong>{firstCountry.total_number_involved_successful}</strong>), soit un taux de
-            succès de <strong>{firstCountry.ratio_involved.toFixed(1)}%</strong>.
-          </>
-        )}
-      </>
-    ),
-    en: (
-      <>
-        {firstCountry.rank_involved_evaluated === firstCountry.rank_involved_successful ? (
-          <>
-            <strong>{firstCountry.name_en}</strong> ranks{" "}
-            <strong>
-              {firstCountry.rank_involved_evaluated}
-              {getOrdinal(firstCountry.rank_involved_evaluated, "en")}
-            </strong>{" "}
-            for both the number of applicants (<strong>{firstCountry.total_number_involved_evaluated}</strong>)
-            and the number of participants (<strong>{firstCountry.total_number_involved_successful}</strong>), a participant-level success rate
-            of <strong>{firstCountry.ratio_involved.toFixed(1)}%</strong>.
-          </>
-        ) : (
-          <>
-            <strong>{firstCountry.name_en}</strong> ranks{" "}
-            <strong>
-              {firstCountry.rank_involved_evaluated}
-              {getOrdinal(firstCountry.rank_involved_evaluated, "en")}
-            </strong>{" "}
-            for the number of applicants (<strong>{firstCountry.total_number_involved_evaluated}</strong>) and{" "}
-            <strong>
-              {firstCountry.rank_involved_successful}
-              {getOrdinal(firstCountry.rank_involved_successful, "en")}
-            </strong>{" "}
-            for the number of participants (<strong>{firstCountry.total_number_involved_successful}</strong>), a participant-level success rate
-            of <strong>{firstCountry.ratio_involved.toFixed(1)}%</strong>.
-          </>
-        )}
-      </>
-    ),
-  };
+  return { fr: build("fr"), en: build("en") };
 }
 
 export function renderDataTableParticipations(data, currentLang, selectedCountryCode) {
-  // TODO: error with require "Cannot find name 'require'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
-  const { getI18nLabel } = require("../../../../../../../utils");
-  const i18n = require("../../../../../i18n-global.json");
-
   if (!data || data.length === 0) return null;
 
   const labels = {
@@ -193,9 +178,9 @@ export function renderDataTableParticipations(data, currentLang, selectedCountry
                     >
                       <th scope="row">{index + 1}</th>
                       <td>{countryName}</td>
-                      <td style={{ textAlign: "right" }}>{item.total_number_involved_evaluated}</td>
+                      <td style={{ textAlign: "right" }}>{formatNumberLang(item.total_number_involved_evaluated, currentLang)}</td>
                       <td style={{ textAlign: "right" }}>{item.rank_involved_evaluated}e</td>
-                      <td style={{ textAlign: "right" }}>{item.total_number_involved_successful}</td>
+                      <td style={{ textAlign: "right" }}>{formatNumberLang(item.total_number_involved_successful, currentLang)}</td>
                       <td style={{ textAlign: "right" }}>{item.rank_involved_successful}e</td>
                     </tr>
                   );
@@ -210,9 +195,6 @@ export function renderDataTableParticipations(data, currentLang, selectedCountry
 }
 
 export function renderDataTableParticipationsSuccessRate(data, currentLang, selectedCountryCode) {
-  const { getI18nLabel } = require("../../../../../../../utils");
-  const i18n = require("../../../../../i18n-global.json");
-
   if (!data || data.length === 0) return null;
 
   // Calculer le taux moyen
@@ -255,11 +237,7 @@ export function renderDataTableParticipationsSuccessRate(data, currentLang, sele
                   const diffSign = diff >= 0 ? "+" : "";
 
                   return (
-                    <tr
-                      key={item.id}
-                      style={isSelectedCountry ? { fontWeight: "bold" } : undefined}
-                      aria-current={isSelectedCountry ? "true" : undefined}
-                    >
+                    <tr key={item.id} style={isSelectedCountry ? { fontWeight: "bold" } : undefined} aria-current={isSelectedCountry ? "true" : undefined}>
                       <th scope="row">{index + 1}</th>
                       <td>{countryName}</td>
                       <td style={{ textAlign: "right" }}>{item.ratio_involved.toFixed(1)} %</td>

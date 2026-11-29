@@ -16,12 +16,24 @@
     "en": "Sort by coordinations of winning projects"
   },
   "configChart2a-title": {
-    "fr": "Nombre de coordinations de projets évalués et lauréats",
-    "en": "Number of evaluated and successful project coordinations"
+    "fr": "Nombre de projets évalués et lauréats coordonnés par les principaux pays bénéficiaires",
+    "en": "Number of evaluated and successful projects coordinated by the top beneficiary countries"
   },
   "configChart2b-title": {
-    "fr": "Taux de succès des coordinations de projets",
-    "en": "Success rate of project coordinations"
+    "fr": "Taux de succès des projets coordonnés",
+    "en": "Success rate of coordinated projects"
+  },
+  "evaluated-coordination": {
+    "fr": "Nombre de projets évalués coordonnés",
+    "en": "Number of Evaluated coordinated project"
+  },
+  "successful-coordination": {
+    "fr": "Nombre de projets lauréats coordonnés",
+    "en": "Successful coordinated project"
+  },
+  "yAxis-title": {
+    "fr": "Nombre de projets",
+    "en": "Number of projects"
   },
   "evaluated-projects": {
     "fr": "Projets évalués",
@@ -38,5 +50,19 @@
   "average-success-rate": {
     "fr": "Taux de succès moyen",
     "en": "Average success rate"
+  },
+  "comment": {
+    "fr": "Le premier graphique présente, {selectedText}, le positionnement du pays sélectionné par rapport aux autres pays en fonction du nombre de projets évalués et lauréats coordonnés et le second compare le taux de succès des projets coordonnés par le pays sélectionné avec la moyenne de tous les pays.",
+    "en": "The first chart shows, {selectedText}, the position of the selected country relative to the other countries based on the number of evaluated and successful projects coordinated, and the second compares the coordination success rate of the selected country with the average across all countries."
+  },
+  "readingKey": {
+    "sameRank": {
+      "fr": "{levelPrefix} **{country}** se place en **{rankEvaluated}** position en nombre de projets évalués et lauréats coordonnés, respectivement **{evaluated}** et **{successful}**. Son taux de succès des projets coordonnés est de **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for both the number of evaluated and successful projects coordinated, with **{evaluated}** and **{successful}** respectively. Its coordination success rate is **{rate}**."
+    },
+    "differentRank": {
+      "fr": "{levelPrefix} **{country}** se place en **{rankEvaluated}** position en nombre de projets évalués (**{evaluated}**) et en **{rankSuccessful}** position en nombre de projets lauréats (**{successful}**). Son taux de succès des projets coordonnés est de **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for the number of evaluated projects coordinated (**{evaluated}**) and **{rankSuccessful}** for the number of successful projects coordinated (**{successful}**). Its coordination success rate is **{rate}**."
+    }
   }
 }
