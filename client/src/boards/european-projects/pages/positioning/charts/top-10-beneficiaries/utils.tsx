@@ -4,15 +4,9 @@ import { getI18nLabel } from "../../../../../../utils";
 import { formatCurrencyLang, formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import i18n from "../../../../i18n-global.json";
 import { getCountryNameWithArticle } from "../../../../utils/country-mapping";
+import { fillPlaceholders as fillTemplate, type Lang } from "../../../../utils/levelsGet";
 import { isEjoParam } from "../../../../utils/params";
-import {
-  fillPlaceholders as fillTemplate,
-  getLevelVars,
-  LEVELS,
-  type Lang,
-  type Level,
-  type LevelName,
-} from "../../../../utils/levelsGet";
+import { getLevelFromResponse, getLevelText, getSelectedText } from "../../levels-text";
 import i18nTop10 from "./i18n.json";
 
 export function useGetParams() {
@@ -68,68 +62,8 @@ export function useGetParams() {
   return { currentLang, params: params.filter((item) => !!item).join("&") };
 }
 
-
-// --- Niveau sélectionné (propre au positioning : top-10 et intro) ---
-
-// Libellé exploitable (non vide, différent de "unknown")
-const isValidName = (v) => typeof v === "string" && v.trim() !== "" && v.trim().toLowerCase() !== "unknown";
-
-// Niveau sélectionné renvoyé par l'API (champ "level" de la route top-10-beneficiaries) :
-// { type: "pillar" | "program" | "topic" | "destination", items: [{ code, name_fr, name_en }] } ou null
-export function getLevelFromResponse(data): { level: Level | null; name: LevelName | null; count: number } {
-  const type = data?.level?.type;
-  if (!type || !LEVELS[type]) return { level: null, name: null, count: 1 };
-
-  const items = data.level.items ?? [];
-  const first = items[0];
-  const name = first
-    ? {
-        fr: [first.name_fr, first.name_en].find(isValidName) ?? first.code,
-        en: [first.name_en, first.name_fr].find(isValidName) ?? first.code,
-      }
-    : null;
-
-  return { level: type, name, count: Math.max(items.length, 1) };
-}
-
-const NO_LEVEL: Record<Lang, string> = { fr: "par Horizon Europe", en: "under Horizon Europe" };
-const IN: Record<Lang, string> = { fr: "dans", en: "in" };
-
-// Fragment à insérer en milieu de phrase :
-// - aucun niveau ("tous les piliers") : "par Horizon Europe"
-// - 1 élément                         : "dans le pilier Excellence science"
-// - plusieurs éléments                : "dans les thématiques sélectionnées"
-export function getLevelText({
-  level,
-  lang,
-  name,
-  count = 1,
-}: {
-  level: Level | null;
-  lang: Lang;
-  name: LevelName | null;
-  count?: number;
-}): string {
-  if (!level) return NO_LEVEL[lang];
-  const vars = getLevelVars(level, name?.[lang] ?? "", lang, count);
-  if (count > 1) return `${IN[lang]} ${vars.selected}`;
-  return vars.inLevel;
-}
-
-// Commentaire du graph, avec le niveau sélectionné
-// levelText : { fr: "dans le pilier Excellence science", en: "in the pillar Excellent science" }
-const ALL_LEVELS: Record<Lang, string> = { fr: "pour l'ensemble d'Horizon Europe", en: "for Horizon Europe as a whole" };
-const FOR: Record<Lang, string> = { fr: "pour", en: "for" };
-
-// {selectedText} :
-// - aucun niveau : "pour l'ensemble d'Horizon Europe"
-// - sinon        : "pour le pilier sélectionné" / "pour les thématiques sélectionnées"
-function getSelectedText(level: Level | null, lang: Lang, count = 1): string {
-  if (!level) return ALL_LEVELS[lang];
-  return `${FOR[lang]} ${getLevelVars(level, "", lang, count).selected}`;
-}
-
-// Commentaire du graph : reçoit data, comme readingKey
+// Commentaire du graph : reçoit data (réponse de l'API)
+// "Ce graphique représente, pour le pilier sélectionné, …"
 export function comment(data) {
   const { level, count } = getLevelFromResponse(data);
   return {
@@ -176,10 +110,12 @@ export function readingKey(data, currentLang: Lang) {
           fillTemplate(tpl.second[lang], {
             country: secondName,
             amount: formatCurrencyLang(secondCountry.total_fund_eur, currentLang),
+            levelText: levelText[lang],
           })}
         {fillTemplate(tpl.total[lang], {
           count,
           percent: formatToPercentLang(tenthCountry.influence, currentLang),
+          levelText: levelText[lang],
         })}
       </>
     );

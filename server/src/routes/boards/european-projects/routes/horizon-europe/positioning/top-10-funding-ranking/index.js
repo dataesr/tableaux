@@ -2,6 +2,7 @@ import express from "express";
 
 import { db } from "../../../../../../../services/mongo.js";
 import { recreateIndex } from "../../../../../../utils.js";
+import { getSelectedLevel } from "../../../levels.js";
 
 const router = new express.Router();
 
@@ -10,6 +11,7 @@ const collection_projects_entities = "european-projects_projects-entities";
 router
   .route("/european-projects/positioning/top-10-funding-ranking")
   .get(async (req, res) => {
+    const collection = db.collection(collection_projects_entities);
     const filters = {};
     if (req.query.pillars) {
       const pillars = req.query.pillars.split("|");
@@ -34,128 +36,132 @@ router
     if (req.query.isEjo) {
       filters["is_ejo"] = { $eq: req.query.isEjo === "true" ? true : false };
     }
-    const data = await db
-      .collection(collection_projects_entities)
-      .aggregate([
-        { $match: filters },
-        {
-          $group: {
-            _id: {
-              id: "$country_code",
-              name_fr: "$country_name_fr",
-              name_en: "$country_name_en",
-              stage: "$stage",
-            },
-            total_fund_eur: { $sum: "$calculated_fund" },
-            total_coordination_number: { $sum: "$coordination_number" },
-            total_number_involved: { $sum: "$number_involved" },
-            projects: { $addToSet: "$project_id" },
-          },
-        },
-        {
-          $project: {
-            _id: 0,
-            id: "$_id.id",
-            name_fr: "$_id.name_fr",
-            name_en: "$_id.name_en",
-            total_fund_eur: 1,
-            stage: "$_id.stage",
-            total_coordination_number: 1,
-            total_number_involved: 1,
-            total_projects: { $size: "$projects" },
-          },
-        },
-        {
-          $group: {
-            _id: {
-              id: "$id",
-              name_fr: "$name_fr",
-              name_en: "$name_en",
-            },
-            total_successful: {
-              $sum: {
-                $cond: [
-                  { $eq: ["$stage", "successful"] },
-                  "$total_fund_eur",
-                  0,
-                ],
+
+    // Agrégation + niveau sélectionné (libellés) en parallèle
+    const [data, level] = await Promise.all([
+      collection
+        .aggregate([
+          { $match: filters },
+          {
+            $group: {
+              _id: {
+                id: "$country_code",
+                name_fr: "$country_name_fr",
+                name_en: "$country_name_en",
+                stage: "$stage",
               },
-            },
-            total_evaluated: {
-              $sum: {
-                $cond: [{ $eq: ["$stage", "evaluated"] }, "$total_fund_eur", 0],
-              },
-            },
-            total_coordination_number_successful: {
-              $sum: {
-                $cond: [
-                  { $eq: ["$stage", "successful"] },
-                  "$total_coordination_number",
-                  0,
-                ],
-              },
-            },
-            total_coordination_number_evaluated: {
-              $sum: {
-                $cond: [
-                  { $eq: ["$stage", "evaluated"] },
-                  "$total_coordination_number",
-                  0,
-                ],
-              },
-            },
-            total_number_involved_successful: {
-              $sum: {
-                $cond: [
-                  { $eq: ["$stage", "successful"] },
-                  "$total_number_involved",
-                  0,
-                ],
-              },
-            },
-            total_number_involved_evaluated: {
-              $sum: {
-                $cond: [
-                  { $eq: ["$stage", "evaluated"] },
-                  "$total_number_involved",
-                  0,
-                ],
-              },
-            },
-            total_projects_successful: {
-              $sum: {
-                $cond: [
-                  { $eq: ["$stage", "successful"] },
-                  "$total_projects",
-                  0,
-                ],
-              },
-            },
-            total_projects_evaluated: {
-              $sum: {
-                $cond: [{ $eq: ["$stage", "evaluated"] }, "$total_projects", 0],
-              },
+              total_fund_eur: { $sum: "$calculated_fund" },
+              total_coordination_number: { $sum: "$coordination_number" },
+              total_number_involved: { $sum: "$number_involved" },
+              projects: { $addToSet: "$project_id" },
             },
           },
-        },
-        {
-          $project: {
-            _id: 0,
-            id: "$_id.id",
-            name_fr: "$_id.name_fr",
-            name_en: "$_id.name_en",
-            total_successful: 1,
-            total_evaluated: 1,
-            total_coordination_number_successful: 1,
-            total_coordination_number_evaluated: 1,
-            total_number_involved_successful: 1,
-            total_number_involved_evaluated: 1,
-            total_projects_successful: 1,
-            total_projects_evaluated: 1,
+          {
+            $project: {
+              _id: 0,
+              id: "$_id.id",
+              name_fr: "$_id.name_fr",
+              name_en: "$_id.name_en",
+              total_fund_eur: 1,
+              stage: "$_id.stage",
+              total_coordination_number: 1,
+              total_number_involved: 1,
+              total_projects: { $size: "$projects" },
+            },
           },
-        },
-      ])
-      .toArray();
+          {
+            $group: {
+              _id: {
+                id: "$id",
+                name_fr: "$name_fr",
+                name_en: "$name_en",
+              },
+              total_successful: {
+                $sum: {
+                  $cond: [
+                    { $eq: ["$stage", "successful"] },
+                    "$total_fund_eur",
+                    0,
+                  ],
+                },
+              },
+              total_evaluated: {
+                $sum: {
+                  $cond: [{ $eq: ["$stage", "evaluated"] }, "$total_fund_eur", 0],
+                },
+              },
+              total_coordination_number_successful: {
+                $sum: {
+                  $cond: [
+                    { $eq: ["$stage", "successful"] },
+                    "$total_coordination_number",
+                    0,
+                  ],
+                },
+              },
+              total_coordination_number_evaluated: {
+                $sum: {
+                  $cond: [
+                    { $eq: ["$stage", "evaluated"] },
+                    "$total_coordination_number",
+                    0,
+                  ],
+                },
+              },
+              total_number_involved_successful: {
+                $sum: {
+                  $cond: [
+                    { $eq: ["$stage", "successful"] },
+                    "$total_number_involved",
+                    0,
+                  ],
+                },
+              },
+              total_number_involved_evaluated: {
+                $sum: {
+                  $cond: [
+                    { $eq: ["$stage", "evaluated"] },
+                    "$total_number_involved",
+                    0,
+                  ],
+                },
+              },
+              total_projects_successful: {
+                $sum: {
+                  $cond: [
+                    { $eq: ["$stage", "successful"] },
+                    "$total_projects",
+                    0,
+                  ],
+                },
+              },
+              total_projects_evaluated: {
+                $sum: {
+                  $cond: [{ $eq: ["$stage", "evaluated"] }, "$total_projects", 0],
+                },
+              },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              id: "$_id.id",
+              name_fr: "$_id.name_fr",
+              name_en: "$_id.name_en",
+              total_successful: 1,
+              total_evaluated: 1,
+              total_coordination_number_successful: 1,
+              total_coordination_number_evaluated: 1,
+              total_number_involved_successful: 1,
+              total_number_involved_evaluated: 1,
+              total_projects_successful: 1,
+              total_projects_evaluated: 1,
+            },
+          },
+        ])
+        .toArray(),
+      getSelectedLevel(req.query, collection),
+    ]);
 
     const total_evaluated_all_country = data.reduce(
       (acc, el) => acc + el.total_evaluated,
@@ -281,7 +287,8 @@ router
       ).rank_projects_evaluated = i + 1;
     }
 
-    return res.json(dataWithRatio);
+    // { data: [...pays], level: { type, items: [{ code, name_fr, name_en }] } | null }
+    return res.json({ data: dataWithRatio, level });
   });
 
 // Route pour créer le covered index de top-10-funding-ranking

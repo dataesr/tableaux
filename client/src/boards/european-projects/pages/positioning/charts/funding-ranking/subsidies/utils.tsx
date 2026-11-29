@@ -1,9 +1,16 @@
 import { useSearchParams } from "react-router-dom";
 
 import { getI18nLabel } from "../../../../../../../utils";
-import { formatToMillions } from "../../../../../../../utils/format";
+import { formatToMillionsLang } from "../../../../../../../utils/format";
 import i18n from "../../../../../i18n-global.json";
+import { fillPlaceholders, renderBold } from "../../../../../utils/levelsGet";
 import { isEjoParam } from "../../../../../utils/params";
+import i18nLocal from "./i18n.json";
+// levels-text.tsx est dans pages/positioning (ce graph est rangé dans charts/<dossier>/<graph>)
+import { getLevelFromResponse, getLevelText, getSelectedText } from "../../../levels-text";
+import { getCountryNameWithArticle } from "../../../../../utils/country-mapping";
+
+type Lang = "fr" | "en";
 
 export function useGetParams() {
   const [searchParams] = useSearchParams();
@@ -53,7 +60,41 @@ export function useGetParams() {
   return params.filter((item) => !!item).join("&");
 }
 
-export function readingKey(data) {
+const upperFirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// Début de phrase avec le niveau : "Dans le pilier Excellence scientifique," (rien si aucun niveau)
+function getLevelPrefix(response, lang: Lang): string {
+  const { level, name, count } = getLevelFromResponse(response);
+  if (!level) return "";
+  return `${upperFirst(getLevelText({ level, lang, name, count }))},`;
+}
+
+// Commentaire du graph : "Ce graphique présente, pour le pilier sélectionné, …"
+// response : réponse de l'API { data, level }
+export function comment(response) {
+  const { level, count } = getLevelFromResponse(response);
+  const build = (lang: Lang) => <>{fillPlaceholders(i18nLocal.comment[lang], { selectedText: getSelectedText(level, lang, count) })}</>;
+  return { fr: build("fr"), en: build("en") };
+}
+
+// Suffixe ordinal : 1ère / 2ème (fr), 1st / 2nd / 3rd / 4th (en)
+const getOrdinal = (rank: number, lang: Lang) => {
+  if (lang === "fr") return rank === 1 ? "ère" : "ème";
+  if (rank === 1) return "st";
+  if (rank === 2) return "nd";
+  if (rank === 3) return "rd";
+  return "th";
+};
+
+// Montant en millions : "12,3 M€" (fr) / "€12.3M" (en)
+const formatAmount = (value: number, lang: Lang) => {
+  const millions = (value / 1000000).toFixed(1);
+  return lang === "fr" ? `${millions.replace(".", ",")} M€` : `€${millions}M`;
+};
+
+// response : réponse de l'API { data, level }
+export function readingKey(response) {
+  const data = response?.data;
   if (!data || data.length === 0) {
     return {
       fr: <></>,
@@ -61,89 +102,38 @@ export function readingKey(data) {
     };
   }
 
-  // Prendre le premier pays de la liste
+  // Premier pays de la liste
   const firstCountry = data[0];
+  const key = firstCountry.rank_evaluated === firstCountry.rank_successful ? "sameRank" : "differentRank";
 
-  // Fonction pour obtenir le suffixe ordinal
-  const getOrdinal = (rank, lang) => {
-    if (lang === "fr") {
-      return rank === 1 ? "ère" : "ème";
+  const build = (lang: Lang) => {
+    // "Dans le pilier XXX," ou "" si aucun niveau
+    const levelPrefix = getLevelPrefix(response, lang);
+
+    // Nom du pays avec article : "L'Allemagne"
+    let country = getCountryNameWithArticle(firstCountry.id, lang);
+    if (levelPrefix) {
+      // Article en minuscule en milieu de phrase ("Dans le pilier XXX, l'Allemagne…")
+      country = country.replace(/^(Le |La |Les |L')/, (m) => m.toLowerCase());
     }
-    if (rank === 1) return "st";
-    if (rank === 2) return "nd";
-    if (rank === 3) return "rd";
-    return "th";
+
+    const text = fillPlaceholders(i18nLocal.readingKey[key][lang], {
+      levelPrefix,
+      country,
+      rankEvaluated: `${firstCountry.rank_evaluated}${getOrdinal(firstCountry.rank_evaluated, lang)}`,
+      rankSuccessful: `${firstCountry.rank_successful}${getOrdinal(firstCountry.rank_successful, lang)}`,
+      evaluated: formatAmount(firstCountry.total_evaluated, lang),
+      successful: formatAmount(firstCountry.total_successful, lang),
+      rate: `${firstCountry.ratio.toFixed(1)}${lang === "fr" ? "\u00a0%" : "%"}`,
+    });
+    // trim : retire l'espace de début quand il n'y a pas de niveau
+    return renderBold(upperFirst(text.trim()));
   };
 
-  return {
-    fr: (
-      <>
-        {firstCountry.rank_evaluated === firstCountry.rank_successful ? (
-          <>
-            Le pays <strong>{firstCountry.name_fr}</strong> arrive en{" "}
-            <strong>
-              {firstCountry.rank_evaluated}
-              {getOrdinal(firstCountry.rank_evaluated, "fr")}
-            </strong>{" "}
-            position des demandes de financements (<strong>{(firstCountry.total_evaluated / 1000000).toFixed(1)} M€</strong>) et des financements obtenus (<strong>{(firstCountry.total_successful / 1000000).toFixed(1)} M€</strong>).
-            Le taux de succès des financements est de{" "}
-            <strong>{firstCountry.ratio.toFixed(1)}%</strong>.
-          </>
-        ) : (
-          <>
-            Le pays <strong>{firstCountry.name_fr}</strong> arrive en{" "}
-            <strong>
-              {firstCountry.rank_evaluated}
-              {getOrdinal(firstCountry.rank_evaluated, "fr")}
-            </strong>{" "}
-            position des demande de financements (<strong>{(firstCountry.total_evaluated / 1000000).toFixed(1)} M€</strong>) et en{" "}
-            <strong>
-              {firstCountry.rank_successful}
-              {getOrdinal(firstCountry.rank_successful, "fr")}
-            </strong>{" "}
-            position des financements obtenus (<strong>{(firstCountry.total_successful / 1000000).toFixed(1)} M€</strong>). Le taux de succès des financements est
-            de <strong>{firstCountry.ratio.toFixed(1)}%</strong>.
-          </>
-        )}
-      </>
-    ),
-    en: (
-      <>
-        {firstCountry.rank_evaluated === firstCountry.rank_successful ? (
-          <>
-            The country <strong>{firstCountry.name_en}</strong> ranks{" "}
-            <strong>
-              {firstCountry.rank_evaluated}
-              {getOrdinal(firstCountry.rank_evaluated, "en")}
-            </strong>{" "}
-            for both funding requested (<strong>€{(firstCountry.total_evaluated / 1000000).toFixed(1)}M</strong>) and funding secured (
-            <strong>€{(firstCountry.total_successful / 1000000).toFixed(1)}M</strong>). Its funding success rate is{" "}
-            <strong>{firstCountry.ratio.toFixed(1)}%</strong>.
-          </>
-        ) : (
-          <>
-            The country <strong>{firstCountry.name_en}</strong> ranks{" "}
-            <strong>
-              {firstCountry.rank_evaluated}
-              {getOrdinal(firstCountry.rank_evaluated, "en")}
-            </strong>{" "}
-            for funding requested (<strong>€{(firstCountry.total_evaluated / 1000000).toFixed(1)}M</strong>) while it ranks{" "}
-            <strong>
-              {firstCountry.rank_successful}
-              {getOrdinal(firstCountry.rank_successful, "en")}
-            </strong>{" "}
-            for funding secured (<strong>€{(firstCountry.total_successful / 1000000).toFixed(1)}M</strong>). Its funding success rate is{" "}
-            <strong>{firstCountry.ratio.toFixed(1)}%</strong>.
-          </>
-        )}
-      </>
-    ),
-  };
+  return { fr: build("fr"), en: build("en") };
 }
 
 export function renderDataTableSubsidies(data, currentLang, selectedCountryCode) {
-
-
   if (!data || data.length === 0) return null;
 
   const labels = {
@@ -194,9 +184,9 @@ export function renderDataTableSubsidies(data, currentLang, selectedCountryCode)
                     >
                       <th scope="row">{index + 1}</th>
                       <td>{countryName}</td>
-                      <td style={{ textAlign: "right" }}>{formatToMillions(item.total_evaluated)}</td>
+                      <td style={{ textAlign: "right" }}>{formatToMillionsLang(item.total_evaluated, currentLang)}</td>
                       <td style={{ textAlign: "right" }}>{item.rank_evaluated}e</td>
-                      <td style={{ textAlign: "right" }}>{formatToMillions(item.total_successful)}</td>
+                      <td style={{ textAlign: "right" }}>{formatToMillionsLang(item.total_successful, currentLang)}</td>
                       <td style={{ textAlign: "right" }}>{item.rank_successful}e</td>
                     </tr>
                   );

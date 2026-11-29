@@ -9,7 +9,8 @@ import { getFlagEmoji } from "../../../../../../utils";
 import { formatToPercentLang } from "../../../../../../utils/format";
 
 import i18n from "./i18n.json";
-import { getLevelFromResponse, getLevelText, useGetParams } from "../top-10-beneficiaries/utils";
+import { getLevelFromResponse, getLevelText } from "../../levels-text";
+import { useGetParams } from "../top-10-beneficiaries/utils";
 
 // Mapping des codes pays vers leurs noms et genres
 const COUNTRY_MAPPING = {
@@ -143,7 +144,7 @@ export default function Intro() {
       .sort((a, b) => a.localeCompare(b, currentLang))
       .join(", ");
 
-    // "dans le pilier Excellence science" / "par Horizon Europe"
+    // "dans le pilier Excellence scientifique" / "par Horizon Europe"
     const levelText = getLevelText({ level, lang: currentLang, name: levelName, count: levelCount });
 
     const text = template.split(/(\{percent\}|\{levelText\})/).map((part, i) => {
