@@ -2,7 +2,7 @@ import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.sr
 
 import { getI18nLabel } from "../../../../../../utils";
 import { getCssColor } from "../../../../../../utils/colors";
-import { formatToMillionsLang } from "../../../../../../utils/format";
+import { formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import i18n from "./i18n.json";
 
@@ -58,7 +58,9 @@ export default function getOptions(data, country_code, currentLang) {
         color: getCssColor("cumulative-weight"),
         data: data.map((item) => [item[`name_${currentLang}`], item.influence]),
         tooltip: {
-          pointFormat: `${label("weight-of-funding")} : <b>{point.y:.1f} %</b>`,
+          pointFormatter: function (this: HighchartsInstance.Point) {
+            return `${label("weight-of-funding")} : <b>${formatToPercentLang(this.y ?? 0, currentLang)}</b>`;
+          },
         },
         yAxis: 1,
         lineWidth: 0,

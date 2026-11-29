@@ -27,16 +27,16 @@
   },
   "readingKey": {
     "first": {
-      "fr": "{country} est le 1er pays bénéficiaire des financements alloués {levelText}, avec {amount}",
-      "en": "{country} is the top beneficiary country of the funding awarded {levelText}, with {amount}"
+      "fr": "{country} est le 1er pays bénéficiaire des financements alloués {levelText}, avec **{amount}**",
+      "en": "{country} is the top beneficiary country of the funding awarded {levelText}, with **{amount}**"
     },
     "second": {
-      "fr": ", suivi par {country} avec {amount}",
-      "en": ", followed by {country} with {amount}"
+      "fr": ", suivi par {country} avec **{amount}**",
+      "en": ", followed by {country} with **{amount}**"
     },
     "total": {
-      "fr": ". Les {count} premiers pays bénéficiaires cumulent {percent} de ces financements.",
-      "en": ". The top {count} beneficiary countries together account for {percent} of the funding."
+      "fr": ". Les {count} premiers pays bénéficiaires cumulent **{percent}** de ces financements.",
+      "en": ". The top {count} beneficiary countries together account for **{percent}** of the funding."
     }
   }
 }
