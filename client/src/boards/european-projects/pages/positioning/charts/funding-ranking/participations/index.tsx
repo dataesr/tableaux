@@ -34,12 +34,16 @@ export default function FundingRankingParticipations() {
     title: getI18nLabel(i18n, "configChart3b-title", currentLang),
   };
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["fundingRankingParticipations", params],
+  const chartId = "fundingRankingParticipations";
+  const { data: response, isLoading } = useQuery({
+    queryKey: [chartId, params],
     queryFn: () => getData(params),
   });
 
-  if (isLoading || !data) return <DefaultSkeleton />;
+  if (isLoading || !response) return <DefaultSkeleton />;
+  // Tableau des pays : la route renvoie soit [...] soit { data: [...], level }
+  const data = response.data;
+
 
   const prepareData = (data, sortKey) => {
     data.sort((a, b) => b[sortKey] - a[sortKey]);

@@ -13,7 +13,7 @@ import i18nLocal from "./i18n.json";
 import optionsSub from "./options";
 import optionSubSuccessRate from "./options-succes-rate";
 import { getData } from "./query";
-import { readingKey, renderDataTableSubsidies, renderDataTableSuccessRate, useGetParams } from "./utils";
+import { comment, readingKey, renderDataTableSubsidies, renderDataTableSuccessRate, useGetParams } from "./utils";
 
 export default function FundingRankingSubsidies() {
   const [searchParams] = useSearchParams();
@@ -38,16 +38,19 @@ export default function FundingRankingSubsidies() {
     title: getI18nLabel("configChart1b-title"),
   };
 
-  const { data, isLoading } = useQuery({
+  // response : { data: [...pays], level }
+  const { data: response, isLoading } = useQuery({
     queryKey: ["fundingRankingSubsidies", params],
     queryFn: () => getData(params),
   });
 
-  if (isLoading || !data) return <DefaultSkeleton />;
+  if (isLoading || !response) return <DefaultSkeleton />;
+
+  const data = response.data ?? [];
 
   const prepareData = (data) => {
-    const sortKey = sortBy === "requested" ? "total_evaluated" : "total_successful"
-    data.sort((a, b) => b[sortKey] - a[sortKey])
+    const sortKey = sortBy === "requested" ? "total_evaluated" : "total_successful";
+    data.sort((a, b) => b[sortKey] - a[sortKey]);
     // Add selected country if it is not in the top 10
     const dataToReturn = data.slice(0, 10);
     const selectedCountry = searchParams.get("country_code");
@@ -120,22 +123,7 @@ export default function FundingRankingSubsidies() {
           />
         </Col>
         <Col xs={12} md={12} className="chart-footer">
-          <ChartFooter
-            comment={{
-              fr: (
-                <>
-                  Ce graphique présente le positionnement du pays sélectionné par rapport aux autres pays en fonction des financements demandés et obtenus. Le taux de succès compare le pays sélectionné avec la moyenne européenne.
-                </>
-              ),
-              en: (
-                <>
-                  This chart shows the position of the selected country relative to the other countries based on funding requested and secured. The success rate compares the selected country with the European average.
-                </>
-              ),
-            }}
-            readingKey={readingKey(data)}
-            sources={EPChartsSources}
-          />
+          <ChartFooter comment={comment(response)} readingKey={readingKey(response)} sources={EPChartsSources} />
         </Col>
       </Row>
     </Container>

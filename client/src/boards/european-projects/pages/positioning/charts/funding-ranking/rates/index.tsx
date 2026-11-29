@@ -22,12 +22,14 @@ export default function FundingRankingRates() {
   const [sortBy, setSortBy] = useState("secured");
 
   const chartId = "fundingRankingRates";
-  const { data, isLoading } = useQuery({
+  const { data: response, isLoading } = useQuery({
     queryKey: [chartId, params],
     queryFn: () => getData(params),
   });
 
-  if (isLoading || !data) return <DefaultSkeleton />;
+  if (isLoading || !response) return <DefaultSkeleton />;
+
+  const data = response.data ?? [];
 
   const configChartFundingRankingSubRates = {
     id: chartId,

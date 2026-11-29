@@ -23,12 +23,15 @@ export default function FundingRankingCoordination() {
   const params = useGetParams()
   const i18n = { ...i18nGlobal, ...i18nLocal }
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["fundingRankingCoordination", params],
+  const chartId = "fundingRankingCoordination";
+  const { data: response, isLoading } = useQuery({
+    queryKey: [chartId, params],
     queryFn: () => getData(params),
   });
 
-  if (isLoading || !data) return <DefaultSkeleton />;
+  if (isLoading || !response) return <DefaultSkeleton />;
+  // Tableau des pays : la route renvoie soit [...] soit { data: [...], level }
+  const data = response.data;
 
   const configChart2a = {
     id: "fundingRankingCoordination",

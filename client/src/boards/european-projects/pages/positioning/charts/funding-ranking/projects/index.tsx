@@ -36,13 +36,17 @@ export default function FundingRankingProjects() {
     title: getI18nLabel(i18n, "configChart4b-title", currentLang),
   };
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["fundingRankingProjects", params],
+  const chartId = "fundingRankingProjects";
+  const { data: response, isLoading } = useQuery({
+    queryKey: [chartId, params],
     queryFn: () => getData(params),
   });
 
-  if (isLoading || !data) return <DefaultSkeleton />;
+  if (isLoading || !response) return <DefaultSkeleton />;
+  // Tableau des pays : la route renvoie soit [...] soit { data: [...], level }
+  const data = response.data;
 
+  
   const prepareData = (items, sortKey: string) => {
     const sorted = [...items].sort((a, b) => b[sortKey] - a[sortKey]);
     const dataToReturn = sorted.slice(0, 10);
