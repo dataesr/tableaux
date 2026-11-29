@@ -32,7 +32,7 @@ export default function optionSuccessRate(data: DataItem[], currentLang): Highch
     yAxis: {
       plotLines: [
         {
-          color: getCssColor("success-rate-color"),
+          color: getCssColor("cumulative-success-rate-color"),
           width: 4,
           value: average,
           zIndex: 4,
