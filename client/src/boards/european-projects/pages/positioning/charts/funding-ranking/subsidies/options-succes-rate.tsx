@@ -2,26 +2,26 @@ import type Highcharts from "highcharts/es-modules/masters/highcharts.src.js";
 
 import { getResponsiveChartHeight } from "../../../../../../../utils";
 import { getCssColor } from "../../../../../../../utils/colors";
+import { formatToPercentLang } from "../../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../../components/chart-ep";
+import { getI18nLabel } from "../../../../../../../utils";
+import i18n from "./i18n.json";
+
 
 interface DataItem {
   name: string;
   ratio: number;
 }
 
-export default function optionSuccessRate(data: DataItem[], currentLang: string): Highcharts.Options | null {
+export default function optionSuccessRate(data: DataItem[], currentLang): Highcharts.Options | null {
   if (!data) return null;
 
   // average ratio
   const total = data.reduce((acc, el) => acc + el.ratio, 0);
   const average = total / data.length;
 
-  const translations = {
-    fr: { successRate: "Taux de succès", average: "Moyenne des pays", successRateLabel: "Taux de succès des financements" },
-    en: { successRate: "Success rate", average: "Average of countries", successRateLabel: "Funding success rate" },
-  };
-  const t = translations[currentLang as keyof typeof translations] || translations.en;
-
+  const label = (key: string) => getI18nLabel(i18n, key, currentLang);
+  
   const newOptions: Highcharts.Options = {
     chart: {
       height: getResponsiveChartHeight(data.length),
@@ -41,12 +41,12 @@ export default function optionSuccessRate(data: DataItem[], currentLang: string)
       ],
       min: 0,
       title: {
-        text: `${t.successRate} (%)`,
+        text: undefined,
       },
     },
     tooltip: {
       formatter: function (this: any) {
-        return `<b>${this.point.name}</b><br/>${t.successRate} : <b>${this.point.y.toFixed(1)}%</b><br/><br/>${t.average} : <b>${average.toFixed(1)}%</b>`;
+        return `<b>${this.point.name}</b><br/>${label("configChart1b-title")} : <b>${formatToPercentLang(this.point.y, currentLang)}</b><br/><br/>${label("average-success-rate")} : <b>${formatToPercentLang(average, currentLang)}</b>`;
       },
     },
     plotOptions: {
@@ -62,7 +62,7 @@ export default function optionSuccessRate(data: DataItem[], currentLang: string)
     series: [
       {
         type: "bar",
-        name: t.successRateLabel,
+        name: `${label("configChart1b-title")} (%)`,
         color: getCssColor("success-rate"),
         data: data.map((item) => ({
           name: item[`name_${currentLang}`],

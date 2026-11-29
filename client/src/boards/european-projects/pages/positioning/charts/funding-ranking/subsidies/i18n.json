@@ -36,15 +36,29 @@
     "en": "Country success rate"
   },
   "average-success-rate": {
-    "fr": "Taux de succès moyen",
-    "en": "Average success rate"
+    "fr": "Taux de succès moyen (tous pays)",
+    "en": "Average success rate (all countries)"
   },
   "configChart1a-title": {
-    "fr": "Financements demandés et obtenus par les principaux pays bénéficiaires (M€)",
-    "en": "Funding requested and secured by top beneficiary countries (M€)"
+    "fr": "Financements demandés et obtenus par les principaux pays bénéficiaires",
+    "en": "Funding requested and secured by top beneficiary countries"
   },
   "configChart1b-title": {
     "fr": "Taux de succès des financements",
     "en": "Success funding rates"
+  },
+  "comment": {
+    "fr": "Ce graphique présente, {selectedText}, le positionnement du pays sélectionné par rapport aux autres pays en fonction des financements demandés et obtenus. Le taux de succès compare le pays sélectionné avec la moyenne européenne.",
+    "en": "This chart shows, {selectedText}, the position of the selected country relative to the other countries based on funding requested and secured. The success rate compares the selected country with the European average."
+  },
+  "readingKey": {
+    "sameRank": {
+      "fr": "{levelPrefix} **{country}** arrive en **{rankEvaluated}** position des demandes de financements (**{evaluated}**) et des financements obtenus (**{successful}**). Le taux de succès des financements est de **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for both funding requested (**{evaluated}**) and funding secured (**{successful}**). Its funding success rate is **{rate}**."
+    },
+    "differentRank": {
+      "fr": "{levelPrefix} **{country}** arrive en **{rankEvaluated}** position des demandes de financements (**{evaluated}**) et en **{rankSuccessful}** position des financements obtenus (**{successful}**). Le taux de succès sur les financements est de **{rate}**.",
+      "en": "{levelPrefix} **{country}** ranks **{rankEvaluated}** for funding requested (**{evaluated}**) while it ranks **{rankSuccessful}** for funding secured (**{successful}**). Its funding success rate is **{rate}**."
+    }
   }
 }
