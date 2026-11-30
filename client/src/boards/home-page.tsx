@@ -37,7 +37,7 @@ export default function HomePage() {
   }
 
   return (
-    <Layout>
+    <Layout footer={{ accessibility: "partially" }} >
       <div className="home-page">
         <section className="home-hero">
           <Container>
