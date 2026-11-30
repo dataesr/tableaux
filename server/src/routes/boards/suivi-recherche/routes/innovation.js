@@ -11,7 +11,7 @@ const ROR_PATTERN = /^0[a-z0-9]{6}[0-9]{2}$/;
 const INNOVATION_BASE = "/suivi-recherche/innovation/startups";
 
 async function getMeta() {
-  const meta = await (await getCollection("innovation_meta"))
+  const meta = await (await getCollection("startups_meta"))
     .findOne({}, { projection: { _id: 0 } });
   if (!meta) throw new NotFoundError("Innovation metadata is unavailable");
   return meta;
@@ -57,8 +57,13 @@ router.route(`${INNOVATION_BASE}/meta`).get(async (_req, res) => {
 
 router.route(`${INNOVATION_BASE}/entites`).get(async (_req, res) => {
   const meta = await getMeta();
-  const data = await (await getCollection("innovation_entites"))
-    .find({}, { projection: { _id: 0 } })
+  const rors = await (await getCollection("startups_effectifs"))
+    .distinct("entite_id", { entite_type: "etablissement" });
+  const data = await (await getCollection("entites"))
+    .find(
+      { entite_type: "etablissement", entite_id: { $in: rors } },
+      { projection: { _id: 0, entite_id: 1, entite_type: 1, nom: 1, sigle: 1, ville: 1, recherche: 1 } },
+    )
     .sort({ nom: 1 })
     .toArray();
   res.json({ data, provenance: provenance(meta) });
@@ -79,9 +84,8 @@ router.route(`${INNOVATION_BASE}/evolution`).get(async (req, res) => {
   }
 
   const anneesProvisoires = new Set(meta.annees_provisoires);
-  const effectifs = await (await getCollection("innovation_effectifs"))
+  const effectifs = await (await getCollection("startups_effectifs"))
     .find({
-      indicateur_id: "INN-STU-01",
       entite_id: entiteId,
       annee: { $gte: periode[0], $lte: periode[1] },
     }, { projection: { _id: 0, annee: 1, nb_startups: 1 } })
