@@ -26,7 +26,7 @@ export default function SuiviRechercheRoutes() {
         {/* Onglets dans le paramètre `section` (titre de l'onglet fixé par la page) */}
         <Route path="bibliometrie" element={<BibliometriePage />} />
         <Route path="financements" element={<FinancementsPage />} />
-        <Route path="innovation" element={<RouteWithTitle titleKey="innovation" element={<InnovationPage />} />} />
+        <Route path="innovation" element={<InnovationPage />} />
         <Route path="plan-du-site" element={<Navigate to="/plan-du-site?from=suivi-recherche" replace />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

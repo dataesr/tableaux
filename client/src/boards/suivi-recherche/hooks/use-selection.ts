@@ -12,7 +12,7 @@ export { ENTITE_NATIONALE };
 //   year_min, year_max   période ; absents = toute la période disponible
 //   discipline, domaine  discipline ou domaine ERC ; absents = toutes disciplines
 //   perimetre, inclure_multidisciplinaires   paramètres de calcul ; absents = revues SJR, avec multidisciplinaires
-//   section              onglet des pages Bibliométrie et Financements ; absent = profil
+//   section              onglet des pages Bibliométrie, Financements et Innovation ; absent = profil
 //   type_bourse          types de bourse ERC, séparés par des virgules ; absent = erc_meta.types_bourse_defaut
 //   comptage             effectifs ERC en projets ou en porteurs (`projets` | `pi`) ; absent = projets
 //   vivier               dénominateur du taux de candidature ERC au vivier (`top10` : chercheurs top 10 %) ; absent = tous les chercheurs actifs

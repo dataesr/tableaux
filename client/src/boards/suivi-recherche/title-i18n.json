@@ -25,5 +25,14 @@
   },
   "innovation": {
     "fr": "Innovation - Suivi de la recherche française"
+  },
+  "innovation-profil": {
+    "fr": "Profil - Innovation - Suivi de la recherche française"
+  },
+  "innovation-etablissements": {
+    "fr": "Établissements - Innovation - Suivi de la recherche française"
+  },
+  "innovation-international": {
+    "fr": "International - Innovation - Suivi de la recherche française"
   }
 }
