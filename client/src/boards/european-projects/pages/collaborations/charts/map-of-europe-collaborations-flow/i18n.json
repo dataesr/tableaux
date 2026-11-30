@@ -1,0 +1,18 @@
+{
+  "title": {
+    "fr": "Carte des pays partenaires {countryOf}",
+    "en": "Map of {countryOf} partner countries"
+  },
+  "legend-countries": {
+    "fr": "Pays partenaires",
+    "en": "Partner countries"
+  },
+  "legend-flows": {
+    "fr": "Nombre de projets lauréats en commun",
+    "en": "Number of joint successful projects"
+  },
+  "tooltip-flows": {
+    "fr": "{point.toName} : <b>{point.weight}</b> projets en commun",
+    "en": "{point.toName}: <b>{point.weight}</b> common projects"
+  }
+}

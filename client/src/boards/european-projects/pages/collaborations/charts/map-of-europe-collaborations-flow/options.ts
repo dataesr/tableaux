@@ -2,10 +2,24 @@ import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.sr
 
 import topology from "../../../../../../assets/world.topo.json";
 import dataCountries from "../../../../../../assets/countriesCentroids.json";
+import { getCountryNameWithArticle } from "../../../../utils/country-mapping";
+import i18n from "./i18n.json";
 
-import { getCssColor } from "../../../../../../utils/colors";
+export default function Options({
+  countryCode,
+  dataMap,
+  nbToShow,
+  currentLang,
+}) {
+  // Nom du pays affiché sur la carte, sans article ("La France" → "France")
+  const getCountryLabel = (country) =>
+    currentLang === "fr"
+      ? getCountryNameWithArticle(country.iso3, "fr", country.name_en).replace(
+          /^(La |Le |Les |L')/,
+          "",
+        )
+      : country.name_en;
 
-export default function Options({ countryCode, dataMap, nbToShow }) {
   // Extract unique country codes from flow data
   const countriesWithData = new Set<string>();
   if (Array.isArray(dataMap)) {
@@ -16,12 +30,16 @@ export default function Options({ countryCode, dataMap, nbToShow }) {
   }
 
   // Filter countries to only show those with data
-  const filteredCountries = dataCountries.filter((country) => countriesWithData.has(country.iso3));
+  const filteredCountries = dataCountries.filter((country) =>
+    countriesWithData.has(country.iso3),
+  );
 
   // Get center coordinates for the selected country or default to France
   let mapCenter: [number, number] = [2, 46];
   if (countryCode) {
-    const selectedCountry = dataCountries.find((country) => country.iso3.toLowerCase() === countryCode.toLowerCase());
+    const selectedCountry = dataCountries.find(
+      (country) => country.iso3.toLowerCase() === countryCode.toLowerCase(),
+    );
     if (selectedCountry) {
       mapCenter = [selectedCountry.lon, selectedCountry.lat];
     }
@@ -31,8 +49,10 @@ export default function Options({ countryCode, dataMap, nbToShow }) {
     chart: {
       map: topology,
       borderWidth: 1,
+      plotBackgroundColor: "#eef3f7",
       borderColor: "var(--border-default-grey)",
     },
+
     xAxis: {
       visible: false,
     },
@@ -42,6 +62,7 @@ export default function Options({ countryCode, dataMap, nbToShow }) {
     mapView: {
       zoom: 4.5,
       center: mapCenter,
+      padding: 30, // marge en px autour des pays
     },
     legend: {
       enabled: true,
@@ -70,6 +91,8 @@ export default function Options({ countryCode, dataMap, nbToShow }) {
         type: "map",
         name: "Basemap",
         showInLegend: false,
+        nullColor: "#ffffff", // terres
+        borderColor: "#cecece", // frontières
         states: {
           inactive: {
             enabled: false,
@@ -79,27 +102,42 @@ export default function Options({ countryCode, dataMap, nbToShow }) {
       {
         type: "mappoint",
         id: "europe",
-        name: "Collaborations",
-        color: "#000000ff",
-        dataLabels: {
-          format: "{point.id}",
+        name: i18n["legend-countries"][currentLang],
+        color: "var(--successful-project)",
+        marker: {
+          symbol: "diamond",
+          radius: 4,
         },
-        data: filteredCountries.map((country) => ({ id: country.iso3, lat: country.lat, lon: country.lon, name: country.name_en })),
+        dataLabels: {
+          format: "{point.name}",
+          color: "#161616",
+        },
+        data: filteredCountries.map((country) => ({
+          id: country.iso3,
+          lat: country.lat,
+          lon: country.lon,
+          name: getCountryLabel(country),
+        })),
       },
       {
         type: "flowmap",
-        name: "Common projects",
+        name: i18n["legend-flows"][currentLang],
         showInLegend: false,
-        minWidth: 3,
-        maxWidth: 10,
+        minWidth: 1,
+        maxWidth: 6,
         markerEnd: {
+          enabled: false,
           width: "50%",
           height: "50%",
         },
-        fillOpacity: 1,
-        color: getCssColor("main-partner"),
-        fillColor: "#38104d",
-        data: dataMap,
+        fillOpacity: 0.5,
+        color: "var(--successful-project)",
+        fillColor: "var(--successful-project)",
+        tooltip: {
+          headerFormat: "",
+          pointFormat: i18n["tooltip-flows"][currentLang],
+        },
+        data: dataMap.slice(0, nbToShow),
       },
     ],
   };
@@ -109,9 +147,9 @@ export default function Options({ countryCode, dataMap, nbToShow }) {
     ...(mapOptions.series || []),
     {
       type: "scatter",
-      name: "Common projects",
+      name: i18n["legend-flows"][currentLang],
       data: [],
-      color: getCssColor("main-partner"),
+      color: "var(--successful-project)",
       showInLegend: true,
     },
   ];

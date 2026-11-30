@@ -17,12 +17,12 @@ import MapOfEuropeCollaborationsFlow from "../../../collaborations/charts/map-of
 
 const i18n = {
   "collaboration-title": {
-    fr: "Ensemble des collaborations du pays",
-    en: "All collaborations of country",
+    fr: "Les collaborations",
+    en: "All collaborations",
   },
   "collaboration-callout": {
-    fr: "Le graphique représente les pays ayant collaboré avec le pays sélectionné. La taille des bulles est proportionnelle au nombre de collaborations réussies entre les pays. Vous pouvez augmenter le nombre de pays affichés en cliquant sur le bouton Afficher plus de pays.",
-    en: "english version of callout",
+    fr: "Cette page présente les collaborations entre les participants du pays sélectionné et ceux des autres pays au sein des consortiums des projets lauréats. Vous pouvez augmenter ou réduire le nombre de pays affichés avec les boutons « Afficher 5 pays de plus » et « Afficher 5 pays de moins ».",
+    en: "This page shows the collaborations between participants from the selected country and those from other countries within the consortia of successful projects. You can increase or decrease the number of countries displayed using the “Show 5 more countries” and “Show 5 fewer countries” buttons.",
   },
   "collaborations-by-entity-title": {
     fr: "Répartition des collaborations par entité",
@@ -45,12 +45,12 @@ const i18n = {
     en: "Show fewer countries",
   },
   "more-5-button": {
-    fr: "Ajouter 5 pays",
-    en: "Add 5 countries",
+    fr: "Voir 5 pays de plus",
+    en: "Show 5 more countries",
   },
   "less-5-button": {
-    fr: "Enlever 5 pays",
-    en: "Remove 5 countries",
+    fr: "Voir 5 pays de moins",
+    en: "Show 5 fewer countries",
   },
 };
 
