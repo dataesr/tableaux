@@ -11,7 +11,7 @@
     "fr": "Focus sur les coordinations de projets",
     "en": "Focus on project coordinations"
   },
-  "focus-on-participations" : {
+  "focus-on-participations": {
     "fr": "Focus sur les candidat et participants",
     "en": "Focus on candidates and participants"
   },
@@ -32,11 +32,19 @@
     "en": "Show more countries (+5)"
   },
   "number-of-common-projects": {
-    "fr": "Nombre de projets communs",
-    "en": "Number of common projects"
+    "fr": "Nombre de projets lauréats communs",
+    "en": "Number of joint successful projects"
   },
   "title-2": {
     "fr": "Collaborations des entités du pays",
     "en": "Entities collaborations"
+  },
+  "countries-collaborated": {
+    "en": "partner countries for {countryOf}",
+    "fr": "des pays partenaires {countryOf}"
+  },
+  "tooltip-common-projects": {
+    "en": "joint successful projects",
+    "fr": "projets lauréats communs"
   }
 }
