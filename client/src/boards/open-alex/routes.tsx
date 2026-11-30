@@ -8,7 +8,7 @@ import Home from "./index.tsx";
 export default function OpenAlexRoutes() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<Layout footer={{ accessibility: "partially" }} />}>
         <Route path="/" element={<Home />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

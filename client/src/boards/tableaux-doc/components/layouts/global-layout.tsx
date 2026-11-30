@@ -22,6 +22,7 @@ export default function GlobalLayout({ languageSelector = false }) {
 
   return (
     <Layout
+      footer={{ accessibility: "partially" }}
       items={items}
       languageSelector={languageSelector}
       serviceHref={`${BASE}/home`}

@@ -48,7 +48,7 @@ export default function GlobalLayout() {
 
   return (
     <div className="ep-styles">
-      <Layout exploreLink items={items} languageSelector navExtra={<CountrySelector />} serviceHref={`${BASE}/accueil`} serviceTag={getI18nLabel(i18n, "tagline")} stickyNav />
+      <Layout exploreLink footer={{ accessibility: "partially" }} items={items} languageSelector navExtra={<CountrySelector />} serviceHref={`${BASE}/accueil`} serviceTag={getI18nLabel(i18n, "tagline")} stickyNav />
     </div>
   );
 }

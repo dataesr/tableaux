@@ -46,7 +46,7 @@ export default function GlobalLayout() {
 
   return (
     <Layout
-      footer={{ href: `${BASE}/accueil`, title: "Financements par appels à projets - Tableaux" }}
+      footer={{ accessibility: "partially", href: `${BASE}/accueil`, title: "Financements par appels à projets - Tableaux" }}
       items={items}
       serviceHref={`${BASE}/accueil`}
       serviceName="Financements par appels à projets"

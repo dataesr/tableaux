@@ -33,7 +33,7 @@ export default function GlobalLayout() {
 
   return (
     <Layout
-      footer={{ href: `${BASE}/accueil`, title: "Valorisation de la recherche - innovation - Tableaux" }}
+      footer={{ accessibility: "partially", href: `${BASE}/accueil`, title: "Valorisation de la recherche - innovation - Tableaux" }}
       items={items}
       serviceHref={`${BASE}/accueil`}
       serviceName="Valorisation de la recherche - innovation"

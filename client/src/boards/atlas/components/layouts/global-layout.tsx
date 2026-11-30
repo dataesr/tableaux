@@ -17,6 +17,7 @@ export default function GlobalLayout() {
           Jeu de données
         </Button>
       }
+      footer={{ accessibility: "partially" }}
       serviceName="Atlas des effectifs étudiants"
       serviceTag=""
     />
