@@ -57,7 +57,7 @@ router.route(`${INNOVATION_BASE}/meta`).get(async (_req, res) => {
 
 router.route(`${INNOVATION_BASE}/entites`).get(async (_req, res) => {
   const meta = await getMeta();
-  const rors = await (await getCollection("startups_effectifs"))
+  const rors = await (await getCollection("startups"))
     .distinct("entite_id", { entite_type: "etablissement" });
   const data = await (await getCollection("entites"))
     .find(
@@ -84,14 +84,17 @@ router.route(`${INNOVATION_BASE}/evolution`).get(async (req, res) => {
   }
 
   const anneesProvisoires = new Set(meta.annees_provisoires);
-  const effectifs = await (await getCollection("startups_effectifs"))
+  const effectifs = await (await getCollection("startups"))
     .find({
       entite_id: entiteId,
       annee: { $gte: periode[0], $lte: periode[1] },
     }, { projection: { _id: 0, annee: 1, nb_startups: 1 } })
     .sort({ annee: 1 })
     .toArray();
-  const parAnnee = new Map(effectifs.map(({ annee, nb_startups }) => [annee, nb_startups]));
+  const parAnnee = new Map();
+  for (const { annee, nb_startups } of effectifs) {
+    parAnnee.set(annee, (parAnnee.get(annee) ?? 0) + nb_startups);
+  }
   const annees = Array.from({ length: periode[1] - periode[0] + 1 }, (_value, index) => {
     const annee = periode[0] + index;
     return {
