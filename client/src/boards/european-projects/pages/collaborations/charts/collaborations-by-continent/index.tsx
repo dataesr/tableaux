@@ -4,17 +4,21 @@ import { useSearchParams } from "react-router-dom";
 
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
+import { getI18nLabel } from "../../../../../../utils";
 import { CONTINENT_NAMES, getContinentFromCountryCode } from "../../../../../../utils/continents";
+import { formatNumberLang } from "../../../../../../utils/format";
 import { getDonutOptions } from "./options";
 import { CollaborationData, getCollaborations } from "./query";
 import { useGetParams } from "./utils";
+import i18n from "./i18n.json";
 
 import "./styles.scss";
+
 
 export default function CollaborationsByContinent() {
   const [searchParams] = useSearchParams();
   const params = useGetParams();
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
 
   const { data, isLoading } = useQuery({
     queryKey: ["CollaborationsByContinent", params],
@@ -42,9 +46,9 @@ export default function CollaborationsByContinent() {
     }))
     .sort((a, b) => b.y - a.y);
 
-  const title = "Collaborations";
+  const title = getI18nLabel(i18n, "series-name", currentLang);
 
-  const chartTitle = currentLang === "fr" ? "Répartition par continent" : "Distribution by continent";
+  const chartTitle = getI18nLabel(i18n, "title", currentLang);
 
   return (
     <div>
@@ -55,14 +59,14 @@ export default function CollaborationsByContinent() {
           </Title>
         </Col>
       </Row>
-      <ChartWrapper config={{ id: "CollaborationsByContinent" }} options={getDonutOptions(chartData, title)} />
+      <ChartWrapper config={{ id: "CollaborationsByContinent" }} options={getDonutOptions(chartData, title, currentLang)} />
       <div className="collaborations-by-continent__legend">
         <ul className="collaborations-by-continent__legend-list">
           {chartData.map((item) => (
             <li key={item.name} className="collaborations-by-continent__legend-item">
               <span>{item.name}</span>
               <span className="collaborations-by-continent__legend-value">
-                {item.y.toLocaleString(currentLang)}
+                {formatNumberLang(item.y, currentLang)}
               </span>
             </li>
           ))}

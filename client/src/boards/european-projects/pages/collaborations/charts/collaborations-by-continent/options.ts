@@ -1,6 +1,7 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import { CONTINENT_COLORS } from "../../../../../../utils/continents";
+import { formatToPercentLang } from "../../../../../../utils/format";
 
 type ContinentData = {
   name: string;
@@ -8,13 +9,21 @@ type ContinentData = {
   continentKey: string;
 };
 
-export function getDonutOptions(data: ContinentData[], title: string) {
+export function getDonutOptions(
+  data: ContinentData[],
+  title: string,
+  currentLang: "fr" | "en",
+) {
   const newOptions: HighchartsInstance.Options = {
     chart: {
       height: 300,
     },
     tooltip: {
-      pointFormat: "<b>{point.y}</b> ({point.percentage:.1f}%)",
+      enabled: false,
+      formatter: function () {
+        const point = this as any;
+        return `<b>${point.y}</b> (${formatToPercentLang(point.percentage, currentLang)})`;
+      },
     },
     accessibility: {
       point: {
@@ -28,7 +37,10 @@ export function getDonutOptions(data: ContinentData[], title: string) {
         cursor: "pointer",
         dataLabels: {
           enabled: true,
-          format: "<b>{point.name}</b>: {point.percentage:.1f}%",
+          formatter: function () {
+            const point = this as any;
+            return `<b>${point.name}</b> : ${formatToPercentLang(point.percentage, currentLang)}`;
+          },
           style: {
             fontSize: "11px",
           },
@@ -43,7 +55,8 @@ export function getDonutOptions(data: ContinentData[], title: string) {
         data: data.map((item) => ({
           name: item.name,
           y: item.y,
-          color: CONTINENT_COLORS[item.continentKey] || CONTINENT_COLORS["Autre"],
+          color:
+            CONTINENT_COLORS[item.continentKey] || CONTINENT_COLORS["Autre"],
         })),
       },
     ],
