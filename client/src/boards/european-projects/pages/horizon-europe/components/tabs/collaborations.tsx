@@ -91,10 +91,10 @@ export default function CollaborationsContent() {
         </Col>
       </Row>
       <Row gutters>
-        <Col md={6}>
+        <Col xs={12} lg={7} style={{ minWidth: 0, overflowX: "auto" }}>
           <CountriesCollaborationsTable />
         </Col>
-        <Col md={6}>
+        <Col xs={12} lg={5}>
           <CollaborationsByContinent />
         </Col>
       </Row>
