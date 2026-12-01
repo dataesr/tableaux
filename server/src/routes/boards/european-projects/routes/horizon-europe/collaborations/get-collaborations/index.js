@@ -35,6 +35,7 @@ router
       filters.is_ejo = { $eq: req.query.isEjo === "true" ? true : false };
     }
     filters.stage = "successful";
+    filters.with_coord = true;
 
     try {
       const collaborations = await db
@@ -98,6 +99,50 @@ router
       res.status(200).json(collaborations);
     } catch (error) {
       console.error("Error fetching collaborations:", error);
+      res.status(500).json({ error: "Erreur interne du serveur" });
+    }
+  });
+
+// Route pour récupérer le nombre total de projets en commun (compte distinct des project_id, tous pays partenaires confondus)
+router
+  .route("/european-projects/collaborations/get-collaborations-total")
+  .get(async (req, res) => {
+    const filters = checkQuery(req.query, ["country_code"], res);
+
+    if (req.query.pillars) {
+      const pillars = req.query.pillars.split("|");
+      filters.pilier_code = { $in: pillars };
+    }
+    if (req.query.programs) {
+      const programs = req.query.programs.split("|");
+      filters.programme_code = { $in: programs };
+    }
+    if (req.query.thematics) {
+      const thematics = req.query.thematics.split(",");
+      filters.thema_code = { $in: thematics };
+    }
+    if (req.query.destinations) {
+      const destinations = req.query.destinations.split(",");
+      filters.destination_code = { $in: destinations };
+    }
+    if (req.query.call_year) {
+      const callYears = req.query.call_year.split(",");
+      filters.call_year = { $in: callYears };
+    }
+    if (req.query.isEjo) {
+      filters.is_ejo = { $eq: req.query.isEjo === "true" ? true : false };
+    }
+    filters.stage = "successful";
+    filters.with_coord = true;
+    
+    try {
+      const projectIds = await db
+        .collection(collection_collaborations)
+        .distinct("project_id", { ...filters });
+
+      res.status(200).json({ total_projects: projectIds.length });
+    } catch (error) {
+      console.error("Error fetching collaborations total:", error);
       res.status(500).json({ error: "Erreur interne du serveur" });
     }
   });

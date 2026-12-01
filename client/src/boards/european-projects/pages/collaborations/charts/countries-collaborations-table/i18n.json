@@ -3,6 +3,10 @@
     "fr": "Classement par pays",
     "en": "Country ranking"
   },
+  "table-title": {
+    "fr": "Liste des pays partenaires",
+    "en": "List of partner countries"
+  },
   "focus-on-subsidies": {
     "fr": "Focus sur les subventions",
     "en": "Focus on subsidies"
@@ -11,7 +15,7 @@
     "fr": "Focus sur les coordinations de projets",
     "en": "Focus on project coordinations"
   },
-  "focus-on-participations" : {
+  "focus-on-participations": {
     "fr": "Focus sur les candidat et participants",
     "en": "Focus on candidates and participants"
   },
@@ -39,13 +43,17 @@
     "fr": "Pays",
     "en": "Country"
   },
+  "share-of-total": {
+    "fr": "Part des collaborations",
+    "en": "Share of collaborations"
+  },
   "collaborations-count": {
     "fr": "Collaborations",
     "en": "Collaborations"
   },
   "total-collaborations": {
-    "fr": "Nombre total de collaborations : ",
-    "en": "Total collaborations: "
+    "fr": "Nombre total de projets : ",
+    "en": "Total projects: "
   },
   "show-more": {
     "fr": "Afficher plus",
@@ -58,5 +66,77 @@
   "download_data": {
     "fr": "Télécharger les données (CSV)",
     "en": "Download data (CSV)"
+  },
+  "trend": {
+    "fr": "Évolution 2021-2025",
+    "en": "Trend 2021-2025"
+  },
+  "project": {
+    "fr": "projet",
+    "en": "project"
+  },
+  "projects": {
+    "fr": "projets",
+    "en": "projects"
+  },
+  "loading-details": {
+    "fr": "Chargement des détails…",
+    "en": "Loading details…"
+  },
+  "as-coordinator": {
+    "fr": "en tant que coordinateur",
+    "en": "as coordinator"
+  },
+  "years": {
+    "fr": "Années",
+    "en": "Years"
+  },
+  "all-years": {
+    "fr": "Toutes les années",
+    "en": "All years"
+  },
+  "all-years-short": {
+    "fr": "toutes",
+    "en": "all"
+  },
+  "project-type": {
+    "fr": "Type de projets",
+    "en": "Project type"
+  },
+  "all-types": {
+    "fr": "Tous",
+    "en": "All"
+  },
+  "year": {
+    "fr": "Année",
+    "en": "Year"
+  },
+  "project-id": {
+    "fr": "ID projet",
+    "en": "Project ID"
+  },
+  "participations-country": {
+    "fr": "Participations du pays",
+    "en": "Country participations"
+  },
+  "participations-partner": {
+    "fr": "Participations du partenaire",
+    "en": "Partner participations"
+  },
+  "coordination": {
+    "fr": "Coordination",
+    "en": "Coordination"
+  },
+  "coord-country": {
+    "fr": "Pays",
+    "en": "Country"
+  },
+  "coord-partner": {
+    "fr": "Partenaire",
+    "en": "Partner"
+  },
+  "show-more-results": {
+    "fr": "Voir plus de résultats",
+    "en": "Show more results"
   }
 }

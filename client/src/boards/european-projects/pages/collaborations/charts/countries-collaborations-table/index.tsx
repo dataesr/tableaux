@@ -5,24 +5,26 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
 import { getNeighbouringCountriesFromIso3 } from "../../../../../../utils";
+import { formatNumberLang } from "../../../../../../utils/format";
 import i18nGlobal from "../../../../i18n-global.json";
 import { getFlagEmoji } from "../../../../utils";
 import i18nLocal from "./i18n.json";
-import { getCollaborations, getCollaborationsByCountry } from "./query";
+import { getCollaborations, getCollaborationsByCountry, getCollaborationsTotal } from "./query";
 import { useGetParams } from "./utils";
 
 type CollaborationDetail = {
   project_id: string;
   call_year: string;
+  action_code: string;
+  action_name: string;
   country_code: string;
   country_code_collab: string;
-  participates_as: string;
-  participates_as_collab: string;
-  total_cost: number;
-  proposal_budget: number;
-  participation_nuts: string;
-  participation_nuts_collab: string;
-  flag_coordination: string;
+  coord_num: number;
+  coord_num_collab: number;
+  part_num: number;
+  part_num_collab: number;
+  fund: number;
+  fund_collab: number;
 };
 
 export default function CountriesCollaborationsTable() {
@@ -34,7 +36,7 @@ export default function CountriesCollaborationsTable() {
   const [showAll, setShowAll] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedYear, setSelectedYear] = useState("all");
-  const [selectedParticipationType, setSelectedParticipationType] = useState("all");
+  const [selectedActionType, setSelectedActionType] = useState("all");
   const [displayLimit, setDisplayLimit] = useState(20);
 
   type YearData = {
@@ -52,16 +54,13 @@ export default function CountriesCollaborationsTable() {
   };
 
   const [collabCountry, setCollabCountry] = useState<CollaborationCountry | null>(null);
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
   const country_code = searchParams.get("country_code") || "FRA";
 
   const configChart = {
     id: "CountriesCollaborationsTable",
     queryId: "CountriesCollaborations",
-    title: {
-      fr: `Liste des pays collaborateurs`,
-      en: "List of collaborating countries",
-    },
+    title: i18nLocal["table-title"],
     subtitle: "",
     description: null,
     integrationURL: "/european-projects/components/pages/analysis/positioning/charts/top-10-participating-organizations",
@@ -70,6 +69,12 @@ export default function CountriesCollaborationsTable() {
   const { data, isLoading } = useQuery({
     queryKey: ["CountriesCollaborationsTable", params],
     queryFn: () => getCollaborations(params),
+  });
+
+  // Nombre total de projets en commun : compte distinct des project_id, tous pays partenaires confondus
+  const { data: dataTotal } = useQuery({
+    queryKey: ["CountriesCollaborationsTotal", params],
+    queryFn: () => getCollaborationsTotal(params),
   });
 
   const { data: collaborationDetails, isLoading: isLoadingDetails } = useQuery<CollaborationDetail[]>({
@@ -90,10 +95,22 @@ export default function CountriesCollaborationsTable() {
     return i18n[key][currentLang];
   }
 
+  // "1 projet" / "12 projets"
+  const projectsLabel = (count: number) => `${formatNumberLang(count, currentLang)} ${getI18nLabel(count > 1 ? "projects" : "project")}`;
+
+  // Qui coordonne le projet : le pays, le partenaire ou aucun des deux
+  const coordinationLabel = (item) => {
+    if (item.coord_num > 0) return getI18nLabel("coord-country");
+    if (item.coord_num_collab > 0) return getI18nLabel("coord-partner");
+    return "—";
+  };
+
   const sortData = (data) => {
     return [...data].sort((a, b) => {
       if (sortColumn === "country") {
-        return sortDirection === "asc" ? a.country_name_fr.localeCompare(b.country_name_fr) : b.country_name_fr.localeCompare(a.country_name_fr);
+        return sortDirection === "asc"
+          ? a[`country_name_${currentLang}`].localeCompare(b[`country_name_${currentLang}`], currentLang)
+          : b[`country_name_${currentLang}`].localeCompare(a[`country_name_${currentLang}`], currentLang);
       }
       if (sortColumn === "amount") {
         return sortDirection === "asc" ? (a.total_amount || 0) - (b.total_amount || 0) : (b.total_amount || 0) - (a.total_amount || 0);
@@ -114,7 +131,14 @@ export default function CountriesCollaborationsTable() {
   const sortedData = sortData(data);
   const displayedData = showAll ? sortedData : sortedData.slice(0, 10);
 
-  const total_collaborations = data.map((item) => item?.total_collaborations ?? 0).reduce((acc, cur) => acc + cur, 0).toLocaleString(currentLang);
+  const total_collaborations = formatNumberLang(dataTotal?.total_projects ?? 0, currentLang);
+
+  // Part des projets communs avec le pays partenaire sur le total des projets en collaboration ("12,5 %")
+  const formatShare = (count: number) => {
+    const total = dataTotal?.total_projects ?? 0;
+    if (!total) return "—";
+    return (count / total).toLocaleString(currentLang, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  };
 
   const handleCountryClick = (countryCode) => {
     const newSearchParams = new URLSearchParams(searchParams);
@@ -149,16 +173,30 @@ export default function CountriesCollaborationsTable() {
     const maxYear = Math.max(...years.map(Number));
     const yearRanges = [`${minYear}-${maxYear}`, ...years];
 
+    // Une ligne = un couple de participations : on compte les projets distincts
     const stats = {
-      total: data.length,
-      totalBudget: data.reduce((sum, item) => sum + (item.total_cost || 0), 0),
-      asCoordinator: data.filter((item) => item.flag_coordination === "True").length,
+      total: new Set(data.map((item) => item.project_id)).size,
+      totalBudget: data.reduce((sum, item) => sum + (item.fund || 0), 0),
+      asCoordinator: new Set(data.filter((item) => item.coord_num > 0).map((item) => item.project_id)).size,
     };
 
     return { years: yearRanges, byYear, stats };
   };
 
-  const filterData = (data: CollaborationDetail[] | undefined, withLimit = true) => {
+  // Un projet par ligne (sécurité si un projet revient plusieurs fois)
+  const groupByProject = (data: CollaborationDetail[]): CollaborationDetail[] => {
+    const projects = new Map<string, CollaborationDetail>();
+    data.forEach((item) => {
+      if (!projects.has(item.project_id)) projects.set(item.project_id, item);
+    });
+    return [...projects.values()];
+  };
+
+  // Types de projets présents dans le détail, pour le menu du filtre
+  const getActionNames = (data: CollaborationDetail[] | undefined) =>
+    [...new Set((data ?? []).map((item) => item.action_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, currentLang));
+
+  const filterData = (data: CollaborationDetail[] | undefined, withLimit = true): CollaborationDetail[] => {
     if (!data) return [];
     let filtered = [...data];
 
@@ -171,11 +209,12 @@ export default function CountriesCollaborationsTable() {
       });
     }
 
-    if (selectedParticipationType !== "all") {
-      filtered = filtered.filter((item) => item.participates_as === selectedParticipationType);
+    if (selectedActionType !== "all") {
+      filtered = filtered.filter((item) => item.action_name === selectedActionType);
     }
 
-    return withLimit ? filtered.slice(0, displayLimit) : filtered;
+    const projects = groupByProject(filtered);
+    return withLimit ? projects.slice(0, displayLimit) : projects;
   };
 
   return (
@@ -190,7 +229,7 @@ export default function CountriesCollaborationsTable() {
           <div className="fr-table fr-table--sm">
             <div className="fr-table__wrapper">
               <div className="fr-table__container">
-                <div className="fr-table__content">
+                <div className="fr-table__content" style={{ overflowX: "auto" }}>
                   <table>
                     <thead>
                       <tr>
@@ -199,12 +238,13 @@ export default function CountriesCollaborationsTable() {
                             {getI18nLabel("country")} {sortColumn === "country" && (sortDirection === "asc" ? "↑" : "↓")}
                           </button>
                         </th>
+                        <th className="fr-cell--multiline" style={{ textAlign: "center" }}>{getI18nLabel("share-of-total")}</th>
                         <th>
                           <button className="fr-btn fr-btn--tertiary-no-outline" onClick={() => handleSort("collaborations")}>
                             {getI18nLabel("collaborations-count")} {sortColumn === "collaborations" && (sortDirection === "asc" ? "↑" : "↓")}
                           </button>
                         </th>
-                        <th style={{ minWidth: "120px" }}>{currentLang === "fr" ? "Évolution 2021-2025" : "Trend 2021-2025"}</th>
+                        <th className="fr-cell--multiline" style={{ textAlign: "center" }}>{getI18nLabel("trend")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -241,7 +281,10 @@ export default function CountriesCollaborationsTable() {
                               </button>
                             </td>
                             <td className="fr-py-0" style={{ textAlign: "center" }}>
-                              {(collab?.total_collaborations ?? 0).toLocaleString(currentLang)}
+                              {formatShare(collab?.total_collaborations ?? 0)}
+                            </td>
+                            <td className="fr-py-0" style={{ textAlign: "center" }}>
+                              {formatNumberLang(collab?.total_collaborations ?? 0, currentLang)}
                               <Button
                                 icon="eye-line"
                                 className="fr-ml-1w"
@@ -262,7 +305,7 @@ export default function CountriesCollaborationsTable() {
                                     <div
                                       key={years[idx]}
                                       className="sparkline-bar"
-                                      data-tooltip={`${years[idx]}: ${count} projet${count > 1 ? "s" : ""}`}
+                                      data-tooltip={`${years[idx]}: ${projectsLabel(count)}`}
                                       style={{
                                         width: "16px",
                                         height: `${Math.max((count / maxCount) * 24, 2)}px`,
@@ -307,7 +350,7 @@ export default function CountriesCollaborationsTable() {
                       <tr>
                         <td colSpan={4} className="fr-text--sm">
                           {getI18nLabel("total-collaborations")}
-                          {total_collaborations.toLocaleString("fr-FR")}
+                          {total_collaborations}
                         </td>
                       </tr>
                     </tbody>
@@ -330,7 +373,7 @@ export default function CountriesCollaborationsTable() {
                   const found = e.by_year?.find((y) => y.year === year);
                   return found?.count || 0;
                 });
-                return `${e.country_code},${e.country_name_fr},${e.total_collaborations},${e.total_amount || 0},${yearCounts.join(",")}`;
+                return `${e.country_code},${e[`country_name_${currentLang}`]},${e.total_collaborations},${e.total_amount || 0},${yearCounts.join(",")}`;
               });
               const csvContent = "data:text/csv;charset=utf-8," + header + "\n" + rows.join("\n");
               const encodedUri = encodeURI(csvContent);
@@ -351,7 +394,7 @@ export default function CountriesCollaborationsTable() {
       <Modal isOpen={isModalOpen} hide={() => setIsModalOpen(false)} size="xl">
         <ModalContent>
           {isLoadingDetails ? (
-            <p>Chargement des détails...</p>
+            <p>{getI18nLabel("loading-details")}</p>
           ) : (
             <>
               <div className="fr-grid-row fr-grid-row--gutters">
@@ -366,9 +409,9 @@ export default function CountriesCollaborationsTable() {
                   <div className="fr-grid-row fr-grid-row--gutters fr-mt-2w">
                     <div className="fr-col-12">
                       <TagGroup>
-                        <Tag color="green-bourgeon">{processCollaborationDetails(collaborationDetails).stats.total} projets</Tag>
+                        <Tag color="green-bourgeon">{projectsLabel(processCollaborationDetails(collaborationDetails).stats.total)}</Tag>
                         <Tag color="yellow-tournesol">
-                          {processCollaborationDetails(collaborationDetails).stats.asCoordinator} en tant que coordinateur
+                          {formatNumberLang(processCollaborationDetails(collaborationDetails).stats.asCoordinator, currentLang)} {getI18nLabel("as-coordinator")}
                         </Tag>
                       </TagGroup>
                     </div>
@@ -377,22 +420,24 @@ export default function CountriesCollaborationsTable() {
                   {/* Filtres */}
                   <Row gutters className="fr-mt-2w">
                     <Col>
-                      <label className="fr-label">Années</label>
+                      <label className="fr-label">{getI18nLabel("years")}</label>
                       <select className="fr-select" onChange={(e) => setSelectedYear(e.target.value)} value={selectedYear}>
                         {processCollaborationDetails(collaborationDetails).years.map((year) => (
                           <option key={year} value={year}>
-                            {year.includes("-") ? `${year} (Toutes)` : year}
+                            {year.includes("-") ? `${year} (${getI18nLabel("all-years-short")})` : year}
                           </option>
                         ))}
                       </select>
                     </Col>
                     <Col>
-                      <label className="fr-label">Type de participation du pays</label>
-                      <select className="fr-select" onChange={(e) => setSelectedParticipationType(e.target.value)} value={selectedParticipationType}>
-                        <option value="all">Tous</option>
-                        <option value="beneficiary">Bénéficiaire</option>
-                        <option value="thirdparty">Partenaire tiers</option>
-                        <option value="associated partner">Associé</option>
+                      <label className="fr-label">{getI18nLabel("project-type")}</label>
+                      <select className="fr-select" onChange={(e) => setSelectedActionType(e.target.value)} value={selectedActionType}>
+                        <option value="all">{getI18nLabel("all-types")}</option>
+                        {getActionNames(collaborationDetails).map((actionName) => (
+                          <option key={actionName} value={actionName}>
+                            {actionName}
+                          </option>
+                        ))}
                       </select>
                     </Col>
                   </Row>
@@ -405,11 +450,11 @@ export default function CountriesCollaborationsTable() {
                           <TagGroup>
                             <Tag>
                               <span className="fr-icon-calendar-line fr-mr-1w" aria-hidden="true" />
-                              {selectedYear === "all" ? "Toutes les années" : selectedYear.includes("-") ? `${selectedYear} (Toutes)` : selectedYear}
+                              {selectedYear === "all" ? getI18nLabel("all-years") : selectedYear.includes("-") ? `${selectedYear} (${getI18nLabel("all-years-short")})` : selectedYear}
                             </Tag>
                             <Tag>
                               <span className="fr-icon-folder-2-line fr-mr-1w" aria-hidden="true" />
-                              {filterData(collaborationDetails, false).length} projets
+                              {projectsLabel(filterData(collaborationDetails, false).length)}
                             </Tag>
                           </TagGroup>
                         </Col>
@@ -424,10 +469,14 @@ export default function CountriesCollaborationsTable() {
                         variant="secondary"
                         onClick={() => {
                           const dataToExport = filterData(collaborationDetails, false);
-                          const headers =
-                            currentLang === "fr"
-                              ? ["Année", "ID Projet", "Rôle pays", "Rôle collab."]
-                              : ["Year", "Project ID", "Country role", "Collab. role"];
+                          const headers = [
+                            getI18nLabel("year"),
+                            getI18nLabel("project-id"),
+                            getI18nLabel("project-type"),
+                            getI18nLabel("participations-country"),
+                            getI18nLabel("participations-partner"),
+                            getI18nLabel("coordination"),
+                          ];
                           const csvContent =
                             "data:text/csv;charset=utf-8," +
                             headers.join(",") +
@@ -437,8 +486,10 @@ export default function CountriesCollaborationsTable() {
                                 [
                                   item.call_year,
                                   item.project_id,
-                                  item.country_code,
-                                  item.country_code_collab,
+                                  `"${item.action_name ?? ""}"`,
+                                  item.part_num ?? 0,
+                                  item.part_num_collab ?? 0,
+                                  coordinationLabel(item),
                                 ].join(","),
                               )
                               .join("\n");
@@ -464,19 +515,21 @@ export default function CountriesCollaborationsTable() {
                           <table>
                             <thead>
                               <tr>
-                                <th>Année</th>
-                                <th>ID Projet</th>
-                                <th>Rôle pays</th>
-                                <th>Rôle collab.</th>
+                                <th>{getI18nLabel("year")}</th>
+                                <th>{getI18nLabel("project-id")}</th>
+                                <th>{getI18nLabel("participations-country")}</th>
+                                <th>{getI18nLabel("participations-partner")}</th>
+                                <th>{getI18nLabel("coordination")}</th>
                               </tr>
                             </thead>
                             <tbody>
-                              {filterData(collaborationDetails).map((item, index) => (
-                                <tr key={`${item.project_id}-${index}`}>
+                              {filterData(collaborationDetails).map((item) => (
+                                <tr key={item.project_id}>
                                   <td className="fr-py-0">{item.call_year}</td>
                                   <td className="fr-py-0">{item.project_id}</td> {/* TODO: lien vers commission ? */}
-                                  <td className="fr-py-0">{item.country_code}</td>
-                                  <td className="fr-py-0">{item.country_code_collab}</td>
+                                  <td className="fr-py-0" style={{ textAlign: "center" }}>{formatNumberLang(item.part_num ?? 0, currentLang)}</td>
+                                  <td className="fr-py-0" style={{ textAlign: "center" }}>{formatNumberLang(item.part_num_collab ?? 0, currentLang)}</td>
+                                  <td className="fr-py-0">{coordinationLabel(item)}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -486,10 +539,10 @@ export default function CountriesCollaborationsTable() {
                     </div>
                   </div>
 
-                  {collaborationDetails.length > displayLimit && (
+                  {filterData(collaborationDetails, false).length > displayLimit && (
                     <div className="fr-mt-2w">
                       <Button onClick={() => setDisplayLimit((prev) => prev + 50)} size="sm" variant="secondary">
-                        Voir plus de résultats
+                        {getI18nLabel("show-more-results")}
                       </Button>
                     </div>
                   )}
