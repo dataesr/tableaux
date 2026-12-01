@@ -218,9 +218,9 @@ export default function CountriesCollaborationsTable() {
   };
 
   return (
-    <Container fluid className="fr-mt-5w">
+    <Container fluid className="fr-mt-4w">
       <Row>
-        <Title as="h2" look="h4" className="fr-mb-3w">
+        <Title as="h3" look="h6" className="fr-mb-0">
           {configChart.title[currentLang]}
         </Title>
       </Row>
