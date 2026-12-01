@@ -46,3 +46,14 @@ export function getSourcesInnovation(meta) {
     { libelle: "ROR", url: "https://ror.org", date: null },
   ];
 }
+
+export function getSourcesStartupsBpi(meta) {
+  return [
+    ...getSourcesInnovation(meta),
+    {
+      libelle: "Bpifrance, périmètres startups (jeu non public)",
+      url: null,
+      date: meta.bpi?.source?.date_extraction ?? null,
+    },
+  ];
+}

@@ -1,0 +1,145 @@
+import assert from "node:assert/strict";
+import { mock, test } from "node:test";
+
+// node --experimental-test-module-mocks --test server/src/routes/boards/suivi-recherche/routes/innovation.test.js
+const calls = [];
+const meta = {
+  annees: [2020, 2021],
+  annees_provisoires: [2021],
+  date_calcul: "2022-01-01",
+  source: { dataset: "startups", date_observation: "2022-01-01" },
+  bpi: { source: { date_extraction: "2022-01-01" } },
+};
+const collections = {
+  startups_meta: { findOne: async () => meta },
+  startups: {
+    distinct: async (field, filter) => {
+      calls.push({ field, filter });
+      return ["012345678", "023456789"];
+    },
+    find: (filter) => {
+      calls.push({ filter });
+      return { sort: () => ({ toArray: async () => [
+        { annee: 2020, nb_startups: 2, is_deeptech: true, secteur: "Santé", statut_bpi: "rattache" },
+        { annee: 2020, nb_startups: 3, is_deeptech: false, secteur: "Numérique", statut_bpi: "rattache" },
+        { annee: 2021, nb_startups: 0, is_deeptech: null, secteur: "Non renseigné", statut_bpi: "non_applicable" },
+      ] }) };
+    },
+  },
+  entites: {
+    find: (filter) => {
+      calls.push({ filter });
+      return { sort: () => ({ toArray: async () => [
+        { entite_id: "012345678", nom: "Université" },
+        { entite_id: "023456789", nom: "Autre établissement" },
+      ] }) };
+    },
+  },
+};
+mock.module(new URL("../collections.js", import.meta.url), {
+  namedExports: { getCollection: async (name) => {
+    assert.ok(collections[name], `Collection inattendue : ${name}`);
+    return collections[name];
+  } },
+});
+const { default: router } = await import("./innovation.js");
+
+async function request(path, query = {}) {
+  const handler = router.stack.find((layer) => layer.route?.path === path).route.stack[0].handle;
+  let response;
+  await handler({ query }, { json: (body) => { response = body; } });
+  return response;
+}
+
+test("le sélecteur startup joint les ROR des effectifs au registre commun", async () => {
+  calls.length = 0;
+  const result = await request("/suivi-recherche/innovation/startups/entites");
+  assert.deepEqual(calls, [
+    { field: "entite_id", filter: { entite_type: "etablissement" } },
+    { filter: { entite_type: "etablissement", entite_id: { $in: ["012345678", "023456789"] } } },
+  ]);
+  assert.equal(result.data.length, 2);
+  assert.equal(result.provenance.date_observation, "2022-01-01");
+});
+
+test("l'évolution utilise les effectifs startups sans indicateur_id", async () => {
+  calls.length = 0;
+  const result = await request("/suivi-recherche/innovation/startups/evolution");
+  assert.deepEqual(calls[0].filter, { entite_id: "FR", annee: { $gte: 2020, $lte: 2021 } });
+  assert.deepEqual(result.data.annees, [
+    {
+      annee: 2020,
+      nb_startups: 5,
+      nb_startups_deeptech: 2,
+      nb_startups_non_deeptech: 3,
+      nb_startups_deeptech_inconnue: 0,
+      provisoire: false,
+    },
+    {
+      annee: 2021,
+      nb_startups: 0,
+      nb_startups_deeptech: 0,
+      nb_startups_non_deeptech: 0,
+      nb_startups_deeptech_inconnue: 0,
+      provisoire: true,
+    },
+  ]);
+});
+
+test("l'évolution filtre les effectifs par secteur sans distinguer le statut deeptech", async () => {
+  const collection = collections.startups;
+  const find = collection.find;
+  collection.find = () => ({ sort: () => ({ toArray: async () => [
+    { annee: 2020, nb_startups: 2, is_deeptech: true, secteur: "Santé", statut_bpi: "rattache" },
+    { annee: 2020, nb_startups: 3, is_deeptech: false, secteur: "Santé", statut_bpi: "rattache" },
+    { annee: 2020, nb_startups: 4, is_deeptech: false, secteur: "Numérique", statut_bpi: "rattache" },
+  ] }) });
+  try {
+    const result = await request("/suivi-recherche/innovation/startups/evolution", {
+      secteur: Buffer.from("Santé", "utf8").toString("base64url"),
+    });
+    assert.deepEqual(result.data.secteur, {
+      code: Buffer.from("Santé", "utf8").toString("base64url"),
+      libelle: "Santé",
+    });
+    assert.equal(result.data.annees[0].nb_startups, 5);
+    assert.equal(result.data.annees[0].nb_startups_deeptech, 2);
+    assert.equal(result.data.annees[0].nb_startups_non_deeptech, 3);
+  } finally {
+    collection.find = find;
+  }
+});
+
+test("l'évolution reste indisponible pour une entité sans effectifs", async () => {
+  const collection = collections.startups;
+  const find = collection.find;
+  collection.find = () => ({ sort: () => ({ toArray: async () => [] }) });
+  try {
+    const result = await request("/suivi-recherche/innovation/startups/evolution");
+    assert.ok(result.data.annees.every(({ nb_startups, nb_startups_deeptech }) =>
+      nb_startups === null && nb_startups_deeptech === null));
+  } finally {
+    collection.find = find;
+  }
+});
+
+test("l'évolution distingue les statuts deeptech inconnus des non-deeptech", async () => {
+  const collection = collections.startups;
+  const find = collection.find;
+  collection.find = () => ({ sort: () => ({ toArray: async () => [
+    { annee: 2020, nb_startups: 4, is_deeptech: null, secteur: "Santé", statut_bpi: "rattache" },
+  ] }) });
+  try {
+    const result = await request("/suivi-recherche/innovation/startups/evolution");
+    assert.deepEqual(result.data.annees[0], {
+      annee: 2020,
+      nb_startups: 4,
+      nb_startups_deeptech: 0,
+      nb_startups_non_deeptech: 0,
+      nb_startups_deeptech_inconnue: 4,
+      provisoire: false,
+    });
+  } finally {
+    collection.find = find;
+  }
+});

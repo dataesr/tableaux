@@ -23,7 +23,7 @@ type Props = {
 
 type Annee = StartupsEvolution["annees"][number];
 
-function libelleAnnee(annee: Annee) {
+function libelleAnnee(annee: Pick<Annee, "annee" | "provisoire">) {
   return annee.provisoire ? `${annee.annee} (provisoire)` : String(annee.annee);
 }
 
@@ -39,17 +39,32 @@ function getOptions(annees: Annee[]) {
       allowDecimals: false,
       title: { text: "Start-ups créées (SIREN distincts)" },
     },
+    plotOptions: { column: { stacking: "normal" } },
     tooltip: {
       formatter: function () {
-        return `<b>${this.key}</b><br/>Start-ups créées : <b>${formatNombre(Number(this.y ?? 0))}</b>`;
+        return `<b>${this.key}</b><br/>${this.series.name} : <b>${formatNombre(Number(this.y ?? 0))}</b><br/>Total : <b>${formatNombre(Number(this.total ?? 0))}</b>`;
       },
     },
-    series: [{
-      type: "column",
-      name: "SIREN distincts",
-      color: getCssColor("sr-poids"),
-      data: annees.map(({ nb_startups }) => nb_startups),
-    }],
+    series: [
+      {
+        type: "column",
+        name: "Deeptech",
+        color: getCssColor("sr-startups-deeptech"),
+        data: annees.map(({ nb_startups_deeptech }) => nb_startups_deeptech),
+      },
+      {
+        type: "column",
+        name: "Non deeptech",
+        color: getCssColor("sr-startups-non-deeptech"),
+        data: annees.map(({ nb_startups_non_deeptech }) => nb_startups_non_deeptech),
+      },
+      {
+        type: "column",
+        name: "Classification deeptech non renseignée",
+        color: getCssColor("sr-startups-deeptech-inconnue"),
+        data: annees.map(({ nb_startups_deeptech_inconnue }) => nb_startups_deeptech_inconnue),
+      },
+    ],
   };
   return createChartOptions("column", options);
 }
@@ -58,9 +73,7 @@ function getLecture(annees: Annee[], entiteNom: string) {
   const completes = annees.filter(({ provisoire, nb_startups }) => !provisoire && nb_startups !== null);
   const annee = completes[completes.length - 1] ?? annees[annees.length - 1];
   if (!annee || annee.nb_startups === null) return null;
-  const nombre = formatNombre(annee.nb_startups);
-  const pluriel = annee.nb_startups > 1 ? "s" : "";
-  return `En ${annee.annee}, ${entiteNom} compte ${nombre} start-up${pluriel} recensée${pluriel} créée${pluriel}.`;
+  return `En ${annee.annee}, ${entiteNom} compte ${formatNombre(annee.nb_startups)} start-up(s) créées, dont ${formatNombre(annee.nb_startups_deeptech ?? 0)} deeptech, ${formatNombre(annee.nb_startups_non_deeptech ?? 0)} non-deeptech et ${formatNombre(annee.nb_startups_deeptech_inconnue ?? 0)} au statut deeptech non renseigné.`;
 }
 
 function renderTable(annees: Annee[], caption: string) {
@@ -69,14 +82,23 @@ function renderTable(annees: Annee[], caption: string) {
       <thead>
         <tr>
           <th scope="col">Année de création</th>
-          <th scope="col">Start-ups créées (SIREN distincts)</th>
+          <th scope="col">Total (SIREN distincts)</th>
+          <th scope="col">Deeptech</th>
+          <th scope="col">Non deeptech</th>
+          <th scope="col">Classification deeptech non renseignée</th>
         </tr>
       </thead>
       <tbody>
-        {annees.map(({ annee, nb_startups, provisoire }) => (
+        {annees.map(({
+          annee, nb_startups, nb_startups_deeptech, nb_startups_non_deeptech,
+          nb_startups_deeptech_inconnue, provisoire,
+        }) => (
           <tr key={annee}>
-            <th scope="row">{libelleAnnee({ annee, nb_startups, provisoire })}</th>
+            <th scope="row">{libelleAnnee({ annee, provisoire })}</th>
             <td>{nb_startups === null ? "—" : formatNombre(nb_startups)}</td>
+            <td>{nb_startups_deeptech === null ? "—" : formatNombre(nb_startups_deeptech)}</td>
+            <td>{nb_startups_non_deeptech === null ? "—" : formatNombre(nb_startups_non_deeptech)}</td>
+            <td>{nb_startups_deeptech_inconnue === null ? "—" : formatNombre(nb_startups_deeptech_inconnue)}</td>
           </tr>
         ))}
       </tbody>
@@ -113,10 +135,14 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
     return <p className="fr-text--sm">Aucune donnée de création pour cette sélection.</p>;
   }
 
-  const titre = `Créations de start-ups par année · ${applied.entiteNom}`;
-  const lecture = getLecture(applied.data.annees, applied.entiteNom);
+  const titre = `Créations de start-ups par année · ${applied.entiteNom}${applied.data.secteur ? ` · ${applied.data.secteur.libelle}` : ""}`;
+  const entiteEtSecteur = applied.data.secteur
+    ? `${applied.entiteNom}, secteur ${applied.data.secteur.libelle}`
+    : applied.entiteNom;
+  const lecture = getLecture(applied.data.annees, entiteEtSecteur);
   const controles = applied.meta.controles;
   const anneesProvisoires = applied.data.annees.filter(({ provisoire }) => provisoire).map(({ annee }) => annee);
+  const datesBpi = applied.data.sources.find(({ libelle }) => libelle.startsWith("Bpifrance"))?.date;
 
   return (
     <ChartBusy busy={query.isPlaceholderData || busy}>
@@ -127,7 +153,10 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
           comment: {
             fr: (
               <>
-                {"Nombre de SIREN distincts par année de création, toutes disciplines. France : chaque SIREN valide compte une fois, même sans structure liée exploitable. Pour un établissement, un SIREN est compté une fois si au moins un SIRET lié se résout vers un ROR unique ; une startup peut être comptée pour plusieurs établissements. "}
+                {"Nombre de SIREN distincts par année de création, ventilé selon la classification deeptech de Bpifrance. Les statuts non renseignés restent séparés des non-deeptech. Cette classification est observée à la date "}
+                {datesBpi ?? "non renseignée"}
+                {", et non à la date de création. France : chaque SIREN valide compte une fois, même sans structure liée exploitable. Pour un établissement, un SIREN est compté une fois si au moins un SIRET lié se résout vers un ROR unique ; une start-up peut être comptée pour plusieurs établissements. "}
+                {applied.data.secteur && `Secteur sélectionné : ${applied.data.secteur.libelle}. `}
                 {controles.nb_sirets_ambigus}{" "}
                 {" SIRET sont ambigus et "}
                 {controles.nb_sirets_non_resolus}{" "}
@@ -140,7 +169,7 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
             ),
           },
           ...(lecture && { readingKey: { fr: <>{lecture}</> } }),
-          sources: getChartSources(applied.meta.sources),
+          sources: getChartSources(applied.data.sources),
         }}
         options={options}
         renderData={() => renderTable(applied.data.annees, titre)}

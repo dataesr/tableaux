@@ -27,6 +27,7 @@ S'applique aux paramètres de requête des pages des tableaux : l'état qu'un ut
 | `academic_year` | `AAAA-AAAA` (`2023-2024`) | Dernière année disponible |
 | `region` | Libellé de la région tel que fourni par la source de données (`Île-de-France`), encodé pour l'URL | Toutes les régions |
 | `country_code` | ISO 3166-1 alpha-3 (`FRA`) | Valeur par défaut du tableau |
+| `secteur` | Identifiant opaque d'un secteur BPI (innovation, suivi-recherche) | Tous les secteurs |
 
 - Les identifiants de structure sont nommés d'après leur référentiel : `paysage_id`, `ror_id` ; un nouveau référentiel suit le même modèle (`<referentiel>_id`). N'utilisez jamais un `structure_id` générique, `entite` ni un identifiant interne de base de données.
 - Un tableau documente le ou les référentiels qu'il accepte. La conversion entre référentiels se fait sur le serveur (par exemple, la route `meta` du tableau renvoie `paysage_id` à côté de `ror_id`), jamais dans le navigateur.

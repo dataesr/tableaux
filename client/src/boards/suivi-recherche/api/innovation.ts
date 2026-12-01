@@ -13,6 +13,7 @@ type Provenance = {
 };
 
 type Envelope<T> = { data: T; provenance: Provenance };
+export type SecteurOption = { code: string; libelle: string };
 
 export type InnovationMeta = {
   annees: number[];
@@ -31,9 +32,35 @@ export type InnovationMeta = {
 };
 
 export type StartupsEvolution = {
-  annees: { annee: number; nb_startups: number | null; provisoire: boolean }[];
+  annees: {
+    annee: number;
+    nb_startups: number | null;
+    nb_startups_deeptech: number | null;
+    nb_startups_non_deeptech: number | null;
+    nb_startups_deeptech_inconnue: number | null;
+    provisoire: boolean;
+  }[];
   entite_id: string;
   periode: [number, number] | null;
+  secteur: SecteurOption | null;
+  sources: SourceDonnees[];
+};
+
+export type StartupsProfil = {
+  entite_id: string;
+  periode: [number, number] | null;
+  secteur: SecteurOption | null;
+  secteurs_disponibles: SecteurOption[];
+  secteurs: StartupsProfilRepartition[];
+  secteurs_deeptech: StartupsProfilRepartition[];
+  dates_bpi: string[];
+  sources: SourceDonnees[];
+};
+
+export type StartupsProfilRepartition = {
+  libelle: string;
+  nombre: number;
+  part: { valeur: number; numerateur: number; denominateur: number };
 };
 
 async function fetchData<T>(url: string): Promise<T> {
@@ -61,14 +88,34 @@ export const useInnovationEvolution = (selection: Selection | null) => {
     params.set("year_min", String(selection.anneeDebut));
     params.set("year_max", String(selection.anneeFin));
     if (selection.entiteId !== ENTITE_NATIONALE) params.set("ror_id", selection.entiteId);
+    if (selection.secteur) params.set("secteur", selection.secteur);
   }
   return useQuery({
     enabled: Boolean(selection),
     queryKey: [
       "suivi-recherche", "innovation", "startups-evolution",
       selection?.entiteId ?? null, selection?.anneeDebut ?? null, selection?.anneeFin ?? null,
+      selection?.secteur ?? null,
     ],
     queryFn: () => fetchData<StartupsEvolution>(`${BASE_URL}/evolution?${params}`),
+    placeholderData: keepPreviousData,
+  });
+};
+
+export const useInnovationProfil = (selection: Selection | null) => {
+  const params = new URLSearchParams();
+  if (selection) {
+    params.set("year_min", String(selection.anneeDebut));
+    params.set("year_max", String(selection.anneeFin));
+    if (selection.entiteId !== ENTITE_NATIONALE) params.set("ror_id", selection.entiteId);
+    if (selection.secteur) params.set("secteur", selection.secteur);
+  }
+  return useQuery({
+    enabled: Boolean(selection),
+    queryKey: ["suivi-recherche", "innovation", "startups-profil",
+      selection?.entiteId ?? null, selection?.anneeDebut ?? null, selection?.anneeFin ?? null,
+      selection?.secteur ?? null],
+    queryFn: () => fetchData<StartupsProfil>(`${BASE_URL}/profil?${params}`),
     placeholderData: keepPreviousData,
   });
 };

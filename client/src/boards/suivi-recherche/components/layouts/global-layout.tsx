@@ -34,6 +34,8 @@ export default function GlobalLayout() {
       params.delete("discipline");
       params.delete("domaine");
       params.delete("section");
+    } else {
+      params.delete("secteur");
     }
     const query = params.toString();
     return {

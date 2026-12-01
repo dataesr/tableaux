@@ -7,6 +7,7 @@ import { useInnovationEntites, useInnovationMeta } from "../../api/innovation.ts
 import { useSelection, useSetParams } from "../../hooks/use-selection";
 import i18n from "../../title-i18n.json";
 import StartupsEvolutionChart from "./charts/startups-evolution/index.tsx";
+import StartupsProfilCharts from "./charts/startups-profil/index.tsx"
 import { SECTIONS, useSection } from "./sections.ts";
 
 const TBD_DESCRIPTIONS = {
@@ -27,7 +28,9 @@ export default function InnovationPage() {
 
   return (
     <Container className="fr-my-4w">
-      <Title as="h1" look="h3">Innovation</Title>
+      <Title as="h1" look="h3">
+        Innovation
+      </Title>
       <p className="fr-text--lead fr-mb-2w">
         Créations annuelles de start-ups liées à l’enseignement supérieur et à la recherche.
       </p>
@@ -43,7 +46,7 @@ export default function InnovationPage() {
               <>
                 <p className="fr-text-mention--grey fr-mb-3w">{section.question}</p>
                 <Title as="h2" look="h4">
-                  {section.id === "profil" ? "Profil des créations de start-ups" : section.label}
+                  {section.id === "profil" ? "Startups" : section.label}
                 </Title>
                 {section.id === "profil" ? (
                   <>
@@ -56,15 +59,14 @@ export default function InnovationPage() {
                       />
                     )}
                     {!isLoading && !isError && meta.data && entites.data && selection && (
-                      <StartupsEvolutionChart entites={entites.data} meta={meta.data} selection={selection} />
+                      <>
+                        <StartupsEvolutionChart entites={entites.data} meta={meta.data} selection={selection} />
+                        <StartupsProfilCharts entites={entites.data} selection={selection} />
+                      </>
                     )}
                   </>
                 ) : (
-                  <Alert
-                    description={TBD_DESCRIPTIONS[section.id]}
-                    title="Données à définir"
-                    variant="info"
-                  />
+                  <Alert description={TBD_DESCRIPTIONS[section.id]} title="Données à définir" variant="info" />
                 )}
               </>
             )}
@@ -72,5 +74,5 @@ export default function InnovationPage() {
         ))}
       </Tabs>
     </Container>
-  );
+  )
 }

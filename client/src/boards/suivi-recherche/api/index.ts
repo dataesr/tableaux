@@ -221,6 +221,7 @@ export type Selection = {
   disciplineCode?: string;
   domaineCode?: string;
   entiteId: string;
+  secteur?: string;
 };
 
 // Options de calcul propres à la bibliométrie

@@ -3,13 +3,17 @@ import { useEffect, useId, useMemo, useState } from "react";
 
 import { useBiblioDisciplines, useBiblioEntites, useBiblioMeta } from "../../api";
 import type { Entite } from "../../api";
-import { useInnovationEntites, useInnovationMeta } from "../../api/innovation.ts";
+import { useInnovationEntites, useInnovationMeta, useInnovationProfil } from "../../api/innovation.ts";
 import { useSelection } from "../../hooks/use-selection";
 
 import "./styles.scss";
 
 function optionLabel(entite: Entite) {
   return [entite.nom, entite.sigle && `(${entite.sigle})`, entite.ville && `· ${entite.ville}`].filter(Boolean).join(" ");
+}
+
+function isOtherSector(libelle: string) {
+  return ["autre", "autres"].includes(libelle.trim().toLocaleLowerCase("fr"));
 }
 
 // Sélection commune aux pages : périmètre d'analyse, période, discipline (paramètres d'URL, voir use-selection).
@@ -27,6 +31,7 @@ export default function SelectionBar({ pays = false, innovation = false }: { pay
     entitesActives,
     { pays },
   );
+  const innovationProfil = useInnovationProfil(innovation ? selection : null);
   // « Un établissement » choisi sans établissement encore saisi : état local, rien dans l'URL (ror_id absent = France)
   const [choixEtablissement, setChoixEtablissement] = useState(false);
   const niveau = etablissement || choixEtablissement ? "etablissement" : "national";
@@ -44,6 +49,20 @@ export default function SelectionBar({ pays = false, innovation = false }: { pay
     () => [...new Map((disciplines.data ?? []).map((d) => [d.domaine_code, d.domaine_nom])).entries()],
     [disciplines.data],
   );
+  const secteurs = (innovationProfil.data?.secteurs_disponibles ?? [])
+    .filter(({ libelle }) => !isOtherSector(libelle));
+  const secteurSelectionne = innovationProfil.data?.secteur;
+  useEffect(() => {
+    if (innovation && selection?.secteur && secteurSelectionne && isOtherSector(secteurSelectionne.libelle)) {
+      setParams({ secteur: null });
+    }
+  }, [innovation, secteurSelectionne, selection?.secteur, setParams]);
+  const secteursAvecSelection = selection?.secteur
+    && secteurSelectionne
+    && !isOtherSector(secteurSelectionne.libelle)
+    && !secteurs.some(({ code }) => code === selection.secteur)
+    ? [...secteurs, secteurSelectionne]
+    : secteurs;
 
   if (!annees || !entitesActives || (!innovation && !disciplines.data)) return null;
 
@@ -141,6 +160,20 @@ export default function SelectionBar({ pays = false, innovation = false }: { pay
                 ...domaines.map(([code, nom]) => <SelectOption key={`domaine:${code}`}>{`${nom} (${code})`}</SelectOption>),
                 ...(disciplines.data ?? []).map((d) => (
                   <SelectOption key={`discipline:${d.discipline_code}`}>{`${d.discipline_code} · ${d.discipline_nom}`}</SelectOption>
+                )),
+              ]}
+            </Select>
+          )}
+          {innovation && (
+            <Select
+              label="Secteur d’activité"
+              onChange={(key) => setParams({ secteur: String(key) === "tous" ? null : String(key) })}
+              value={selection?.secteur ?? "tous"}
+            >
+              {[
+                <SelectOption key="tous">Tous secteurs</SelectOption>,
+                ...secteursAvecSelection.map(({ code, libelle }) => (
+                  <SelectOption key={code}>{libelle}</SelectOption>
                 )),
               ]}
             </Select>
