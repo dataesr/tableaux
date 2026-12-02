@@ -10,5 +10,29 @@
   "countries": {
     "fr": "Pays",
     "en": "Countries"
+  },
+  "loading": {
+    "fr": "Chargement des données des pays frontaliers…",
+    "en": "Loading neighbouring countries data…"
+  },
+  "badge": {
+    "fr": "{withProjects} / {total} pays frontaliers partenaires",
+    "en": "{withProjects} / {total} neighbouring partner countries"
+  },
+  "description": {
+    "fr": "**{projects}** lauréats réunissent des participants {adjMascPlural} et des participants des pays frontaliers, soit **{share}** des projets en collaboration.",
+    "en": "**{projects}** successful projects bring together {adjMascPlural} participants and participants from neighbouring countries, i.e. **{share}** of collaborative projects."
+  },
+  "no-neighbours": {
+    "fr": "Aucun pays frontalier n'est référencé pour ce pays.",
+    "en": "No neighbouring country is listed for this country."
+  },
+  "project": {
+    "fr": "projet",
+    "en": "project"
+  },
+  "projects": {
+    "fr": "projets",
+    "en": "projects"
   }
 }

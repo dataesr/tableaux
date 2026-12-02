@@ -3,28 +3,44 @@ import { Badge, Col, Row, Container, Title } from "@dataesr/dsfr-plus";
 import { useSearchParams } from "react-router-dom";
 
 import { getNeighbouringCountriesFromIso3 } from "../../../../../../utils";
-import { getFlagEmoji } from "../../../../utils";
-import { getCollaborations } from "./query";
+import { formatNumberLang, formatToPercentLang } from "../../../../../../utils/format";
+// import { getCountryNameWithArticle, getCountryNameWithDe } from "../../../../utils/country-mapping";
+import { getCountryAdjectives } from "../../../../../../components/country-selector/utils";
+import { fillPlaceholders, renderBold } from "../../../../utils/levelsGet";
+import { getCollaborations, getCollaborationsTotal } from "./query";
 import { useGetParams } from "./utils";
 import i18nGlobal from "../../../../i18n-global.json";
 import i18nLocal from "./i18n.json";
 
 export default function CountryNeighbourgs() {
   const [searchParams] = useSearchParams();
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
   const country_code = searchParams.get("country_code") || "FRA";
   const params = useGetParams();
 
-  // Requête pour récupérer les données de collaboration
+  // Requête pour récupérer les données de collaboration (projets communs par pays partenaire)
   const { data: collaborationsData, isLoading: isLoadingCollaborations } = useQuery({
     queryKey: ["CountriesCollaborations", params],
     queryFn: () => getCollaborations(params),
   });
 
-  // Requête pour récupérer les pays frontaliers
-  const { data: dataCountries } = useQuery({
+  // Requête pour récupérer les pays frontaliers (codes ISO3)
+  const { data: dataCountries, isLoading: isLoadingCountries } = useQuery({
     queryKey: ["getNeighbouringCountriesFromIso3", country_code],
     queryFn: () => getNeighbouringCountriesFromIso3(country_code),
+  });
+
+  // Nombre total de projets en collaboration (compte distinct des project_id)
+  const { data: dataTotal, isLoading: isLoadingTotal } = useQuery({
+    queryKey: ["getCollaborationsTotal", params],
+    queryFn: () => getCollaborationsTotal(params),
+  });
+
+  // Nombre de projets distincts avec au moins un pays frontalier
+  const { data: dataNeighboursTotal, isLoading: isLoadingNeighboursTotal } = useQuery({
+    queryKey: ["getCollaborationsTotal", params, dataCountries],
+    queryFn: () => getCollaborationsTotal(params, dataCountries),
+    enabled: !!dataCountries?.length,
   });
 
   const i18n = { ...i18nGlobal, ...i18nLocal };
@@ -32,15 +48,18 @@ export default function CountryNeighbourgs() {
     return i18n[key]?.[currentLang] || key;
   }
 
+  // "1 projet" / "1 234 projets"
+  const projectsLabel = (count: number) => `${formatNumberLang(count, currentLang)} ${getI18nLabel(count > 1 ? "projects" : "project")}`;
+
   // Affichage d'un message de chargement pendant que les données se chargent
-  if (isLoadingCollaborations) {
+  if (isLoadingCollaborations || isLoadingCountries || isLoadingTotal || isLoadingNeighboursTotal) {
     return (
       <Row>
         <Col>
           <div className="fr-tile fr-mt-2w">
             <div className="fr-tile__body">
               <div className="fr-tile__content">
-                <p>Chargement des données des pays frontaliers...</p>
+                <p>{getI18nLabel("loading")}</p>
               </div>
             </div>
           </div>
@@ -53,17 +72,22 @@ export default function CountryNeighbourgs() {
     return null;
   }
 
-  const total_collaborations = collaborationsData.reduce((acc, item) => acc + item.total_collaborations, 0);
+  const neighbours: string[] = dataCountries ?? [];
 
-  const neighbouringCountriesSum = dataCountries
-    ? dataCountries.reduce((acc, code) => {
-        const countryData = collaborationsData.find((item) => item.country_code === code);
-        return acc + (countryData ? countryData.total_collaborations : 0);
-      }, 0)
-    : 0;
+  // Pays frontaliers avec au moins un projet commun
+  const neighboursWithProjects = neighbours.filter((code) => collaborationsData.some((item) => item.country_code === code)).length;
 
-  const neighbouringCountriesSumWithCountry =
-    neighbouringCountriesSum + (collaborationsData.find((item) => item.country_code === country_code)?.total_collaborations || 0);
+  const totalProjects = dataTotal?.total_projects ?? 0;
+  const neighboursProjects = dataNeighboursTotal?.total_projects ?? 0;
+  const share = totalProjects > 0 ? (neighboursProjects / totalProjects) * 100 : 0;
+
+  // {countryOf} : "de la France" (fr) / "France" (en)
+  // const countryOf = currentLang === "fr" ? getCountryNameWithDe(country_code) : getCountryNameWithArticle(country_code, "en");
+  const countryAdj = getCountryAdjectives(country_code, currentLang);
+
+  // Pluriel seulement en français
+  const adjMascPlural =
+  currentLang === "fr" && !countryAdj.m.endsWith("s") ? `${countryAdj.m}s` : countryAdj.m;
 
   return (
     <Container fluid className="fr-mt-5w">
@@ -84,19 +108,18 @@ export default function CountryNeighbourgs() {
                   <br />
                   {getI18nLabel("neighbouring-countries")}
                   <br />
-                  <Badge>
-                    {dataCountries ? dataCountries.length : 0} {getI18nLabel("countries")}
-                    {" / "}
-                    {collaborationsData.length}
-                  </Badge>
+                  <Badge>{fillPlaceholders(getI18nLabel("badge"), { withProjects: neighboursWithProjects, total: neighbours.length })}</Badge>
                 </h3>
                 <p className="fr-tile__desc">
-                  Les pays frontaliers comptabilisent <strong>{neighbouringCountriesSum.toLocaleString(currentLang)}</strong> projets, soit{" "}
-                  <strong>{Math.floor((neighbouringCountriesSum / total_collaborations) * 100)} %</strong> des collaborations totales.
-                  <br />
-                  <br />
-                  <strong>{Math.floor((neighbouringCountriesSumWithCountry / total_collaborations) * 100)} %</strong> en prenant en compte le pays
-                  sélectionné ({getFlagEmoji(country_code)} {collaborationsData.find((item) => item.country_code === country_code)?.country_name_fr}).
+                  {neighbours.length === 0
+                    ? getI18nLabel("no-neighbours")
+                    : renderBold(
+                        fillPlaceholders(getI18nLabel("description"), {
+                          adjMascPlural,
+                          projects: projectsLabel(neighboursProjects),
+                          share: formatToPercentLang(share, currentLang),
+                        })
+                      )}
                 </p>
               </div>
             </div>
