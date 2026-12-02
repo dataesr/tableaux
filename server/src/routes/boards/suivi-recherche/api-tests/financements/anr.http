@@ -22,3 +22,17 @@ GET http://localhost:3000/api/suivi-recherche/financements/anr/positionnement-et
 
 ### 400 : composante inconnue
 GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?composante=generique
+
+### Contrôle : PSL seul 2024 (établissement seul, par défaut)
+# nb_laureats doit retrouver Financements par AAP (structure PpsCQ, ANR 2024) : 19 projets
+GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?ror_id=013cjyk83&year_min=2024&year_max=2024
+
+### Contrôle : PSL avec ses établissements composantes 2024
+# nb_laureats doit retrouver la vision consolidée de Financements par AAP : 184 projets (jamais 19 + 184)
+GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?ror_id=013cjyk83&year_min=2024&year_max=2024&include_components=true
+
+### Matrice des universités, établissements à composantes comptés avec elles (points.avec_composantes)
+GET http://localhost:3000/api/suivi-recherche/financements/anr/positionnement-etablissements?ror_id=013cjyk83&year_min=2019&year_max=2025&include_components=true
+
+### 400 : include_components n'est ni true ni false
+GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?ror_id=013cjyk83&include_components=oui

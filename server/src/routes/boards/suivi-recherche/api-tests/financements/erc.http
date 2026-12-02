@@ -81,3 +81,19 @@ GET http://localhost:3000/api/suivi-recherche/financements/erc/etablissements?ro
 ###
 # 400 attendu
 GET http://localhost:3000/api/suivi-recherche/financements/erc/etablissements?groupe=inconnu
+
+###
+# PSL seul, tous les types de bourse : lauréats 2022 = 4, 2023 = 1, comme Financements par AAP (« ERC actions »)
+GET http://localhost:3000/api/suivi-recherche/financements/erc/evolution?ror_id=013cjyk83&type_bourse=STG,COG,ADG,SYG,POC,PERA
+
+###
+# PSL avec ses établissements composantes : candidatures, lauréats et vivier dans la même vue
+GET http://localhost:3000/api/suivi-recherche/financements/erc/indicateurs?ror_id=013cjyk83&include_components=true
+
+###
+# Nuage des universités, établissements à composantes comptés avec elles (vivier.points.avec_composantes)
+GET http://localhost:3000/api/suivi-recherche/financements/erc/etablissements?ror_id=013cjyk83&include_components=true
+
+###
+# 400 attendu : include_components n'est ni true ni false
+GET http://localhost:3000/api/suivi-recherche/financements/erc/indicateurs?include_components=1

@@ -19,3 +19,15 @@ GET http://localhost:3000/api/suivi-recherche/financements/prix/positionnement-e
 
 ### 400 : distinction inconnue
 GET http://localhost:3000/api/suivi-recherche/financements/prix/evolution?distinction=NOBEL
+
+### PSL seul, puis avec ses établissements composantes (jamais la somme des deux)
+GET http://localhost:3000/api/suivi-recherche/financements/prix/indicateurs?ror_id=013cjyk83
+
+###
+GET http://localhost:3000/api/suivi-recherche/financements/prix/indicateurs?ror_id=013cjyk83&include_components=true
+
+### Matrice des universités pour l'IUF, établissements à composantes comptés avec elles
+GET http://localhost:3000/api/suivi-recherche/financements/prix/positionnement-etablissements?ror_id=013cjyk83&year_min=2015&year_max=2024&include_components=true
+
+### 400 : include_components n'est ni true ni false
+GET http://localhost:3000/api/suivi-recherche/financements/prix/indicateurs?include_components=TRUE

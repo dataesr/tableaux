@@ -86,7 +86,7 @@ export default function ErcVivierEtablissements({ data, disciplineLabel, entiteN
                 {`Taille : ${textes.unites.laureats}. Bulles vides : ${textes.peuFiable}, position peu fiable. `}
                 {"Un chercheur ou une bourse comptent pour plusieurs établissements (UMR et tutelles) : les taux ne s'additionnent pas. "}
                 {getTexteComposantes(data.points, nom)}
-                {data.exclus.length > 0 && ` ${data.exclus.length} établissement(s) non représenté(s) : aucune candidature ou aucun chercheur dans le vivier.`}
+                {data.exclus.length > 0 && `${data.exclus.length} établissement(s) non représenté(s) : aucune candidature ou aucun chercheur dans le vivier.`}
               </>
             ),
           },
