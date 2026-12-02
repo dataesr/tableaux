@@ -139,7 +139,12 @@ test("le NOAI de la carte utilise la dernière année consolidée sans moyenner 
   });
   assert.equal(result.data.annee_noai, 2020);
   assert.equal(result.data.provisoire_noai, false);
-  assert.equal(result.data.noai.valeur, 0.4516129032258064);
+  assert.equal(result.data.noai.valeur, 0.8235294117647058);
+  assert.equal(result.data.noai.numerateur, 0.35);
+  assert.equal(result.data.noai.denominateur, 0.425);
+  assert.equal(result.data.taux_oa_noai.valeur, 0.35);
+  assert.equal(result.data.taux_oa_noai.numerateur, 14);
+  assert.equal(result.data.taux_oa_noai.denominateur, 40);
   assert.deepEqual(result.data.taux_science, { valeur: 0.3333333333333333, numerateur: 30, denominateur: 90 });
 });
 
@@ -152,6 +157,8 @@ test("le filtre discipline s'applique au NOAI et pas aux indicateurs de familles
   assert.equal(result.data.filtre_discipline_applique, true);
   assert.equal(result.data.nb_familles, 40);
   assert.equal(result.data.taux_oa_noai.denominateur, 30);
+  assert.equal(result.data.noai.valeur, 0.5);
+  assert.equal(result.data.noai.denominateur, 0.4);
 });
 
 test("le profil CPC agrège les effectifs avant de calculer les taux et le RSI", async () => {

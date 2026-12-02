@@ -124,18 +124,19 @@ async function loadScience(filters, options) {
 function calculNoai(rows) {
   const nb_dois = totalise(rows, ["nb_dois"]).nb_dois;
   const nb_dois_oa = totalise(rows, ["nb_dois_oa"]).nb_dois_oa;
-  const referenceIncomplete = rows.some(({ reference_nb_total, reference_nb_oa }) =>
-    !reference_nb_total || !reference_nb_oa);
-  const attenduAjuste = rows.reduce((total, row) => {
-    if (!row.reference_nb_total || !row.reference_nb_oa) return total;
-    return total + row.nb_dois_oa * row.reference_nb_total / row.reference_nb_oa;
+  const lignesReference = rows.filter(({ nb_dois }) => nb_dois > 0);
+  const referenceIncomplete = lignesReference.some(({ reference_nb_total, reference_nb_oa }) =>
+    !reference_nb_total || !reference_nb_oa || reference_nb_oa > reference_nb_total);
+  const oaReferenceAttendu = lignesReference.reduce((total, row) => {
+    if (!row.reference_nb_total || !row.reference_nb_oa || row.reference_nb_oa > row.reference_nb_total) return total;
+    return total + row.nb_dois * row.reference_nb_oa / row.reference_nb_total;
   }, 0);
   const tauxOa = ratio(nb_dois_oa, nb_dois);
-  const tauxReference = nb_dois ? attenduAjuste / nb_dois : null;
+  const tauxReference = nb_dois && !referenceIncomplete ? oaReferenceAttendu / nb_dois : null;
   return {
     nb_dois,
     nb_dois_oa,
-    noai: referenceIncomplete || !tauxReference
+    noai: !tauxReference
       ? null
       : { denominateur: tauxReference, numerateur: tauxOa.valeur, valeur: tauxOa.valeur / tauxReference },
     taux_oa: tauxOa,
