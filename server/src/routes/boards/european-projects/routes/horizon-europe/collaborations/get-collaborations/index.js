@@ -132,9 +132,14 @@ router
     if (req.query.isEjo) {
       filters.is_ejo = { $eq: req.query.isEjo === "true" ? true : false };
     }
+    // Optionnel : limiter à certains pays partenaires (ex. pays de l'UE), codes séparés par des virgules
+    if (req.query.countries_collab) {
+      const countriesCollab = req.query.countries_collab.split(",");
+      filters.country_code_collab = { $in: countriesCollab };
+    }
     filters.stage = "successful";
     filters.with_coord = true;
-    
+
     try {
       const projectIds = await db
         .collection(collection_collaborations)
