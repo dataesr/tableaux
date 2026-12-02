@@ -1,43 +1,26 @@
 import express from "express";
 import { db } from "../../../../services/mongo.js";
-
-// Fonction utilitaire pour gérer les index
-async function recreateIndex(collection, indexSpec, indexName) {
-  try {
-    // Vérifier si des index existent avec les mêmes spécifications
-    const existingIndexes = await collection.listIndexes().toArray();
-
-    // Vérifier l'existence d'index similaires
-    for (const index of existingIndexes) {
-      // Comparer les spécifications de l'index
-      const isSpecMatch = Object.entries(indexSpec).every(
-        ([key, value]) => index.key[key] === value
-      );
-
-      if (isSpecMatch) {
-        // Si l'index existe avec un nom différent, le supprimer
-        await collection.dropIndex(index.name);
-        console.log(
-          `Index existant ${index.name} supprimé car spécifications identiques`
-        );
-      }
-    }
-
-    // Créer le nouvel index avec le nom souhaité
-    await collection.createIndex(indexSpec, { name: indexName });
-    console.log(`Index ${indexName} créé avec succès`);
-
-    return true;
-  } catch (error) {
-    console.error(`Erreur lors de la gestion de l'index ${indexName}:`, error);
-    throw error;
-  }
-}
+import { recreateIndex } from "../../../utils.js";
+import { EXCLUDED_CALL_YEARS } from "../config.js";
 
 const router = new express.Router();
 const routesPrefix = "/european-projects/evolution-pcri";
 
 const collections_projects_evolution = "european-projects_evolution";
+
+// Années exclues (définies dans config.js), en string + number pour couvrir le type stocké
+const excludedYearsValues = EXCLUDED_CALL_YEARS.flatMap((y) => [y, Number(y)]);
+
+// Construit le filtre call_year en excluant toujours les années exclues
+function buildCallYearFilter(callYearsParam) {
+  const filter = { $nin: excludedYearsValues };
+  if (callYearsParam) {
+    filter.$in = callYearsParam
+      .split("|")
+      .filter((y) => !EXCLUDED_CALL_YEARS.includes(String(y)));
+  }
+  return filter;
+}
 
 router
   .route(routesPrefix + "/get-evolution-by-country")
@@ -58,10 +41,7 @@ router
       const stages = req.query.stages.split("|");
       filters.stage = { $in: stages };
     }
-    if (req.query.call_years) {
-      const callYears = req.query.call_years.split("|");
-      filters.call_year = { $in: callYears };
-    }
+    filters.call_year = buildCallYearFilter(req.query.call_years);
 
     try {
       const evolution = await db
@@ -131,10 +111,7 @@ router.route(routesPrefix + "/get-evolution-global").get(async (req, res) => {
     const stages = req.query.stages.split("|");
     filters.stage = { $in: stages };
   }
-  if (req.query.call_years) {
-    const callYears = req.query.call_years.split("|");
-    filters.call_year = { $in: callYears };
-  }
+  filters.call_year = buildCallYearFilter(req.query.call_years);
   // Filtrer pour obtenir uniquement les données "ALL" (tous pays)
   filters.country_code = "ALL";
 
@@ -181,6 +158,7 @@ router
       const stages = req.query.stages.split("|");
       filters.stage = { $in: stages };
     }
+    filters.call_year = buildCallYearFilter(req.query.call_years);
 
     try {
       const evolution = await db
