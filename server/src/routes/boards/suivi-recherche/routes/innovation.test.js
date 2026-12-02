@@ -65,7 +65,7 @@ test("le sélecteur startup joint les ROR des effectifs au registre commun", asy
 test("l'évolution utilise les effectifs startups sans indicateur_id", async () => {
   calls.length = 0;
   const result = await request("/suivi-recherche/innovation/startups/evolution");
-  assert.deepEqual(calls[0].filter, { entite_id: "FR", annee: { $gte: 2020, $lte: 2021 } });
+  assert.deepEqual(calls[0].filter, { entite_id: "FR", entite_type: { $ne: "etablissement_avec_composantes" }, annee: { $gte: 2020, $lte: 2021 } });
   assert.deepEqual(result.data.annees, [
     {
       annee: 2020,

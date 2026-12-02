@@ -1,0 +1,24 @@
+### ANR : méta (composantes du plan d'action, méthode, sources)
+GET http://localhost:3000/api/suivi-recherche/financements/anr/meta
+
+### France, tous les projets ANR 2024 (par défaut : toutes les composantes, composante null)
+GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?year_min=2024&year_max=2024
+
+### Contrôle : France, appel à projets générique 2024
+# nb_laureats doit retrouver le bilan publié par l'ANR (AAPG 2024 : 1 713 projets)
+GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?composante=aapg&year_min=2024&year_max=2024
+
+### Chiffres clés, Aix-Marseille Université, tous les projets 2021-2025 : part du total France et part des projets coordonnés
+GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?ror_id=035xkbk20&year_min=2021&year_max=2025
+
+### Projets par année, partenariats avec les entreprises, France
+GET http://localhost:3000/api/suivi-recherche/financements/anr/evolution?composante=ierc&year_min=2015&year_max=2025
+
+### Période hors composante : periode null (programmes 2005-2013 demandés sur 2020-2025)
+GET http://localhost:3000/api/suivi-recherche/financements/anr/evolution?composante=avant_aapg&year_min=2020&year_max=2025
+
+### Matrice des universités, tous les projets, établissement mis en avant
+GET http://localhost:3000/api/suivi-recherche/financements/anr/positionnement-etablissements?ror_id=035xkbk20&year_min=2019&year_max=2025
+
+### 400 : composante inconnue
+GET http://localhost:3000/api/suivi-recherche/financements/anr/indicateurs?composante=generique

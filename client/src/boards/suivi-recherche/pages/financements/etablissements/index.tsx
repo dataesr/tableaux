@@ -2,14 +2,18 @@ import { Alert, Notice } from "@dataesr/dsfr-plus";
 import { useState } from "react";
 
 import DefaultSkeleton from "../../../../../components/charts-skeletons/default.tsx";
+import { useAnrPositionnement } from "../../../api/anr.ts";
+import type { AnrPositionnementMatrice } from "../../../api/anr.ts";
 import { useErcEtablissements } from "../../../api/erc.ts";
 import type { ErcEtablissements, ErcVivierNuage } from "../../../api/erc.ts";
 import { usePrixPositionnement } from "../../../api/prix.ts";
 import type { PrixPositionnementMatrice } from "../../../api/prix.ts";
 import ChartBusy from "../../../components/chart-busy/index.tsx";
 import { useRenderTransition } from "../../../hooks/use-render-transition";
-import { ENTITE_NATIONALE, useErcOptions } from "../../../hooks/use-selection";
+import { ENTITE_NATIONALE, useAnrComposante, useErcOptions } from "../../../hooks/use-selection";
 import { formatNombre, formatPart, formatPeriode, getDisciplineLabel } from "../../../utils";
+import { formatCoordination, formatPartTotalAnr, getComposanteLibelle } from "../anr.ts";
+import AnrEtablissements from "../charts/anr-etablissements/index.tsx";
 import ErcVivierEtablissements from "../charts/erc-vivier-etablissements/index.tsx";
 import { ChoixGroupe } from "../charts/matrice-etablissements/index.tsx";
 import PrixEtablissements from "../charts/prix-etablissements/index.tsx";
@@ -17,8 +21,10 @@ import Cartes from "../components/cartes/index.tsx";
 import type { Carte } from "../components/cartes/index.tsx";
 import Dispositifs from "../components/dispositifs/index.tsx";
 import DoubleCompte from "../components/double-compte/index.tsx";
+import MethodeAnr from "../components/methode-anr/index.tsx";
 import MethodeErc from "../components/methode-erc/index.tsx";
 import MethodePrix from "../components/methode-prix/index.tsx";
+import ParametresAnr from "../components/parametres-anr/index.tsx";
 import ParametresErc, { getTypesLabel } from "../components/parametres-erc/index.tsx";
 import { UNITES } from "../comptage.ts";
 import { useFinancements } from "../context.ts";
@@ -93,9 +99,33 @@ function getCartesPrix(data: PrixPositionnementMatrice, groupe: string): Carte[]
   ];
 }
 
+// Chiffres clés ANR : projets (rang sur leur part du total France) et projets coordonnés
+function getCartesAnr(data: AnrPositionnementMatrice, groupe: string): Carte[] {
+  const { classement } = data;
+  if (!classement) return [];
+  const provisoire = data.annees_provisoires.length > 0;
+  return [
+    {
+      titre: "Projets financés",
+      valeur: formatNombre(classement.nb_laureats),
+      detail: `${formatRang(classement.part.rang, classement.part.nb, groupe)} · ${formatPartTotalAnr(classement.part.ratio)}`,
+      fiable: true,
+      provisoire,
+    },
+    {
+      titre: "Projets coordonnés",
+      valeur: formatNombre(classement.coordination.numerateur),
+      detail: formatCoordination(classement.coordination),
+      fiable: classement.nb_laureats >= data.seuil_fiabilite,
+      provisoire,
+    },
+  ];
+}
+
 // « Comment se positionnent les établissements les uns par rapport aux autres ? »
 export default function EtablissementsSection() {
-  const { disciplines, entiteNom, ercMeta, prixMeta, prixMetaError, selection } = useFinancements();
+  const { anrMeta, anrMetaError, disciplines, entiteNom, ercMeta, prixMeta, prixMetaError, selection } = useFinancements();
+  const composante = useAnrComposante(anrMeta);
   const options = useErcOptions(ercMeta);
   // Groupe choisi pour l'établissement sélectionné à ce moment-là, commun aux deux matrices ;
   // sinon, le serveur prend le groupe de l'établissement
@@ -106,20 +136,25 @@ export default function EtablissementsSection() {
   const { estAffiche } = useDispositifs();
   const erc = useErcEtablissements(selection, options, groupeChoisi, estAffiche("erc"));
   const prix = usePrixPositionnement(selection, DISTINCTION, groupeChoisi, estAffiche("prix"));
+  const anr = useAnrPositionnement(selection, composante, groupeChoisi, estAffiche("anr") && anrMeta !== undefined);
   // Réponses affichées une fois le grisé peint : chiffres clés, graphiques et tableaux décrivent la même réponse
   const { applied: ercData, busy: ercBusy } = useRenderTransition(erc.data);
   const { applied: prixData, busy: prixBusy } = useRenderTransition(prix.data);
+  const { applied: anrData, busy: anrBusy } = useRenderTransition(anr.data);
   const ercPeriode = ercData?.periode ? ercData : null;
   const nuage = ercPeriode && !ercPeriode.vivier.indisponible ? (ercPeriode.vivier as ErcVivierNuage) : null;
   const vivierIndisponible = ercPeriode?.vivier.indisponible ? ercPeriode.vivier : null;
   const prixMatrice = prixData?.periodes ? prixData : null;
+  const anrMatrice = anrData?.periodes ? anrData : null;
   const disciplineLabel = getDisciplineLabel(selection, disciplines);
-  const groupes = ercData?.groupes ?? prixData?.groupes ?? [];
-  const groupe = groupeChoisi ?? ercData?.groupe ?? prixData?.groupe;
+  const groupes = ercData?.groupes ?? anrData?.groupes ?? prixData?.groupes ?? [];
+  const groupe = groupeChoisi ?? ercData?.groupe ?? anrData?.groupe ?? prixData?.groupe;
   const groupeLibelle = (groupes.find(({ code }) => code === groupe)?.libelle ?? "").toLowerCase();
   const etablissement = selection.entiteId !== ENTITE_NATIONALE;
   const cartesErc = ercPeriode ? getCartesErc(ercPeriode, groupeLibelle, nuage) : [];
   const cartesPrix = prixMatrice ? getCartesPrix(prixMatrice, groupeLibelle) : [];
+  const cartesAnr = anrMatrice ? getCartesAnr(anrMatrice, groupeLibelle) : [];
+  const anrLibelle = anrMeta && anrData ? getComposanteLibelle(anrMeta, anrData.composante) : "";
   const libelleIuf = prixMeta?.groupes.find(({ code }) => code === DISTINCTION)?.libelle ?? "Institut universitaire de France";
 
   const blocErc = (
@@ -150,6 +185,38 @@ export default function EtablissementsSection() {
         </ChartBusy>
       )}
       <MethodeErc meta={ercMeta} />
+    </>
+  );
+
+  const blocAnr = (
+    <>
+      {cartesAnr.length > 0 && anrMatrice && (
+        <ChartBusy busy={anr.isPlaceholderData || anrBusy}>
+          <Cartes
+            cartes={cartesAnr}
+            notes={cartesAnr.some(({ fiable }) => !fiable) ? [`Peu fiable : moins de ${anrMatrice.seuil_fiabilite} projets.`] : []}
+            sousTitre={`Projets ANR : ${anrLibelle} · rang parmi les ${groupeLibelle}`}
+            titre={`${entiteNom} · appels ${formatPeriode(anrMatrice.periode)} · ${disciplineLabel}`}
+            titreAs="h3"
+          />
+        </ChartBusy>
+      )}
+      {anrMeta && <ParametresAnr composante={composante} meta={anrMeta} />}
+      {(anr.isError || anrMetaError) && (
+        <Alert description="La comparaison des établissements pour l'ANR n'a pas pu être chargée." title="Erreur de chargement" variant="error" />
+      )}
+      {!anr.isError && !anrMetaError && (anr.isLoading || !anrData) && <DefaultSkeleton height="560px" />}
+      {!anr.isError && anrData && !anrMatrice && (
+        <Notice closeMode="disallow" type="info">
+          La matrice compare deux périodes : choisissez une période d'au moins deux ans d'appels de cette composante.
+        </Notice>
+      )}
+      {!anr.isError && anrMatrice && anrMeta && (
+        <ChartBusy busy={anr.isPlaceholderData || anrBusy}>
+          <AnrEtablissements composanteLibelle={anrLibelle} data={anrMatrice} disciplineLabel={disciplineLabel} entiteNom={entiteNom} sources={anrMeta.sources} />
+        </ChartBusy>
+      )}
+      {anrMeta && <MethodeAnr meta={anrMeta} />}
     </>
   );
 
@@ -203,7 +270,7 @@ export default function EtablissementsSection() {
       <Dispositifs
         contenus={{
           erc: { bloc: blocErc },
-          anr: { enPreparation: true },
+          anr: { bloc: blocAnr },
           prix: {
             bloc: blocPrix,
             description: `${libelleIuf} seul : les médailles du CNRS sont trop peu nombreuses par établissement pour un classement.`,

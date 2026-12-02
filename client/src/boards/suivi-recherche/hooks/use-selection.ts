@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { ENTITE_NATIONALE } from "../api";
 import type { BiblioMeta, BiblioOptions, Entite, Perimetre, Selection } from "../api";
+import type { AnrMeta } from "../api/anr.ts";
 import { COMPTAGE_DEFAUT, VIVIER_DEFAUT, VIVIERS } from "../api/erc.ts";
 import type { Comptage, ErcMeta, ErcOptions, Vivier } from "../api/erc.ts";
 
@@ -9,6 +10,8 @@ export { ENTITE_NATIONALE };
 
 // Noms et valeurs des paramètres d'URL : plugins/tableaux/reference/url-parameters.md
 //   ror_id               établissement (identifiant ROR) ; absent = France
+//   include_components   `true` : l'établissement compte avec ses établissements composantes (page Financements, établissement
+//                        qui en a) ; absent = l'établissement seul
 //   year_min, year_max   période ; absents = toute la période disponible
 //   discipline, domaine  discipline ou domaine ERC ; absents = toutes disciplines
 //   perimetre, inclure_multidisciplinaires   paramètres de calcul ; absents = revues SJR, avec multidisciplinaires
@@ -16,6 +19,7 @@ export { ENTITE_NATIONALE };
 //   type_bourse          types de bourse ERC, séparés par des virgules ; absent = erc_meta.types_bourse_defaut
 //   comptage             effectifs ERC en projets ou en porteurs (`projets` | `pi`) ; absent = projets
 //   vivier               dénominateur du taux de candidature ERC au vivier (`top10` : chercheurs top 10 %) ; absent = tous les chercheurs actifs
+//   composante           composante ANR du plan d'action de l'ANR (anr_meta.composantes) ; absent = tous les projets ANR
 //   dispositif           blocs affichés de la page Financements et distinctions (`erc`, `anr`, `prix`), séparés par des virgules ; absent = tous
 //   secteur               identifiant d'un secteur BPI ; absent = tous secteurs (innovation)
 // Une valeur par défaut n'est jamais écrite dans l'URL ; une valeur inconnue est ignorée.
@@ -57,6 +61,8 @@ export function useSelection(meta?: Pick<BiblioMeta, "annees">, entites?: Entite
   const selection: Selection = {
     anneeDebut: Math.min(anneeDebut, anneeFin),
     anneeFin: Math.max(anneeDebut, anneeFin),
+    // Vue avec composantes : seulement pour un établissement choisi qui a des établissements composantes
+    avecComposantes: !pays && Boolean(etablissement?.composantes?.length) && searchParams.get("include_components") === "true",
     disciplineCode: searchParams.get("discipline") ?? undefined,
     domaineCode: searchParams.get("domaine") ?? undefined,
     entiteId: !pays && etablissement ? etablissement.entite_id : ENTITE_NATIONALE,
@@ -92,4 +98,12 @@ export function useErcOptions(meta: ErcMeta): ErcOptions {
     comptage: Object.keys(meta.modes_comptage).includes(comptage) ? comptage : COMPTAGE_DEFAUT,
     types: types.length ? types : meta.types_bourse_defaut,
   };
+}
+
+// Composante ANR : un code de anr_meta.composantes ; absente, inconnue ou métadonnées pas encore chargées = null,
+// tous les projets ANR (valeur par défaut, jamais écrite dans l'URL)
+export function useAnrComposante(meta: AnrMeta | undefined): string | null {
+  const [searchParams] = useSearchParams();
+  const demandee = searchParams.get("composante");
+  return meta?.composantes.find(({ code }) => code === demandee)?.code ?? null;
 }

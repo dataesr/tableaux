@@ -2,6 +2,7 @@ import express from "express";
 
 import { BadRequestError } from "../../../../commons/errors/index.js";
 import { getCollection } from "../collections.js";
+import { getEtablissementsConsolides, matchEntites, parseIncludeComponents } from "../etablissements-composantes.js";
 import { CODES_GROUPES, loadGroupeEtablissements } from "../matrice.js";
 import { computeAbscisses, computeRubans, DEMI_COLONNE, HAUTEUR } from "../rubans.js";
 import { getSourcesBibliometrie, getSourcesErc } from "../sources.js";
@@ -50,10 +51,13 @@ function parseYear(value, name) {
 // Filtres communs aux routes ERC, mêmes noms que la bibliométrie (plugins/tableaux/reference/url-parameters.md),
 // plus `type_bourse` (codes séparés par des virgules ; absent = erc_meta.types_bourse_defaut)
 // `comptage` (`projets` ou `pi` ; absent = projets) et `vivier`, dénominateur du taux de candidature au vivier
-// (`actifs` ou `top10` ; absent = actifs).
+// (`actifs` ou `top10` ; absent = actifs). `include_components` (url-parameters.md) : un établissement compte avec ses
+// établissements composantes, candidatures, lauréats et vivier compris (etablissements-composantes.js).
 // La période demandée est ramenée aux années d'appel disponibles ; `periode` est null si elles ne se recoupent pas.
 function parseFilters(query, meta) {
-  const { ror_id, year_min, year_max, discipline, domaine, type_bourse, comptage = COMPTAGE_DEFAUT, vivier = VIVIER_DEFAUT } = query;
+  const {
+    ror_id, year_min, year_max, discipline, domaine, type_bourse, comptage = COMPTAGE_DEFAUT, vivier = VIVIER_DEFAUT, include_components,
+  } = query;
 
   if (ror_id && !ROR_PATTERN.test(ror_id)) throw new BadRequestError("invalid ror_id");
   if (discipline && !CODE_PATTERN.test(discipline)) throw new BadRequestError("invalid discipline");
@@ -74,6 +78,7 @@ function parseFilters(query, meta) {
   // Champs sommés pour le mode choisi : on ne mélange jamais projets et porteurs dans un ratio
   const [champCandidatures, champLaureats] = meta.modes_comptage[comptage];
   return {
+    avecComposantes: parseIncludeComponents(include_components),
     champs: { candidatures: champCandidatures, laureats: champLaureats },
     comptage,
     entiteId: ror_id ?? ENTITE_NATIONALE,
@@ -89,13 +94,13 @@ function ratio(numerateur = 0, denominateur = 0) {
 }
 
 // Effectifs ERC de l'entité, de MONDE (dénominateur des parts) et de la France (référence d'un établissement),
-// par année d'appel, dans le mode de comptage choisi.
+// par année d'appel, dans le mode de comptage choisi, chaque établissement dans sa vue (seul ou avec ses composantes).
 // Les clés restent nb_candidatures / nb_laureats quel que soit le mode.
 // `entiteIds` : autres entités à charger (pays, établissements d'un groupe).
-async function loadEffectifs({ champs, entiteId, periode, types, disciplineMatch }, entiteIds = [entiteId]) {
+async function loadEffectifs({ avecComposantes, champs, entiteId, periode, types, disciplineMatch }, entiteIds = [entiteId]) {
   const [debut, fin] = periode;
   const match = {
-    entite_id: { $in: [...new Set([...entiteIds, MONDE, ENTITE_NATIONALE])] },
+    ...(await matchEntites([...entiteIds, MONDE, ENTITE_NATIONALE], avecComposantes)),
     annee_appel: { $gte: debut, $lte: fin },
     type_bourse: { $in: types },
   };
@@ -387,7 +392,10 @@ async function loadNuageVivier(filters, meta, membres, selectionId) {
   if (contexte.indisponible) return contexte;
 
   const ids = membres.map(({ entite_id: id }) => id);
-  const effectifs = await loadVivierEffectifs(filters, contexte, [...ids, ENTITE_NATIONALE]);
+  const [effectifs, consolides] = await Promise.all([
+    loadVivierEffectifs(filters, contexte, [...ids, ENTITE_NATIONALE]),
+    getEtablissementsConsolides(ids, filters.avecComposantes),
+  ]);
   const taux = (e) => computeTauxVivier(e, contexte.nb_annees, SEUIL_FIABILITE);
   const points = membres.map((etablissement) => {
     const e = effectifs(etablissement.entite_id);
@@ -401,6 +409,8 @@ async function loadNuageVivier(filters, meta, membres, selectionId) {
       nb_chercheurs: e.chercheurs,
       taille: e.laureats,
       fiable: e.candidatures >= SEUIL_FIABILITE,
+      // Avec `include_components` : établissement compté avec ses établissements composantes
+      avec_composantes: consolides.includes(etablissement.entite_id),
       focus: etablissement.entite_id === selectionId,
     };
   });

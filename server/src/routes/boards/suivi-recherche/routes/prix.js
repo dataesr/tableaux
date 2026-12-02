@@ -2,12 +2,14 @@ import express from "express";
 
 import { BadRequestError } from "../../../../commons/errors/index.js";
 import { getCollection } from "../collections.js";
+import { getEtablissementsConsolides, matchEntites, parseIncludeComponents } from "../etablissements-composantes.js";
 import { CODES_GROUPES, computePeriodes, getReferencesMedianes, loadGroupeEtablissements, shapeMatrice } from "../matrice.js";
 import { getSourcesPrix } from "../sources.js";
 
 // Prix et distinctions (athena : prix_meta, prix_catalogue, prix_effectifs, prix_effectifs_disciplines).
 // Prix français seulement, sans candidatures : la France compte chaque lauréat une fois, un établissement compte
-// les lauréats de toutes ses structures (tutelles comprises). Indicateur : nombre de nominations et part du total.
+// les lauréats de toutes ses structures (tutelles comprises), seul ou avec ses établissements composantes
+// (`include_components`, etablissements-composantes.js). Indicateur : nombre de nominations et part du total.
 
 const router = new express.Router();
 
@@ -41,10 +43,10 @@ function parseYear(value, name) {
   return year;
 }
 
-// Mêmes paramètres que la bibliométrie et l'ERC (plugins/tableaux/reference/url-parameters.md),
+// Mêmes paramètres que la bibliométrie et l'ERC (plugins/tableaux/reference/url-parameters.md, dont `include_components`),
 // plus `distinction` : code d'un groupe de prix_meta.groupes (absent : tous les groupes, ou le groupe par défaut)
 function parseFilters(query, meta) {
-  const { ror_id, year_min, year_max, discipline, domaine, distinction } = query;
+  const { ror_id, year_min, year_max, discipline, domaine, distinction, include_components } = query;
   if (ror_id && !ROR_PATTERN.test(ror_id)) throw new BadRequestError("invalid ror_id");
   if (discipline && !CODE_PATTERN.test(discipline)) throw new BadRequestError("invalid discipline");
   if (domaine && !DOMAINES.includes(domaine)) throw new BadRequestError(`domaine must be one of ${DOMAINES.join(", ")}`);
@@ -55,6 +57,7 @@ function parseFilters(query, meta) {
   const debut = Math.max(year_min ? parseYear(year_min, "year_min") : annees[0], annees[0]);
   const fin = Math.min(year_max ? parseYear(year_max, "year_max") : annees.at(-1), annees.at(-1));
   return {
+    avecComposantes: parseIncludeComponents(include_components),
     distinction: distinction ?? meta.groupe_defaut,
     entiteId: ror_id ?? ENTITE_NATIONALE,
     periode: debut <= fin ? [debut, fin] : null,
@@ -70,11 +73,12 @@ function range([debut, fin]) {
   return Array.from({ length: fin - debut + 1 }, (_, index) => debut + index);
 }
 
-// Nominations par entité, année et prix. Avec une discipline : lauréats dont c'est la discipline principale
-// (prix_effectifs_disciplines, lauréats classés seulement) ; sinon tous les lauréats (prix_effectifs).
-async function loadEffectifs({ disciplineMatch, periode }, prix, entiteIds) {
+// Nominations par entité, année et prix, chaque établissement dans sa vue (seul ou avec ses composantes). Avec une
+// discipline : lauréats dont c'est la discipline principale (prix_effectifs_disciplines, lauréats classés seulement) ;
+// sinon tous les lauréats (prix_effectifs).
+async function loadEffectifs({ avecComposantes, disciplineMatch, periode }, prix, entiteIds) {
   const match = {
-    entite_id: { $in: [...new Set([...entiteIds, ENTITE_NATIONALE])] },
+    ...(await matchEntites([...entiteIds, ENTITE_NATIONALE], avecComposantes)),
     annee: { $gte: periode[0], $lte: periode[1] },
     prix_id: { $in: prix },
   };
@@ -186,7 +190,8 @@ router.route("/suivi-recherche/financements/prix/evolution").get(async (req, res
 // Établissements d'un groupe comparable : matrice niveau × dynamique, même grammaire que l'ERC et la bibliométrie.
 // Niveau : part des nominations du groupe de prix ; dynamique : évolution relative entre deux périodes ; références :
 // médianes du groupe sur les deux axes ; pas de repère international (prix français) ; taille : nominations de la période
-// d'arrivée. Rang de l'établissement choisi sur la période.
+// d'arrivée. Rang de l'établissement choisi sur la période. Avec `include_components`, chaque établissement qui a des
+// établissements composantes compte avec elles (`avec_composantes` du point).
 router.route("/suivi-recherche/financements/prix/positionnement-etablissements").get(async (req, res) => {
   const meta = await getMeta();
   const { groupe: groupeDemande } = req.query;
@@ -204,9 +209,11 @@ router.route("/suivi-recherche/financements/prix/positionnement-etablissements")
   const prix = (await getPrix(meta))[filters.distinction];
   const ids = prix.map(({ prix_id: id }) => id);
   const annees = range(filters.periode);
-  const [rows, nonClasses] = await Promise.all([
-    loadEffectifs(filters, ids, membres.map(({ entite_id: id }) => id)),
+  const membresIds = membres.map(({ entite_id: id }) => id);
+  const [rows, nonClasses, consolides] = await Promise.all([
+    loadEffectifs(filters, ids, membresIds),
     loadNonClasses(filters, ids),
+    getEtablissementsConsolides(membresIds, filters.avecComposantes),
   ]);
   const part = (id, ans) => ratio(somme(rows, id, ans), somme(rows, ENTITE_NATIONALE, ans));
 
@@ -228,6 +235,7 @@ router.route("/suivi-recherche/financements/prix/positionnement-etablissements")
       taille: niveauArrivee.numerateur,
       // Nominations les plus faibles des deux périodes, pour la fiabilité de l'évolution
       min_laureats: Math.min(niveauDepart.numerateur, niveauArrivee.numerateur),
+      avec_composantes: consolides.includes(id),
       focus: id === selectionId,
     };
   });

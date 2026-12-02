@@ -2,6 +2,7 @@ import { ENTITE_NATIONALE } from "../../../hooks/use-selection";
 import DoubleCompte from "../components/double-compte/index.tsx";
 import Dispositifs from "../components/dispositifs/index.tsx";
 import { useFinancements } from "../context.ts";
+import AnrProfil from "./anr.tsx";
 import ErcProfil from "./erc.tsx";
 import PrixProfil from "./prix.tsx";
 
@@ -11,7 +12,7 @@ export default function ProfilSection() {
   return (
     <>
       {selection.entiteId !== ENTITE_NATIONALE && <DoubleCompte />}
-      <Dispositifs contenus={{ erc: { bloc: <ErcProfil /> }, anr: { enPreparation: true }, prix: { bloc: <PrixProfil /> } }} />
+      <Dispositifs contenus={{ erc: { bloc: <ErcProfil /> }, anr: { bloc: <AnrProfil /> }, prix: { bloc: <PrixProfil /> } }} />
     </>
   );
 }

@@ -50,7 +50,7 @@ export default function GlobalLayout() {
 
   return (
     <Layout
-      before={pathname !== `${BASE}/accueil` && <SelectionBar innovation={innovation} pays={pays} />}
+      before={pathname !== `${BASE}/accueil` && <SelectionBar composantes={pathname === `${BASE}/financements`} innovation={innovation} pays={pays} />}
       footer={{ accessibility: "partially", href: `${BASE}/accueil`, title: "Accueil - Suivi de la recherche française" }}
       items={items}
       exploreLink

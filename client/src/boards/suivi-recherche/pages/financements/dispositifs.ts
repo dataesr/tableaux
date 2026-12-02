@@ -25,7 +25,11 @@ export const DISPOSITIFS = [
     nature: "Appel à projets",
     couleur: "green-menthe",
     visible: isInDevelopment(),
-    description: "Projets financés par l'Agence nationale de la recherche.",
+    // Composantes : celles du plan d'action de l'ANR (contrat athena, anr_effectifs.composante) ;
+    // le PRCE et le PRCI font partie de l'appel générique, comme dans les bilans publiés par l'ANR
+    description: "Projets financés par l'Agence nationale de la recherche : tous les appels, ou une composante de son "
+      + "plan d'action (appel à projets générique, Europe et international, partenariats avec les entreprises...). "
+      + "Sans candidatures connues : ni taux de succès, ni taux de candidature.",
   },
   {
     id: "prix",

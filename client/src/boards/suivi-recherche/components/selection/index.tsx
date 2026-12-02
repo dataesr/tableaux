@@ -1,4 +1,4 @@
-import { Container, SegmentedControl, SegmentedElement, Select, SelectOption } from "@dataesr/dsfr-plus";
+import { Container, SegmentedControl, SegmentedElement, Select, SelectOption, Toggle } from "@dataesr/dsfr-plus";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import { useBiblioDisciplines, useBiblioEntites, useBiblioMeta } from "../../api";
@@ -16,9 +16,16 @@ function isOtherSector(libelle: string) {
   return ["autre", "autres"].includes(libelle.trim().toLocaleLowerCase("fr"));
 }
 
+type SelectionBarProps = {
+  // La page propose la vue « avec ses établissements composantes » (`include_components`)
+  composantes?: boolean;
+  innovation?: boolean;
+  pays?: boolean;
+};
+
 // Sélection commune aux pages : périmètre d'analyse, période, discipline (paramètres d'URL, voir use-selection).
 // `pays` : la vue compare des pays ; le choix d'établissement, sans effet, est remplacé par une mention fixe.
-export default function SelectionBar({ pays = false, innovation = false }: { pays?: boolean; innovation?: boolean }) {
+export default function SelectionBar({ composantes = false, innovation = false, pays = false }: SelectionBarProps) {
   const meta = useBiblioMeta();
   const disciplines = useBiblioDisciplines();
   const entites = useBiblioEntites();
@@ -37,6 +44,7 @@ export default function SelectionBar({ pays = false, innovation = false }: { pay
   const niveau = etablissement || choixEtablissement ? "etablissement" : "national";
   const datalistId = useId();
   const inputId = useId();
+  const composantesHintId = useId();
 
   const etablissements = useMemo(
     () => (entitesActives ?? []).filter((entite) => entite.entite_type === "etablissement"),
@@ -65,6 +73,9 @@ export default function SelectionBar({ pays = false, innovation = false }: { pay
     : secteurs;
 
   if (!annees || !entitesActives || (!innovation && !disciplines.data)) return null;
+
+  // Vue avec composantes : proposée pour un établissement choisi qui a des établissements composantes
+  const composantesEtablissement = composantes && !pays && niveau === "etablissement" ? etablissement?.composantes ?? [] : [];
 
   // Le champ natif propose les établissements ; seul un libellé exact de la liste vaut sélection
   const onSaisie = (value: string) => {
@@ -179,6 +190,20 @@ export default function SelectionBar({ pays = false, innovation = false }: { pay
             </Select>
           )}
         </div>
+        {composantesEtablissement.length > 0 && (
+          <div className="fr-mt-2w">
+            {/* Aide rendue ici et reliée par aria-describedby : celle du Toggle de dsfr-plus n'est pas reliée au champ */}
+            <Toggle
+              aria-describedby={composantesHintId}
+              checked={selection?.avecComposantes ?? false}
+              label="Avec ses établissements composantes"
+              onChange={(event) => setParams({ include_components: event.target.checked ? "true" : null })}
+            />
+            <p className="fr-hint-text fr-mt-1v fr-mb-0" id={composantesHintId}>
+              {`Vision consolidée, comme dans Financements par AAP : ${composantesEtablissement.map(({ nom }) => nom).join(", ")}.`}
+            </p>
+          </div>
+        )}
       </Container>
     </div>
   );

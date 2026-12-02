@@ -185,6 +185,8 @@ export type NuageVivier<P extends NuageVivierPoint> = VivierContexte & {
 };
 
 export type ErcVivierPoint = NuageVivierPoint & {
+  // Avec `include_components` : établissement compté avec ses établissements composantes
+  avec_composantes: boolean;
   categorie: string;
   entite_id: string;
   focus: boolean;
@@ -256,6 +258,7 @@ function toSearchParams(selection: Selection, { comptage, types, vivier }: ErcOp
     year_min: String(selection.anneeDebut),
   });
   if (selection.entiteId !== ENTITE_NATIONALE) params.set("ror_id", selection.entiteId);
+  if (selection.avecComposantes) params.set("include_components", "true");
   if (selection.disciplineCode) params.set("discipline", selection.disciplineCode);
   if (selection.domaineCode) params.set("domaine", selection.domaineCode);
   return params;
@@ -264,6 +267,7 @@ function toSearchParams(selection: Selection, { comptage, types, vivier }: ErcOp
 function filtersKey(selection: Selection, { comptage, types, vivier }: ErcOptions) {
   return [
     selection.entiteId,
+    selection.avecComposantes ?? false,
     selection.anneeDebut,
     selection.anneeFin,
     selection.disciplineCode ?? null,
@@ -295,15 +299,15 @@ export const useErcEvolution = (selection: Selection, options: ErcOptions) =>
     placeholderData: keepPreviousData,
   });
 
-// La sélection d'établissement ne s'applique pas (ror_id ignoré par le serveur)
-export const useErcComparaison = (selection: Selection, options: ErcOptions) =>
-  useQuery({
-    queryKey: ["suivi-recherche", "erc", "comparaison", ...filtersKey({ ...selection, entiteId: ENTITE_NATIONALE }, options)],
-    queryFn: () => fetchJson<ErcComparaison>(
-      `${BASE_URL}/comparaison-internationale?${toSearchParams({ ...selection, entiteId: ENTITE_NATIONALE }, options)}`,
-    ),
+// La sélection d'établissement ne s'applique pas (ror_id ignoré par le serveur), ni ses composantes
+export const useErcComparaison = (selection: Selection, options: ErcOptions) => {
+  const pays = { ...selection, avecComposantes: false, entiteId: ENTITE_NATIONALE };
+  return useQuery({
+    queryKey: ["suivi-recherche", "erc", "comparaison", ...filtersKey(pays, options)],
+    queryFn: () => fetchJson<ErcComparaison>(`${BASE_URL}/comparaison-internationale?${toSearchParams(pays, options)}`),
     placeholderData: keepPreviousData,
   });
+};
 
 // Le filtre de discipline ne s'applique pas (chaque point est une discipline) : il n'entre ni dans la requête ni dans la clé
 export const useErcDisciplines = (selection: Selection, options: ErcOptions) => {

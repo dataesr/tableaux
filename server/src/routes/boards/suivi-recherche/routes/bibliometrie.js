@@ -178,16 +178,30 @@ router.route("/suivi-recherche/bibliometrie/revues-tete").get(async (req, res) =
     .sort((a, b) => (b.sjr ?? -1) - (a.sjr ?? -1) || a.titre.localeCompare(b.titre, "fr")));
 });
 
+// Entités du sélecteur commun aux pages. `composantes` : établissements composantes d'un établissement qui en a
+// (entites.composantes_scanr, avec leur nom ; seulement ceux présents dans `entites`, les autres n'ont aucune donnée),
+// pour la vue « avec ses établissements composantes » des pages qui la proposent (`include_components`).
 router.route("/suivi-recherche/bibliometrie/entites").get(async (req, res) => {
   const collection = await getCollection("entites");
   const entites = await collection
     .find(
       { selecteur: true },
-      { projection: { _id: 0, entite_id: 1, entite_type: 1, nom: 1, sigle: 1, categorie: 1, ville: 1, recherche: 1, ordre_selecteur: 1 } },
+      {
+        projection: {
+          _id: 0, entite_id: 1, entite_type: 1, nom: 1, sigle: 1, categorie: 1, ville: 1, recherche: 1, ordre_selecteur: 1, composantes_scanr: 1,
+        },
+      },
     )
     .sort({ ordre_selecteur: 1, nb_articles: -1 })
     .toArray();
-  res.json(entites);
+  const composantesIds = [...new Set(entites.flatMap(({ composantes_scanr: ids }) => ids ?? []))];
+  const noms = new Map((await collection
+    .find({ entite_id: { $in: composantesIds } }, { projection: { _id: 0, entite_id: 1, nom: 1 } })
+    .toArray()).map(({ entite_id: id, nom }) => [id, nom]));
+  res.json(entites.map(({ composantes_scanr: ids, ...entite }) => {
+    const composantes = (ids ?? []).filter((id) => noms.has(id)).map((id) => ({ entite_id: id, nom: noms.get(id) }));
+    return composantes.length > 0 ? { ...entite, composantes } : entite;
+  }));
 });
 
 router.route("/suivi-recherche/bibliometrie/indicateurs").get(async (req, res) => {

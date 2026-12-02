@@ -67,6 +67,7 @@ export type PrixPositionnement = (PrixPositionnementContexte & { periodes: null 
 function toSearchParams(selection: Selection, distinction?: string) {
   const params = new URLSearchParams({ year_max: String(selection.anneeFin), year_min: String(selection.anneeDebut) });
   if (selection.entiteId !== ENTITE_NATIONALE) params.set("ror_id", selection.entiteId);
+  if (selection.avecComposantes) params.set("include_components", "true");
   if (selection.disciplineCode) params.set("discipline", selection.disciplineCode);
   if (selection.domaineCode) params.set("domaine", selection.domaineCode);
   if (distinction) params.set("distinction", distinction);
@@ -74,7 +75,14 @@ function toSearchParams(selection: Selection, distinction?: string) {
 }
 
 function filtersKey(selection: Selection) {
-  return [selection.entiteId, selection.anneeDebut, selection.anneeFin, selection.disciplineCode ?? null, selection.domaineCode ?? null];
+  return [
+    selection.entiteId,
+    selection.avecComposantes ?? false,
+    selection.anneeDebut,
+    selection.anneeFin,
+    selection.disciplineCode ?? null,
+    selection.domaineCode ?? null,
+  ];
 }
 
 // `enabled` : faux quand les prix sont masqués par leur interrupteur `visible`

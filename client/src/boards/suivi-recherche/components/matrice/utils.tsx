@@ -55,6 +55,15 @@ export function getTexteHorsCadre<P>(data: Matrice<P, string>, nom: (point: P & 
     + `${horsCadre.map((p) => `${nom(p)} (${formatDynamique(p.dynamique)})`).join(", ")}. `;
 }
 
+// Financements, vue avec composantes (`include_components`) : établissements du graphique comptés avec leurs
+// établissements composantes
+export function getTexteComposantes<P extends { avec_composantes?: boolean }>(points: P[], nom: (point: P) => string): string {
+  const consolides = points.filter((p) => p.avec_composantes).map(nom).sort((a, b) => a.localeCompare(b, "fr"));
+  if (consolides.length === 0) return "";
+  return `Comptés avec leurs établissements composantes (vision consolidée) : ${consolides.join(", ")} ; `
+    + "un établissement composante du groupe y figure aussi seul. ";
+}
+
 // Phrases du commentaire sur les lignes de référence : ce que vaut chaque ligne et d'où vient sa valeur
 // (point qui porte la médiane avec son calcul, ou ratio), puis le repère international et sa base
 export function getTexteReferences<P>(data: Matrice<P, string>, textes: MatriceTextes, contexte: ContexteReferences<P>): string[] {

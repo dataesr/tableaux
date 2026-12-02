@@ -24,6 +24,16 @@ export function getSourcesErc(meta) {
   ];
 }
 
+// ANR : projets financés de la base des projets de scanR (date du fichier) ; rattachement par scanR (RNSR, Paysage)
+// et OpenAlex (tutelles, panel ERC des projets)
+export function getSourcesAnr(meta) {
+  return [
+    { libelle: "scanR, projets financés par l'ANR", url: "https://scanr.enseignementsup-recherche.gouv.fr", date: meta.source?.date_fichier ?? null },
+    PAYSAGE,
+    { libelle: "OpenAlex", url: "https://openalex.org", date: null },
+  ];
+}
+
 // Prix : lauréats recensés dans Paysage (jeu non public) ; rattachement par Paysage, RNSR (scanR) et OpenAlex
 export function getSourcesPrix(meta) {
   return [

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import type { SourceDonnees } from "../../../../api";
 import type { PrixPositionnementMatrice } from "../../../../api/prix.ts";
-import { getTexteHorsCadre, getTexteReferences } from "../../../../components/matrice/utils.tsx";
+import { getTexteComposantes, getTexteHorsCadre, getTexteReferences } from "../../../../components/matrice/utils.tsx";
 import type { MatriceTextes } from "../../../../components/matrice/utils.tsx";
 import { formatNombre, formatPeriode } from "../../../../utils";
 import { formatNonClasses } from "../../prix.ts";
@@ -45,6 +45,7 @@ export default function PrixEtablissements({ data, disciplineLabel, entiteNom, l
           {"Pas de repère international : ces prix ne sont décernés qu'en France. "}
           {`Taille : nominations ${formatPeriode(arrivee)}. `}
           {"Un lauréat compte pour toutes les tutelles de son laboratoire : les parts ne s'additionnent pas. "}
+          {getTexteComposantes(data.points, (p) => p.sigle ?? p.nom)}
           {nonClasses && `${nonClasses} `}
           {data.provisoire && "Attention : la période d'arrivée contient l'année en cours, dont les prix ne sont pas tous recensés. "}
           {data.exclus.length > 0 && `${data.exclus.length} établissement(s) non représenté(s) : aucune nomination sur une période.`}

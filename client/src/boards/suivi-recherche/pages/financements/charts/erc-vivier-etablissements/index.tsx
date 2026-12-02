@@ -5,7 +5,7 @@ import type { ErcMeta, ErcVivierNuage, ErcVivierPoint } from "../../../../api/er
 import LegendeTailles from "../../../../components/matrice/legende-tailles.tsx";
 import { LegendeEtablissements } from "../../../../components/matrice/legendes.tsx";
 import { LibelleEtablissement } from "../../../../components/matrice/libelles.tsx";
-import { getNomCourt } from "../../../../components/matrice/utils.tsx";
+import { getNomCourt, getTexteComposantes } from "../../../../components/matrice/utils.tsx";
 import { getChartSources } from "../../../../components/sources.tsx";
 import { formatPart, formatPeriode, getEtablissementColor } from "../../../../utils";
 import { formatValeurVivier, getCommentaireVivier } from "../../vivier.ts";
@@ -84,7 +84,8 @@ export default function ErcVivierEtablissements({ data, disciplineLabel, entiteN
                 {`France entière : ${formatValeurVivier(france.candidature.valeur)} candidatures par an pour 1\u00a0000 chercheurs, taux de succès ${formatPart(france.succes.valeur)} (${textes.calculSucces(france.succes)}). `}
                 {horsCadre.length > 0 && `Posés sur le bord du cadre, avec un triangle : taux de succès peu fiables et très éloignés des autres, ${horsCadre.map((p) => `${nom(p)} (${formatPart(p.succes.valeur)})`).join(", ")}. `}
                 {`Taille : ${textes.unites.laureats}. Bulles vides : ${textes.peuFiable}, position peu fiable. `}
-                {"Un chercheur ou une bourse comptent pour plusieurs établissements (UMR et tutelles) : les taux ne s'additionnent pas."}
+                {"Un chercheur ou une bourse comptent pour plusieurs établissements (UMR et tutelles) : les taux ne s'additionnent pas. "}
+                {getTexteComposantes(data.points, nom)}
                 {data.exclus.length > 0 && ` ${data.exclus.length} établissement(s) non représenté(s) : aucune candidature ou aucun chercheur dans le vivier.`}
               </>
             ),

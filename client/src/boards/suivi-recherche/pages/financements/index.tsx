@@ -5,6 +5,7 @@ import DefaultSkeleton from "../../../../components/charts-skeletons/default.tsx
 import { useTitle } from "../../../../hooks/usePageTitle.tsx";
 import { getI18nLabel } from "../../../../utils";
 import { useBiblioDisciplines, useBiblioEntites, useBiblioMeta } from "../../api";
+import { useAnrMeta } from "../../api/anr.ts";
 import { useErcMeta } from "../../api/erc.ts";
 import { usePrixMeta } from "../../api/prix.ts";
 import { useSelection } from "../../hooks/use-selection";
@@ -37,11 +38,14 @@ export default function FinancementsPage() {
   const entites = useBiblioEntites();
   const ercMeta = useErcMeta();
   const prixMeta = usePrixMeta(estVisible("prix"));
+  const anrMeta = useAnrMeta(estVisible("anr"));
   const { selection, setParams } = useSelection(meta.data, entites.data, { pays: courante.id === "international" });
 
   const isLoading = meta.isLoading || disciplines.isLoading || entites.isLoading || ercMeta.isLoading;
   const isError = meta.isError || disciplines.isError || entites.isError || ercMeta.isError;
-  const entiteNom = entites.data?.find((entite) => entite.entite_id === selection?.entiteId)?.nom ?? selection?.entiteId ?? "";
+  const nom = entites.data?.find((entite) => entite.entite_id === selection?.entiteId)?.nom ?? selection?.entiteId ?? "";
+  // Vue avec composantes : le nom le dit dans tous les titres, chiffres clés et exemples de lecture
+  const entiteNom = selection?.avecComposantes ? `${nom} (avec ses établissements composantes)` : nom;
   const Contenu = CONTENUS[courante.id];
 
   return (
@@ -72,7 +76,16 @@ export default function FinancementsPage() {
                 <>
                   <p className="fr-text-mention--grey fr-mb-3w">{section.question}</p>
                   <FinancementsProvider
-                    value={{ disciplines: disciplines.data, entiteNom, ercMeta: ercMeta.data, prixMeta: prixMeta.data, prixMetaError: prixMeta.isError, selection }}
+                    value={{
+                      anrMeta: anrMeta.data,
+                      anrMetaError: anrMeta.isError,
+                      disciplines: disciplines.data,
+                      entiteNom,
+                      ercMeta: ercMeta.data,
+                      prixMeta: prixMeta.data,
+                      prixMetaError: prixMeta.isError,
+                      selection,
+                    }}
                   >
                     {Contenu ? <Contenu /> : (
                       <Notice closeMode="disallow" type="info">

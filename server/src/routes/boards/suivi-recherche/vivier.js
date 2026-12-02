@@ -1,5 +1,6 @@
 import { NotFoundError } from "../../../commons/errors/index.js";
 import { getCollection } from "./collections.js";
+import { matchEntites } from "./etablissements-composantes.js";
 import { getBornesTukey, getPointMedian } from "./matrice.js";
 
 // Taux de candidature au vivier (CONTRAT_DONNEES §3) : candidatures ERC par an pour 1 000 chercheurs actifs,
@@ -84,11 +85,13 @@ export function getContexteVivier(filters, meta, vivierMeta) {
 // Renvoie `effectifs(id, annees)` : effectifs d'une entité sur des années d'appel (toutes les années retenues par défaut) ;
 // le vivier, sans année, est le même quelles que soient les années.
 // Sans filtre de discipline, les candidatures sans panel comptent aussi : le vivier couvre alors toutes les disciplines,
-// et le nombre de candidatures est celui des chiffres clés.
-export async function loadVivierEffectifs({ champs, disciplineMatch }, contexte, entiteIds) {
+// et le nombre de candidatures est celui des chiffres clés. Même vue de chaque établissement (seul ou avec ses
+// composantes) au numérateur et au dénominateur.
+export async function loadVivierEffectifs({ avecComposantes, champs, disciplineMatch }, contexte, entiteIds) {
   const [debut, fin] = contexte.appels;
+  const entites = await matchEntites(entiteIds, avecComposantes);
   const matchErc = {
-    entite_id: { $in: entiteIds },
+    ...entites,
     annee_appel: { $gte: debut, $lte: fin },
     type_bourse: { $in: contexte.types },
   };
@@ -104,7 +107,7 @@ export async function loadVivierEffectifs({ champs, disciplineMatch }, contexte,
       },
     }]).toArray(),
     (await getCollection("viviers_effectifs")).aggregate([{
-      $match: { entite_id: { $in: entiteIds }, discipline_code: disciplineMatch ?? { $ne: null } },
+      $match: { ...entites, discipline_code: disciplineMatch ?? { $ne: null } },
     }, {
       $group: { _id: "$entite_id", chercheurs: { $sum: `$${VIVIERS[contexte.vivier]}` } },
     }]).toArray(),
@@ -121,12 +124,13 @@ export async function loadVivierEffectifs({ champs, disciplineMatch }, contexte,
 // Candidatures, lauréats (types avec panel, appels retenus) et chercheurs du vivier d'un ensemble d'entités (une entité,
 // ou les pays de la référence, additionnés avant de diviser), discipline par discipline :
 // Map discipline_code → { candidatures, laureats, chercheurs }
-export async function loadVivierEffectifsParDiscipline({ champs }, contexte, entiteIds) {
+export async function loadVivierEffectifsParDiscipline({ avecComposantes, champs }, contexte, entiteIds) {
   const [debut, fin] = contexte.appels;
+  const entites = await matchEntites(entiteIds, avecComposantes);
   const [erc, viviers] = await Promise.all([
     (await getCollection("erc_effectifs")).aggregate([{
       $match: {
-        entite_id: { $in: entiteIds },
+        ...entites,
         annee_appel: { $gte: debut, $lte: fin },
         type_bourse: { $in: contexte.types },
         discipline_code: { $ne: null },
@@ -135,7 +139,7 @@ export async function loadVivierEffectifsParDiscipline({ champs }, contexte, ent
       $group: { _id: "$discipline_code", candidatures: { $sum: `$${champs.candidatures}` }, laureats: { $sum: `$${champs.laureats}` } },
     }]).toArray(),
     (await getCollection("viviers_effectifs")).aggregate([{
-      $match: { entite_id: { $in: entiteIds }, discipline_code: { $ne: null } },
+      $match: { ...entites, discipline_code: { $ne: null } },
     }, {
       $group: { _id: "$discipline_code", chercheurs: { $sum: `$${VIVIERS[contexte.vivier]}` } },
     }]).toArray(),

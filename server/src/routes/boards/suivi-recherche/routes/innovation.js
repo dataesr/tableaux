@@ -2,6 +2,7 @@ import express from "express";
 
 import { BadRequestError, NotFoundError } from "../../../../commons/errors/index.js";
 import { getCollection } from "../collections.js";
+import { AVEC_COMPOSANTES } from "../etablissements-composantes.js";
 import { getSourcesInnovation, getSourcesStartupsBpi } from "../sources.js";
 
 const router = new express.Router();
@@ -109,9 +110,11 @@ router.route(`${INNOVATION_BASE}/evolution`).get(async (req, res) => {
   }
 
   const anneesProvisoires = new Set(meta.annees_provisoires);
+  // Établissement seul : jamais additionné à sa vue avec composantes (etablissements-composantes.js)
   const effectifs = await (await getCollection("startups"))
     .find({
       entite_id: entiteId,
+      entite_type: { $ne: AVEC_COMPOSANTES },
       annee: { $gte: periode[0], $lte: periode[1] },
     }, { projection: { _id: 0, annee: 1, nb_startups: 1, is_deeptech: 1, secteur: 1, statut_bpi: 1 } })
     .sort({ annee: 1 })
@@ -171,8 +174,10 @@ router.route(`${INNOVATION_BASE}/profil`).get(async (req, res) => {
   };
   if (!periode) return res.json({ data: empty, provenance: provenance(meta) });
 
+  // Établissement seul : jamais additionné à sa vue avec composantes (etablissements-composantes.js)
   const effectifs = await (await getCollection("startups")).find({
     entite_id: entiteId,
+    entite_type: { $ne: AVEC_COMPOSANTES },
     annee: { $gte: periode[0], $lte: periode[1] },
   }, {
     projection: {
