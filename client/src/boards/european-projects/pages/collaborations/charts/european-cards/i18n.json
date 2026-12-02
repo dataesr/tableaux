@@ -1,11 +1,11 @@
 {
   "reading-key": {
-    "fr": "Ces données représentent les collaborations entre le pays sélectionné et les autres pays de l'Union européenne dans le cadre des projets européens. Une collaboration est comptabilisée lorsqu'au moins deux entités de pays différents participent au même projet. Le total correspond au nombre de projets distincts comptant au moins un partenaire de l'UE : un projet avec plusieurs pays partenaires n'est compté qu'une fois. Les chiffres par pays correspondent au nombre de projets communs avec chaque pays partenaire.",
-    "en": "This data represents collaborations between the selected country and other European Union countries within European projects. A collaboration is counted when at least two entities from different countries participate in the same project. The total is the number of distinct projects with at least one EU partner: a project with several partner countries is counted only once. The figures per country correspond to the number of joint projects with each partner country."
+    "fr": "Ce focus présente les collaborations dans les projets lauréats du pays sélectionné avec les autres pays de l'UE et les pays associés au programme-cadre. Il indique, pour chaque pays partenaire, le nombre de projets menés en commun avec lui.",
+    "en": "This focus shows the collaborations in successful projects between the selected country and the other EU Member States and countries associated with the Framework Programme. For each partner country, it shows the number of projects carried out jointly with the selected country."
   },
   "eu-projects": {
-    "fr": "Projets avec des partenaires UE",
-    "en": "Projects with EU partners"
+    "fr": "Avec partenaires UE et associés",
+    "en": "With EU and associated partners"
   },
   "average": {
     "fr": "Moyenne : {value} projets communs par pays partenaire",
@@ -16,8 +16,8 @@
     "en": "Partner countries"
   },
   "out-of-eu-countries": {
-    "fr": "sur {value} pays de l'UE",
-    "en": "out of {value} EU countries"
+    "fr": "sur {value} pays de l'UE et pays associés",
+    "en": "out of {value} EU countries and associated countries"
   },
   "top-5-partners": {
     "fr": "Top 5 partenaires",

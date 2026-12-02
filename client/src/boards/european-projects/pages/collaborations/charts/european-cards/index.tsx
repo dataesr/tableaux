@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import { formatNumberLang } from "../../../../../../utils/format";
-import { isAnEuropeanUnionCountry } from "../../../../../../utils/countries";
+import { isAnEuropeanUnionCountry, getEuropeanUnionCountriesIso3 } from "../../../../../../utils/countries";
 import { fillPlaceholders } from "../../../../utils/levelsGet";
 import { CollaborationData, getEuropeanCollaborations, getEuropeanCollaborationsTotal } from "./query";
 import { useGetParams } from "./utils";
@@ -26,9 +26,11 @@ export default function EuropeanCards() {
     queryFn: () => getEuropeanCollaborations(params),
   });
 
-  // Filter data to only include EU countries and sort by collaborations
+  // Pays UE et associés, sans le pays sélectionné, triés par nombre de projets communs
   const euData =
-    data?.filter((item) => isAnEuropeanUnionCountry(item.country_code)).sort((a, b) => b.total_collaborations - a.total_collaborations) || [];
+    data
+      ?.filter((item) => isAnEuropeanUnionCountry(item.country_code) && item.country_code !== countryCode)
+      .sort((a, b) => b.total_collaborations - a.total_collaborations) || [];
 
   // Nombre de projets distincts avec au moins un partenaire UE
   // (les pays UE sans projet commun n'ajoutent rien : on passe uniquement les partenaires présents)
@@ -47,8 +49,8 @@ export default function EuropeanCards() {
   const sumByCountry = euData.reduce((acc, item) => acc + item.total_collaborations, 0);
   const avgCollaborations = totalCountries > 0 ? Math.round(sumByCountry / totalCountries) : 0;
 
-  // Nombre de partenaires UE possibles : 26 si le pays sélectionné est lui-même dans l'UE
-  const nbEuPartners = isAnEuropeanUnionCountry(countryCode) ? 26 : 27;
+  // Partenaires possibles : tous les pays UE et associés, sauf le pays sélectionné s'il en fait partie
+  const nbEuPartners = getEuropeanUnionCountriesIso3().length - (isAnEuropeanUnionCountry(countryCode) ? 1 : 0);
 
   if (isLoading || isLoadingTotal) {
     return (
