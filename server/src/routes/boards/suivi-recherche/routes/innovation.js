@@ -1,7 +1,6 @@
 import express from "express";
 
 import { NotFoundError } from "../../../../commons/errors/index.js";
-// import { AVEC_COMPOSANTES } from "../etablissements-composantes.js";
 import { getCollection } from "../collections.js";
 
 const router = new express.Router();

@@ -10,6 +10,7 @@ import {
   shapeMatrice,
 } from "../matrice.js";
 import { getSourcesBrevets } from "../sources.js";
+import { AVEC_COMPOSANTES } from "../etablissements-composantes.js";
 
 const router = new express.Router();
 
@@ -231,7 +232,7 @@ router.route(`${BASE}/entites`).get(async (_req, res) => {
     .distinct("entite_id", { entite_type: "etablissement", perimetre: "toutes_cpc" });
   const data = await (await getCollection("entites"))
     .find(
-      { entite_type: "etablissement", entite_id: { $in: rors } },
+      { entite_type: "etablissement", entite_id: { $in: rors }, entite_type: { $ne: AVEC_COMPOSANTES } },
       { projection: { _id: 0, entite_id: 1, entite_type: 1, nom: 1, sigle: 1, ville: 1, recherche: 1 } },
     )
     .sort({ nom: 1 })
