@@ -2,9 +2,12 @@ import { Badge, Col, Row, Text } from "@dataesr/dsfr-plus";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
+import { formatNumberLang } from "../../../../../../utils/format";
 import { isAnEuropeanUnionCountry } from "../../../../../../utils/countries";
-import { CollaborationData, getEuropeanCollaborations } from "./query";
+import { fillPlaceholders } from "../../../../utils/levelsGet";
+import { CollaborationData, getEuropeanCollaborations, getEuropeanCollaborationsTotal } from "./query";
 import { useGetParams } from "./utils";
+import i18n from "./i18n.json";
 
 import "../../../../../../components/charts-skeletons/styles.scss";
 import "./styles.scss";
@@ -13,7 +16,10 @@ export default function EuropeanCards() {
   const [searchParams] = useSearchParams();
   const params = useGetParams();
 
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
+  const countryCode = searchParams.get("country_code") || "FRA";
+
+  const getI18nLabel = (key: string) => i18n[key][currentLang];
 
   const { data, isLoading } = useQuery<CollaborationData[]>({
     queryKey: ["getEuropeanCollaborations", params],
@@ -24,15 +30,27 @@ export default function EuropeanCards() {
   const euData =
     data?.filter((item) => isAnEuropeanUnionCountry(item.country_code)).sort((a, b) => b.total_collaborations - a.total_collaborations) || [];
 
-  // Calculate totals
-  const totalCollaborations = euData.reduce((acc, item) => acc + item.total_collaborations, 0);
+  // Nombre de projets distincts avec au moins un partenaire UE
+  // (les pays UE sans projet commun n'ajoutent rien : on passe uniquement les partenaires présents)
+  const euCountryCodes = euData.map((item) => item.country_code);
+  const { data: dataTotal, isLoading: isLoadingTotal } = useQuery({
+    queryKey: ["getEuropeanCollaborationsTotal", params, euCountryCodes],
+    queryFn: () => getEuropeanCollaborationsTotal(params, euCountryCodes),
+    enabled: euCountryCodes.length > 0,
+  });
+  const totalProjects = dataTotal?.total_projects ?? 0;
+
   const totalCountries = euData.length;
   const top5Countries = euData.slice(0, 5);
 
-  // Calculate average collaborations per country
-  const avgCollaborations = totalCountries > 0 ? Math.round(totalCollaborations / totalCountries) : 0;
+  // Moyenne des projets communs par pays partenaire (somme des projets par pays / nombre de pays)
+  const sumByCountry = euData.reduce((acc, item) => acc + item.total_collaborations, 0);
+  const avgCollaborations = totalCountries > 0 ? Math.round(sumByCountry / totalCountries) : 0;
 
-  if (isLoading) {
+  // Nombre de partenaires UE possibles : 26 si le pays sélectionné est lui-même dans l'UE
+  const nbEuPartners = isAnEuropeanUnionCountry(countryCode) ? 26 : 27;
+
+  if (isLoading || isLoadingTotal) {
     return (
       <Row gutters>
         <Col xs={12}>
@@ -57,9 +75,7 @@ export default function EuropeanCards() {
               <span className="fr-icon-information-fill european-cards__reading-key-icon" aria-hidden="true" />
               <div>
                 <Text size="sm" className="fr-mb-0">
-                  {currentLang === "fr"
-                    ? "Ces données représentent les collaborations entre le pays sélectionné et les autres pays de l'Union Européenne dans le cadre des projets européens. Une collaboration est comptabilisée lorsqu'au moins deux entités de pays différents participent au même projet. Les chiffres affichés correspondent au nombre de projets communs avec chaque pays partenaire."
-                    : "This data represents collaborations between the selected country and other European Union countries within European projects. A collaboration is counted when at least two entities from different countries participate in the same project. The figures displayed correspond to the number of joint projects with each partner country."}
+                  {getI18nLabel("reading-key")}
                 </Text>
               </div>
             </div>
@@ -75,14 +91,12 @@ export default function EuropeanCards() {
               <div className="european-cards__stat-header">
                 <span className="fr-icon-team-fill european-cards__stat-icon" aria-hidden="true" />
                 <Text size="sm" className="fr-mb-0 european-cards__text-grey">
-                  {currentLang === "fr" ? "Collaborations UE" : "EU Collaborations"}
+                  {getI18nLabel("eu-projects")}
                 </Text>
               </div>
-              <div className="european-cards__stat-number">{totalCollaborations.toLocaleString(currentLang)}</div>
+              <div className="european-cards__stat-number">{formatNumberLang(totalProjects, currentLang)}</div>
               <Text size="xs" className="fr-mt-1w fr-mb-0 european-cards__text-grey">
-                {currentLang === "fr"
-                  ? `Moyenne : ${avgCollaborations.toLocaleString(currentLang)} par pays`
-                  : `Average: ${avgCollaborations.toLocaleString(currentLang)} per country`}
+                {fillPlaceholders(getI18nLabel("average"), { value: formatNumberLang(avgCollaborations, currentLang) })}
               </Text>
             </div>
           </div>
@@ -97,12 +111,12 @@ export default function EuropeanCards() {
               <div className="european-cards__stat-header">
                 <span className="fr-icon-earth-fill european-cards__stat-icon" aria-hidden="true" />
                 <Text size="sm" className="fr-mb-0 european-cards__text-grey">
-                  {currentLang === "fr" ? "Pays partenaires" : "Partner countries"}
+                  {getI18nLabel("partner-countries")}
                 </Text>
               </div>
               <div className="european-cards__stat-number">{totalCountries}</div>
               <Text size="xs" className="fr-mt-1w fr-mb-0 european-cards__text-grey">
-                {currentLang === "fr" ? "sur 27 pays de l'UE" : "out of 27 EU countries"}
+                {fillPlaceholders(getI18nLabel("out-of-eu-countries"), { value: nbEuPartners })}
               </Text>
             </div>
           </div>
@@ -117,7 +131,7 @@ export default function EuropeanCards() {
               <div className="european-cards__stat-header european-cards__stat-header--top5">
                 <span className="fr-icon-trophy-fill european-cards__stat-icon" aria-hidden="true" />
                 <Text size="sm" className="fr-mb-0 european-cards__text-grey">
-                  {currentLang === "fr" ? "Top 5 partenaires" : "Top 5 partners"}
+                  {getI18nLabel("top-5-partners")}
                 </Text>
               </div>
               <div className="european-cards__top5-list">
@@ -133,11 +147,11 @@ export default function EuropeanCards() {
                         {index + 1}
                       </Badge>
                       <Text size="sm" className="fr-mb-0" bold={index === 0}>
-                        {currentLang === "fr" ? country.country_name_fr : country.country_name_en}
+                        {country[`country_name_${currentLang}`]}
                       </Text>
                     </div>
                     <Text size="sm" className="fr-mb-0 european-cards__text-grey">
-                      {country.total_collaborations.toLocaleString(currentLang)}
+                      {formatNumberLang(country.total_collaborations, currentLang)}
                     </Text>
                   </div>
                 ))}
