@@ -103,7 +103,7 @@ export default function Options({
         type: "mappoint",
         id: "europe",
         name: i18n["legend-countries"][currentLang],
-        color: "var(--successful-project)",
+        color: "var(--collaboration-color)",
         marker: {
           symbol: "diamond",
           radius: 4,
