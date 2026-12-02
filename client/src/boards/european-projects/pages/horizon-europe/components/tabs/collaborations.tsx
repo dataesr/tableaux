@@ -6,7 +6,7 @@ import BoardsSuggestComponent from "../../../../../../components/boards-suggest-
 import Callout from "../../../../../../components/callout";
 import { getI18nLabel } from "../../../../../../utils";
 import { isAnEuropeanUnionCountry } from "../../../../../../utils/countries";
-import CollaborationsByContinent from "../../../collaborations/charts/collaborations-by-continent";
+// import CollaborationsByContinent from "../../../collaborations/charts/collaborations-by-continent";
 import CountriesCollaborationsBubble from "../../../collaborations/charts/countries-collaborations-bubble";
 import CountriesCollaborationsTable from "../../../collaborations/charts/countries-collaborations-table";
 import CountryNeighbourgs from "../../../collaborations/charts/country-neighbourgs";
