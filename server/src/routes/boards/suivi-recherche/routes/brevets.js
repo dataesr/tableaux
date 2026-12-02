@@ -405,7 +405,7 @@ router.route(`${BASE}/etablissements`).get(async (req, res) => {
   );
   const empty = {
     entite_id: filters.entiteId, groupe: groupeSelection, groupe_selection: groupeEntite,
-    groupes, indicateur, periode: filters.periode, points: [], exclus: [], quadrants: { hd: [], hg: [], bd: [], bg: [] },
+    groupes, indicateur, periode: filters.periode, points: [], exclus: [], exclus_details: [], quadrants: { hd: [], hg: [], bd: [], bg: [] },
     references: { niveau: { libelle: "Médiane du groupe", valeur: null }, dynamique: { libelle: "Évolution médiane du groupe", valeur: null }, international: null },
     bornes: { x: [null, null], y: [0, 1] }, tailles: [], periodes: null, seuil_fiabilite: indicateur === "noai" ? BREVETS_SEUIL_DOIS : BREVETS_SEUIL_FAMILLES,
     sources: getSourcesBrevets(meta),
@@ -441,7 +441,7 @@ router.route(`${BASE}/etablissements`).get(async (req, res) => {
     };
     const depart = getValue(periodes.depart);
     const arrivee = getValue(periodes.arrivee);
-    const dynamique = depart.ratio?.valeur && arrivee.ratio?.valeur !== null
+    const dynamique = depart.ratio?.valeur && arrivee.ratio?.valeur != null
       ? (arrivee.ratio.valeur / depart.ratio.valeur - 1) * 100
       : null;
     return {
@@ -459,12 +459,16 @@ router.route(`${BASE}/etablissements`).get(async (req, res) => {
     };
   });
   const references = getReferencesMedianes(points, (point) => point.entite_id);
+  const matrice = shapeMatrice(points, references, (point) => point.entite_id, (point) =>
+    point.min_effectif >= (indicateur === "noai" ? BREVETS_SEUIL_DOIS : BREVETS_SEUIL_FAMILLES));
+  const noms = new Map(membres.map(({ entite_id, nom }) => [entite_id, nom]));
   return res.json({
     data: {
       ...empty,
       periodes,
-      ...shapeMatrice(points, references, (point) => point.entite_id, (point) =>
-        point.min_effectif >= (indicateur === "noai" ? BREVETS_SEUIL_DOIS : BREVETS_SEUIL_FAMILLES)),
+      ...matrice,
+      // Établissements du groupe sans valeur sur l'une des deux périodes : leur évolution n'est pas calculable
+      exclus_details: matrice.exclus.map((id) => ({ entite_id: id, nom: noms.get(id) ?? id, focus: id === filters.entiteId })),
     },
     provenance: provenance(meta),
   });

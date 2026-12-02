@@ -17,6 +17,7 @@ import { useInnovation } from "../../../context.ts";
 
 type Indicateur = "taux_science" | "noai";
 type Point = NonNullable<ReturnType<typeof useBrevetsEtablissements>["data"]>["points"][number];
+type ExclusDetail = NonNullable<ReturnType<typeof useBrevetsEtablissements>["data"]>["exclus_details"][number];
 
 function getOptions(data: NonNullable<ReturnType<typeof useBrevetsEtablissements>["data"]>) {
   const points = data.points;
@@ -67,6 +68,16 @@ function getOptions(data: NonNullable<ReturnType<typeof useBrevetsEtablissements
     }],
   };
   return createChartOptions("scatter", options);
+}
+
+function getTexteExclus(exclus: ExclusDetail[]) {
+  if (exclus.length === 0) return "";
+  const selection = exclus.find(({ focus }) => focus);
+  const autres = exclus.filter(({ focus }) => !focus).map(({ nom }) => nom);
+  return [
+    selection && `${selection.nom}, l’établissement sélectionné, n’est pas représenté : sans valeur sur la période de départ ou d’arrivée, son évolution n’est pas calculable.`,
+    autres.length > 0 && `Autres établissements non représentés pour la même raison : ${autres.join(", ")}.`,
+  ].filter(Boolean).join(" ");
 }
 
 function formatNiveau(point: Point, indicateur: Indicateur) {
@@ -155,7 +166,7 @@ export default function BrevetsEtablissementsChart() {
           id: "suivi-recherche-innovation-brevets-etablissements",
           title: { fr: titre, look: "h5" },
           comment: {
-            fr: <>Chaque point représente un établissement du groupe sélectionné. {getTexteComposantes(applied.data.points, (point) => point.nom)}Les périodes de départ ({applied.data.periodes.depart.join("–")}) et d’arrivée ({applied.data.periodes.arrivee.join("–")}) sont comparées ; l’évolution est relative à la valeur de départ. Le niveau et l’évolution peu fiables sont signalés en toutes lettres. Les familles et les établissements peuvent se recouper et ne sont pas additifs.</>,
+            fr: <>Chaque point représente un établissement du groupe sélectionné. {getTexteComposantes(applied.data.points, (point) => point.nom)}Les périodes de départ ({applied.data.periodes.depart.join("–")}) et d’arrivée ({applied.data.periodes.arrivee.join("–")}) sont comparées ; l’évolution est relative à la valeur de départ. Le niveau et l’évolution peu fiables sont signalés en toutes lettres. Les familles et les établissements peuvent se recouper et ne sont pas additifs.{" "}{getTexteExclus(applied.data.exclus_details)}</>,
           },
           ...(readingKey && { readingKey: { fr: <>{readingKey}</> } }),
           sources: getChartSources(applied.data.sources),

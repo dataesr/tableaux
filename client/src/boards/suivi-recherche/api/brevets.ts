@@ -131,6 +131,7 @@ export type BrevetsEtablissements = {
     hors_cadre: "haut" | "bas" | null;
   }[];
   exclus: string[];
+  exclus_details: { entite_id: string; nom: string; focus: boolean }[];
   quadrants: Record<"hd" | "hg" | "bd" | "bg", string[]>;
   references: {
     niveau: { libelle: string; valeur: number | null; point?: string | null };
