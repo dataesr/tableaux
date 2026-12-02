@@ -10,7 +10,7 @@ import { isAnEuropeanUnionCountry } from "../../../../../../utils/countries";
 import CountriesCollaborationsBubble from "../../../collaborations/charts/countries-collaborations-bubble";
 import CountriesCollaborationsTable from "../../../collaborations/charts/countries-collaborations-table";
 import CountryNeighbourgs from "../../../collaborations/charts/country-neighbourgs";
-import EntityVariablePie from "../../../collaborations/charts/entity-variable-pie";
+// import EntityVariablePie from "../../../collaborations/charts/entity-variable-pie";
 import EuropeanCards from "../../../collaborations/charts/european-cards";
 import EuropeanMap from "../../../collaborations/charts/european-map";
 import MapOfEuropeCollaborationsFlow from "../../../collaborations/charts/map-of-europe-collaborations-flow";
@@ -33,8 +33,8 @@ const i18n = {
     en: "Visualize the collaboration distribution of the selected pillar/program/topic/destination by entity. You can search for a specific entity to see its collaborations. For example, if you search for a university, you will see the share of collaborations involving that university compared to the total collaborations of the pillar/program/topic/destination. Always within the selected country's ecosystem. This allows you to identify the most active entities and understand their role in collaborations within the country. Note that only entities from the country appear in the search.",
   },
   "focus-on-europe-title": {
-    fr: "Focus sur les pays européens",
-    en: "Focus on European countries",
+    fr: "Focus sur les pays européens et pays associés",
+    en: "Focus on European countries and associated countries",
   },
   "more-5": {
     fr: "Afficher plus de pays, triés par nombre de collaborations croissant",
@@ -118,7 +118,7 @@ export default function CollaborationsContent() {
           <CountryNeighbourgs />
         </Col>
       </Row>
-      <Row className="fr-mt-5w">
+      {/* <Row className="fr-mt-5w">
         <Col>
           <Title as="h2" look="h4">
             {getI18nLabel(i18n, "collaborations-by-entity-title", currentLang)}
@@ -130,7 +130,7 @@ export default function CollaborationsContent() {
         <Col>
           <EntityVariablePie />
         </Col>
-      </Row>
+      </Row> */}
       <Row className="fr-my-5w">
         <Col>
           <BoardsSuggestComponent />
