@@ -10,10 +10,15 @@ import { usePrixMeta } from "../../api/prix.ts";
 import { useSelection } from "../../hooks/use-selection";
 import i18n from "../../title-i18n.json";
 import { FinancementsProvider } from "./context.ts";
+import { estVisible } from "./dispositifs.ts";
 import EtablissementsSection from "./etablissements/index.tsx";
 import InternationalSection from "./international/index.tsx";
 import ProfilSection from "./profil/index.tsx";
 import { SECTIONS, useSection } from "./sections.ts";
+
+// Phrase d'introduction limitée aux dispositifs visibles
+const INTRODUCTION = `Candidatures et lauréats des appels à projets compétitifs (${estVisible("anr") ? "ERC, puis ANR" : "ERC"})`
+  + `${estVisible("prix") ? ", nominations à l'IUF et médailles du CNRS" : ""}.`;
 
 // Onglets dont le contenu est prêt ; les autres annoncent qu'ils sont en préparation
 const CONTENUS: Partial<Record<(typeof SECTIONS)[number]["id"], ComponentType>> = {
@@ -31,7 +36,7 @@ export default function FinancementsPage() {
   const disciplines = useBiblioDisciplines();
   const entites = useBiblioEntites();
   const ercMeta = useErcMeta();
-  const prixMeta = usePrixMeta();
+  const prixMeta = usePrixMeta(estVisible("prix"));
   const { selection, setParams } = useSelection(meta.data, entites.data, { pays: courante.id === "international" });
 
   const isLoading = meta.isLoading || disciplines.isLoading || entites.isLoading || ercMeta.isLoading;
@@ -42,9 +47,7 @@ export default function FinancementsPage() {
   return (
     <Container className="fr-my-4w">
       <Title as="h1" look="h3">Financements et distinctions</Title>
-      <p className="fr-text--lead fr-mb-2w">
-        Candidatures et lauréats des appels à projets compétitifs (ERC, puis ANR), nominations à l'IUF et médailles du CNRS.
-      </p>
+      <p className="fr-text--lead fr-mb-2w">{INTRODUCTION}</p>
 
       {isLoading && <DefaultSkeleton height="200px" label="Chargement des données" />}
       {isError && (

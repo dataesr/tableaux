@@ -77,8 +77,10 @@ function filtersKey(selection: Selection) {
   return [selection.entiteId, selection.anneeDebut, selection.anneeFin, selection.disciplineCode ?? null, selection.domaineCode ?? null];
 }
 
-export const usePrixMeta = () =>
+// `enabled` : faux quand les prix sont masqués par leur interrupteur `visible`
+export const usePrixMeta = (enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ["suivi-recherche", "prix", "meta"],
     queryFn: () => fetchJson<PrixMeta>(`${BASE_URL}/meta`),
   });

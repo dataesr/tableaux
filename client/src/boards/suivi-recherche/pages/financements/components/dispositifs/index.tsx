@@ -2,13 +2,13 @@ import { Badge, Notice, SelectableTag, TagGroup, Title } from "@dataesr/dsfr-plu
 import { Fragment, useId } from "react";
 import type { ReactNode } from "react";
 
-import { DISPOSITIFS, useDispositifs } from "../../dispositifs.ts";
+import { DISPOSITIFS_VISIBLES, useDispositifs } from "../../dispositifs.ts";
 import type { Dispositif, DispositifId } from "../../dispositifs.ts";
 import "./styles.scss";
 
 // Contenu d'un dispositif dans un onglet : son bloc, ou l'annonce d'un bloc sans données pour l'instant.
 // `description` remplace la description générale du dispositif quand l'onglet n'en montre qu'une partie.
-// Un dispositif absent de `contenus` n'existe pas dans l'onglet : ni tag, ni bloc.
+// Un dispositif absent de `contenus`, ou masqué par son interrupteur `visible`, n'existe pas dans l'onglet : ni tag, ni bloc.
 export type ContenuDispositif =
   | { bloc: ReactNode; description?: string }
   | { enPreparation: true };
@@ -58,7 +58,7 @@ function ChoixDispositifs({ disponibles }: { disponibles: Dispositif[] }) {
 
 // Blocs d'un onglet, un par dispositif qu'il traite, séparés et filtrables (choix masqué s'il n'y en a qu'un)
 export default function Dispositifs({ contenus }: { contenus: Partial<Record<DispositifId, ContenuDispositif>> }) {
-  const disponibles = DISPOSITIFS.filter(({ id }) => id in contenus);
+  const disponibles = DISPOSITIFS_VISIBLES.filter(({ id }) => id in contenus);
   const { estAffiche } = useDispositifs(disponibles.map(({ id }) => id));
   const affiches = disponibles.filter(({ id }) => estAffiche(id));
 
