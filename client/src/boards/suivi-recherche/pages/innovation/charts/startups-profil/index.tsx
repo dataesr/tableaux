@@ -14,14 +14,15 @@ type Props = { entites: Entite[]; selection: Selection };
 
 export default function StartupsProfilCharts({ entites, selection }: Props) {
   const query = useStartupsProfil(selection);
-  const entiteNom = selection.entiteId === "FR"
+  const nom = selection.entiteId === "FR"
     ? "la France"
     : entites.find(({ entite_id }) => entite_id === selection.entiteId)?.nom ?? selection.entiteId;
+  const entiteNom = selection.avecComposantes ? `${nom} (avec ses établissements composantes)` : nom;
   const demande = useMemo(
     () => (query.data ? { data: query.data, entiteNom } : null),
     [query.data, entiteNom],
   );
-  const { applied, busy } = useRenderTransition(demande);
+  const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
     () => {
       if (!applied) return null;

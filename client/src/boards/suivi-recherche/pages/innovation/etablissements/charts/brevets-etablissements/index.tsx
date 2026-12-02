@@ -8,6 +8,7 @@ import DefaultSkeleton from "../../../../../../../components/charts-skeletons/de
 import { getCssColor } from "../../../../../../../utils/colors";
 import { useBrevetsEtablissements } from "../../../../../api/brevets.ts";
 import ChartBusy from "../../../../../components/chart-busy/index.tsx";
+import { getTexteComposantes } from "../../../../../components/matrice/utils.tsx";
 import { getChartSources } from "../../../../../components/sources.tsx";
 import TableauDonnees from "../../../../../components/tableau-donnees.tsx";
 import { useRenderTransition } from "../../../../../hooks/use-render-transition";
@@ -50,7 +51,7 @@ function getOptions(data: NonNullable<ReturnType<typeof useBrevetsEtablissements
         const detail = data.indicateur === "noai"
           ? `taux observé ${formatPart(row.niveau.numerateur)} / taux de référence ${formatPart(row.niveau.denominateur)}`
           : `${formatNombre(row.niveau.numerateur)} familles avec lien / ${formatNombre(row.niveau.denominateur)} familles`;
-        return `<b>${row.nom}</b><br/>${row.focus ? "Établissement sélectionné · " : ""}Niveau : ${value} (${detail})<br/>Évolution : ${row.dynamique === null ? "indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(row.dynamique)} %`}<br/>Effectif : ${formatNombre(row.taille)}<br/>${row.fiable ? "Fiable" : "Peu fiable : effectif inférieur au seuil."}`;
+        return `<b>${row.nom}</b><br/>${row.avec_composantes ? "Avec ses établissements composantes · " : ""}${row.focus ? "Établissement sélectionné · " : ""}Niveau : ${value} (${detail})<br/>Évolution : ${row.dynamique === null ? "indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(row.dynamique)} %`}<br/>Effectif : ${formatNombre(row.taille)}<br/>${row.fiable ? "Fiable" : "Peu fiable : effectif inférieur au seuil."}`;
       },
     },
     series: [{
@@ -91,7 +92,7 @@ function renderTable(points: Point[], caption: string, indicateur: Indicateur) {
       <tbody>
         {points.map((point) => (
           <tr key={point.entite_id}>
-            <th scope="row">{point.nom}{point.focus ? " · sélection" : ""}</th>
+            <th scope="row">{point.nom}{point.avec_composantes ? " · avec ses établissements composantes" : ""}{point.focus ? " · sélection" : ""}</th>
             <td>{formatNiveau(point, indicateur)}</td>
             <td>{point.dynamique === null ? "Indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(point.dynamique)} %`}</td>
             <td>{formatNombre(point.taille)}</td>
@@ -113,7 +114,7 @@ export default function BrevetsEtablissementsChart() {
     () => (query.data ? { data: query.data, entiteNom, indicateur } : null),
     [entiteNom, indicateur, query.data],
   );
-  const { applied, busy } = useRenderTransition(demande);
+  const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
     () => (applied?.data.points.length ? getOptions(applied.data) : null),
     [applied],
@@ -129,7 +130,7 @@ export default function BrevetsEtablissementsChart() {
   const titre = `${applied.indicateur === "noai" ? "NOAI" : "Taux de lien scientifique"} par établissement · ${applied.data.groupe}`;
   const pointSelectionne = applied.data.points.find(({ focus }) => focus);
   const readingKey = pointSelectionne
-    ? `${pointSelectionne.nom} : ${formatNiveau(pointSelectionne, applied.indicateur)}, évolution ${pointSelectionne.dynamique === null ? "indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(pointSelectionne.dynamique)} %`}.`
+    ? `${pointSelectionne.nom}${pointSelectionne.avec_composantes ? " (avec ses établissements composantes)" : ""} : ${formatNiveau(pointSelectionne, applied.indicateur)}, évolution ${pointSelectionne.dynamique === null ? "indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(pointSelectionne.dynamique)} %`}.`
     : undefined;
 
   return (
@@ -154,7 +155,7 @@ export default function BrevetsEtablissementsChart() {
           id: "suivi-recherche-innovation-brevets-etablissements",
           title: { fr: titre, look: "h5" },
           comment: {
-            fr: <>Chaque point représente un établissement du groupe sélectionné. Les périodes de départ ({applied.data.periodes.depart.join("–")}) et d’arrivée ({applied.data.periodes.arrivee.join("–")}) sont comparées ; l’évolution est relative à la valeur de départ. Le niveau et l’évolution peu fiables sont signalés en toutes lettres. Les familles et les établissements peuvent se recouper et ne sont pas additifs.</>,
+            fr: <>Chaque point représente un établissement du groupe sélectionné. {getTexteComposantes(applied.data.points, (point) => point.nom)}Les périodes de départ ({applied.data.periodes.depart.join("–")}) et d’arrivée ({applied.data.periodes.arrivee.join("–")}) sont comparées ; l’évolution est relative à la valeur de départ. Le niveau et l’évolution peu fiables sont signalés en toutes lettres. Les familles et les établissements peuvent se recouper et ne sont pas additifs.</>,
           },
           ...(readingKey && { readingKey: { fr: <>{readingKey}</> } }),
           sources: getChartSources(applied.data.sources),

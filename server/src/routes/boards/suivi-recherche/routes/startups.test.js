@@ -27,6 +27,7 @@ const collections = {
     },
   },
   entites: {
+    distinct: async (_field, filter) => filter.entite_id.$in.filter((id) => id === "012345678"),
     find: (filter) => {
       calls.push({ filter });
       return { sort: () => ({ toArray: async () => [
@@ -65,7 +66,10 @@ test("le sélecteur startup joint les ROR des effectifs au registre commun", asy
 test("l'évolution utilise les effectifs startups sans indicateur_id", async () => {
   calls.length = 0;
   const result = await request("/suivi-recherche/innovation/startups/evolution");
-  assert.deepEqual(calls[0].filter, { entite_id: "FR", annee: { $gte: 2020, $lte: 2021 } });
+  assert.deepEqual(calls[0].filter, {
+    entite_id: { $in: ["FR"] }, entite_type: { $ne: "etablissement_avec_composantes" },
+    annee: { $gte: 2020, $lte: 2021 },
+  });
   assert.deepEqual(result.data.annees, [
     {
       annee: 2020,
@@ -139,6 +143,42 @@ test("l'évolution distingue les statuts deeptech inconnus des non-deeptech", as
       nb_startups_deeptech_inconnue: 4,
       provisoire: false,
     });
+  } finally {
+    collection.find = find;
+  }
+});
+
+test("évolution et profil sélectionnent une seule vue d'établissement", async () => {
+  const collection = collections.startups;
+  const find = collection.find;
+  const rows = [
+    { entite_id: "012345678", entite_type: "etablissement", annee: 2020, nb_startups: 2, is_deeptech: true,
+      secteur: "Santé", secteur_deeptech: "Biotech", statut_bpi: "rattache" },
+    { entite_id: "012345678", entite_type: "etablissement_avec_composantes", annee: 2020, nb_startups: 5, is_deeptech: true,
+      secteur: "Santé", secteur_deeptech: "Biotech", statut_bpi: "rattache" },
+    { entite_id: "023456789", entite_type: "etablissement", annee: 2020, nb_startups: 3, is_deeptech: true,
+      secteur: "Santé", secteur_deeptech: "Biotech", statut_bpi: "rattache" },
+  ];
+  collection.find = (filter) => ({
+    sort: () => ({ toArray: async () => rows.filter((row) => {
+      const matches = (match) => match.entite_id.$in.includes(row.entite_id)
+        && (typeof match.entite_type === "string" ? row.entite_type === match.entite_type : row.entite_type !== match.entite_type.$ne);
+      return filter.$or ? filter.$or.some(matches) : matches(filter);
+    }) }),
+  });
+  try {
+    const query = { ror_id: "012345678" };
+    for (const endpoint of ["evolution", "profil"]) {
+      const seul = (await request(`/suivi-recherche/innovation/startups/${endpoint}`, query)).data;
+      const avec = (await request(`/suivi-recherche/innovation/startups/${endpoint}`, { ...query, include_components: "true" })).data;
+      assert.equal(endpoint === "evolution" ? seul.annees[0].nb_startups : seul.secteurs[0].nombre, 2);
+      assert.equal(endpoint === "evolution" ? avec.annees[0].nb_startups : avec.secteurs[0].nombre, 5);
+      const sansComposantes = (await request(`/suivi-recherche/innovation/startups/${endpoint}`, {
+        ror_id: "023456789", include_components: "true",
+      })).data;
+      assert.equal(endpoint === "evolution" ? sansComposantes.annees[0].nb_startups : sansComposantes.secteurs[0].nombre, 3);
+      await assert.rejects(() => request(`/suivi-recherche/innovation/startups/${endpoint}`, { include_components: "oui" }), /include_components/);
+    }
   } finally {
     collection.find = find;
   }

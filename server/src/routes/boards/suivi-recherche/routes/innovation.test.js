@@ -25,8 +25,12 @@ mock.module(new URL("../collections.js", import.meta.url), {
           entitesCalls.push(filter);
           return {
             sort: () => ({
-              toArray: async () => filter.entite_id.$in.map((id) => ({ entite_id: id, nom: `Entité ${id}` })),
+              toArray: async () => filter.entite_id.$in.map((id) => ({
+                entite_id: id, nom: `Entité ${id}`,
+                ...(id === "012345678" && { composantes_scanr: ["034567890", "045678901"] }),
+              })),
             }),
+            toArray: async () => [{ entite_id: "034567890", nom: "Composante" }],
           };
         },
       };
@@ -53,6 +57,8 @@ test("l'endpoint innovation/entites unit et dédoublonne les ROR startups et bre
     entite_id: { $in: ["012345678", "023456789"] },
   });
   assert.deepEqual(res.provenance, { startups_actif: true, brevets_actif: true });
+  assert.deepEqual(res.data[0].composantes, [{ entite_id: "034567890", nom: "Composante" }]);
+  assert.equal(res.data[1].composantes, undefined);
 });
 
 test("l'endpoint innovation/entites reste disponible si seul brevets est activé", async () => {

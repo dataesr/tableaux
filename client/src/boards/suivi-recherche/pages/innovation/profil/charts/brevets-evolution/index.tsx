@@ -124,7 +124,7 @@ export default function BrevetsEvolutionChart() {
     () => (query.data ? { data: query.data, entiteNom, mode } : null),
     [entiteNom, mode, query.data],
   );
-  const { applied, busy } = useRenderTransition(demande);
+  const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
     () => (applied?.data.annees.length ? getOptions(applied.data.annees, applied.mode) : null),
     [applied],
@@ -135,6 +135,13 @@ export default function BrevetsEvolutionChart() {
   }
   if (query.isLoading || !applied) return <DefaultSkeleton label="Chargement de l’évolution des brevets" />;
   if (!options || !applied.data.annees.length) return <p>Aucune donnée d’évolution pour cette sélection.</p>;
+  if (applied.data.annees.every(({ nb_familles, noai }) => nb_familles === null && noai === null)) {
+    return (
+      <ChartBusy busy={query.isPlaceholderData || busy}>
+        <p role="status">Aucune donnée d’évolution des brevets pour cette sélection.</p>
+      </ChartBusy>
+    );
+  }
 
   const label = applied.mode === "noai" ? "NOAI, calculé comme taux OA observé / taux de référence" : "Familles et familles avec lien scientifique";
   const titre = `${label} · ${applied.entiteNom}`;

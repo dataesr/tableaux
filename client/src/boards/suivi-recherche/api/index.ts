@@ -38,7 +38,7 @@ export type BiblioDiscipline = {
 export type Entite = {
   categorie?: string;
   // Établissements composantes d'un établissement qui en a (présents dans `entites`) : vue « avec ses établissements
-  // composantes » des financements (`include_components`)
+  // composantes » des financements et de l'innovation (`include_components`)
   composantes?: { entite_id: string; nom: string }[];
   entite_id: string;
   entite_type: "monde" | "pays" | "etablissement";
@@ -223,7 +223,7 @@ export type PositionnementEtablissements = Matrice<EtablissementPoint> & {
 export type Selection = {
   anneeDebut: number;
   anneeFin: number;
-  // Financements : établissement compté avec ses établissements composantes (`include_components=true`)
+  // Financements et innovation : établissement compté avec ses établissements composantes (`include_components=true`)
   avecComposantes?: boolean;
   disciplineCode?: string;
   domaineCode?: string;

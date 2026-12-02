@@ -95,7 +95,7 @@ export default function BrevetsCpcChart() {
     () => (query.data ? { data: query.data, entiteNom } : null),
     [entiteNom, query.data],
   );
-  const { applied, busy } = useRenderTransition(demande);
+  const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
     () => (applied?.data.cpc.length ? getOptions(applied.data.cpc) : null),
     [applied],

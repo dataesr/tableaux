@@ -88,6 +88,7 @@ function getParams(selection: Selection | null) {
   params.set("year_min", String(selection.anneeDebut));
   params.set("year_max", String(selection.anneeFin));
   if (selection.entiteId !== ENTITE_NATIONALE) params.set("ror_id", selection.entiteId);
+  if (selection.avecComposantes) params.set("include_components", "true");
   if (selection.secteur) params.set("secteur", selection.secteur);
   return params;
 }
@@ -95,6 +96,7 @@ function getParams(selection: Selection | null) {
 function getSelectionKey(selection: Selection | null) {
   return [
     selection?.entiteId ?? null,
+    selection?.avecComposantes ?? false,
     selection?.anneeDebut ?? null,
     selection?.anneeFin ?? null,
     selection?.secteur ?? null,

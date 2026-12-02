@@ -22,5 +22,14 @@ GET http://localhost:3000/api/suivi-recherche/innovation/startups/profil?year_mi
 ### Profil d'un établissement
 GET http://localhost:3000/api/suivi-recherche/innovation/startups/profil?ror_id=035xkbk20&year_min=2015&year_max=2026
 
+### Évolution et profil d'un EPE avec ses établissements composantes
+GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?ror_id=013cjyk83&include_components=true
+
+###
+GET http://localhost:3000/api/suivi-recherche/innovation/startups/profil?ror_id=013cjyk83&include_components=true
+
+### 400 : valeur de include_components invalide
+GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?include_components=oui
+
 ### 400 : ROR invalide
 GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?ror_id=invalid

@@ -25,6 +25,7 @@ export type BrevetsMeta = {
 
 export type BrevetsIndicateurs = {
   entite_id: string;
+  disponible: boolean;
   periode: [number, number] | null;
   nb_familles: number;
   nb_familles_avec_science: number;
@@ -116,6 +117,7 @@ export type BrevetsEtablissements = {
   periodes: { depart: [number, number]; arrivee: [number, number] } | null;
   points: {
     categorie: string;
+    avec_composantes: boolean;
     dynamique: number | null;
     entite_id: string;
     focus: boolean;
@@ -166,6 +168,7 @@ function getParams(selection: Selection | null) {
   params.set("year_min", String(selection.anneeDebut));
   params.set("year_max", String(selection.anneeFin));
   if (selection.entiteId !== ENTITE_NATIONALE) params.set("ror_id", selection.entiteId);
+  if (selection.avecComposantes) params.set("include_components", "true");
   if (selection.disciplineCode) params.set("discipline", selection.disciplineCode);
   if (selection.domaineCode) params.set("domaine", selection.domaineCode);
   return params;
@@ -174,6 +177,7 @@ function getParams(selection: Selection | null) {
 function getSelectionKey(selection: Selection | null) {
   return [
     selection?.entiteId ?? null,
+    selection?.avecComposantes ?? false,
     selection?.anneeDebut ?? null,
     selection?.anneeFin ?? null,
     selection?.disciplineCode ?? null,

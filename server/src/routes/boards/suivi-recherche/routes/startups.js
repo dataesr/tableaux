@@ -3,7 +3,7 @@ import express from "express";
 import { BadRequestError, NotFoundError } from "../../../../commons/errors/index.js";
 import { getCollection } from "../collections.js";
 import { getSourcesStartups, getSourcesStartupsBpi } from "../sources.js";
-import { AVEC_COMPOSANTES } from "../etablissements-composantes.js";
+import { matchEntites, parseIncludeComponents } from "../etablissements-composantes.js";
 
 const router = new express.Router();
 
@@ -84,7 +84,7 @@ router.route(`${STARTUPS_BASE}/entites`).get(async (_req, res) => {
     .distinct("entite_id", { entite_type: "etablissement" });
   const data = await (await getCollection("entites"))
     .find(
-      { entite_type: "etablissement", entite_id: { $in: rors }, entite_type: { $ne: AVEC_COMPOSANTES } },
+      { entite_type: "etablissement", entite_id: { $in: rors } },
       { projection: { _id: 0, entite_id: 1, entite_type: 1, nom: 1, sigle: 1, ville: 1, recherche: 1 } },
     )
     .sort({ nom: 1 })
@@ -99,6 +99,7 @@ router.route(`${STARTUPS_BASE}/evolution`).get(async (req, res) => {
   if (!meta.bpi?.source) throw new NotFoundError("Startup BPI metadata is unavailable");
 
   const entiteId = ror_id ?? ENTITE_NATIONALE;
+  const avecComposantes = parseIncludeComponents(req.query.include_components);
   const secteur = getSecteur(req.query);
   const periode = getPeriode(req.query, meta.annees);
   const sources = getSourcesStartupsBpi(meta);
@@ -112,7 +113,7 @@ router.route(`${STARTUPS_BASE}/evolution`).get(async (req, res) => {
   const anneesProvisoires = new Set(meta.annees_provisoires);
   const effectifs = await (await getCollection("startups"))
     .find({
-      entite_id: entiteId,
+      ...(await matchEntites([entiteId], avecComposantes)),
       annee: { $gte: periode[0], $lte: periode[1] },
     }, { projection: { _id: 0, annee: 1, nb_startups: 1, is_deeptech: 1, secteur: 1, statut_bpi: 1 } })
     .sort({ annee: 1 })
@@ -163,6 +164,7 @@ router.route(`${STARTUPS_BASE}/profil`).get(async (req, res) => {
   if (ror_id && !ROR_PATTERN.test(ror_id)) throw new BadRequestError("invalid ror_id");
   if (!meta.bpi?.source) throw new NotFoundError("Startup BPI metadata is unavailable");
   const entiteId = ror_id ?? ENTITE_NATIONALE;
+  const avecComposantes = parseIncludeComponents(req.query.include_components);
   const secteur = getSecteur(req.query);
   const periode = getPeriode(req.query, meta.annees);
   const empty = {
@@ -173,7 +175,7 @@ router.route(`${STARTUPS_BASE}/profil`).get(async (req, res) => {
   if (!periode) return res.json({ data: empty, provenance: provenance(meta) });
 
   const effectifs = await (await getCollection("startups")).find({
-    entite_id: entiteId,
+    ...(await matchEntites([entiteId], avecComposantes)),
     annee: { $gte: periode[0], $lte: periode[1] },
   }, {
     projection: {

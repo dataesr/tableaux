@@ -10,7 +10,7 @@ import {
   shapeMatrice,
 } from "../matrice.js";
 import { getSourcesBrevets } from "../sources.js";
-import { AVEC_COMPOSANTES } from "../etablissements-composantes.js";
+import { getEtablissementsConsolides, matchEntites, parseIncludeComponents } from "../etablissements-composantes.js";
 
 const router = new express.Router();
 
@@ -52,7 +52,7 @@ function parseYear(value, name) {
 }
 
 function parseFilters(query, annees) {
-  const { ror_id, year_min, year_max, discipline, domaine } = query;
+  const { ror_id, year_min, year_max, discipline, domaine, include_components } = query;
   if (ror_id && (typeof ror_id !== "string" || !ROR_PATTERN.test(ror_id))) {
     throw new BadRequestError("invalid ror_id");
   }
@@ -70,6 +70,7 @@ function parseFilters(query, annees) {
   const fin = Math.min(finDemandee, annees.at(-1));
   return {
     debut,
+    avecComposantes: parseIncludeComponents(include_components),
     domaine,
     discipline,
     entiteId: ror_id ?? ENTITE_NATIONALE,
@@ -100,9 +101,9 @@ function ratio(numerateur, denominateur) {
   };
 }
 
-function getScienceQuery(filters, { cpc = false } = {}) {
+async function getScienceQuery(filters, { cpc = false } = {}) {
   return {
-    entite_id: filters.entiteId,
+    ...(await matchEntites(Array.isArray(filters.entiteId) ? filters.entiteId : [filters.entiteId], filters.avecComposantes)),
     perimetre: cpc ? "sous_classe_cpc" : "toutes_cpc",
     ...(cpc && { cpc_code: { $ne: null } }),
     ...(filters.periode && { annee: { $gte: filters.periode[0], $lte: filters.periode[1] } }),
@@ -112,7 +113,7 @@ function getScienceQuery(filters, { cpc = false } = {}) {
 async function loadScience(filters, options) {
   if (!filters.periode) return [];
   return (await getCollection("brevets_science"))
-    .find(getScienceQuery(filters, options), {
+    .find(await getScienceQuery(filters, options), {
       projection: {
         _id: 0, entite_id: 1, annee: 1, cpc_code: 1, nb_familles: 1, nb_familles_avec_science: 1,
         nb_dois: 1, nb_familles_reference: 1, nb_familles_avec_science_reference: 1, statut: 1,
@@ -149,7 +150,7 @@ async function loadNoai(filters) {
   const disciplineMatch = domaineFilter(filters);
   return (await getCollection("brevets_oa_detail"))
     .find({
-      entite_id: filters.entiteId,
+      ...(await matchEntites(Array.isArray(filters.entiteId) ? filters.entiteId : [filters.entiteId], filters.avecComposantes)),
       annee: { $gte: filters.periode[0], $lte: filters.periode[1] },
       ...(disciplineMatch && { discipline_code: disciplineMatch }),
     }, {
@@ -233,7 +234,7 @@ router.route(`${BASE}/entites`).get(async (_req, res) => {
     .distinct("entite_id", { entite_type: "etablissement", perimetre: "toutes_cpc" });
   const data = await (await getCollection("entites"))
     .find(
-      { entite_type: "etablissement", entite_id: { $in: rors }, entite_type: { $ne: AVEC_COMPOSANTES } },
+      { entite_type: "etablissement", entite_id: { $in: rors } },
       { projection: { _id: 0, entite_id: 1, entite_type: 1, nom: 1, sigle: 1, ville: 1, recherche: 1 } },
     )
     .sort({ nom: 1 })
@@ -253,6 +254,7 @@ router.route(`${BASE}/indicateurs`).get(async (req, res) => {
     data: {
       entite_id: filters.entiteId,
       periode: filters.periode,
+      disponible: science.length > 0,
       ...totals,
       noai: noaiYear?.noai ?? null,
       annee_noai: noaiYear?.annee ?? null,
@@ -418,10 +420,11 @@ router.route(`${BASE}/etablissements`).get(async (req, res) => {
   if (!periodes) return res.json({ data: { ...empty, periodes: null }, provenance: provenance(meta) });
   const ids = membres.map(({ entite_id }) => entite_id);
   const range = [periodes.depart[0], periodes.arrivee[1]];
-  const groupFilters = { ...filters, entiteId: { $in: ids }, periode: range };
-  const [science, oaRows] = await Promise.all([
+  const groupFilters = { ...filters, entiteId: ids, periode: range };
+  const [science, oaRows, consolides] = await Promise.all([
     loadScience(groupFilters),
     loadNoai(groupFilters),
+    getEtablissementsConsolides(ids, filters.avecComposantes),
   ]);
   const points = membres.map((membre) => {
     const parEntiteScience = science.filter(({ entite_id }) => entite_id === membre.entite_id);
@@ -443,6 +446,7 @@ router.route(`${BASE}/etablissements`).get(async (req, res) => {
       : null;
     return {
       categorie: membre.categorie ?? "",
+      avec_composantes: consolides.includes(membre.entite_id),
       entite_id: membre.entite_id,
       focus: membre.entite_id === filters.entiteId,
       nom: membre.nom,

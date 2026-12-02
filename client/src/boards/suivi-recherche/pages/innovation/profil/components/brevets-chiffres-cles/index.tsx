@@ -22,7 +22,7 @@ export default function BrevetsChiffresCles() {
     () => (query.data ? { data: query.data, entiteNom } : null),
     [entiteNom, query.data],
   );
-  const { applied, busy } = useRenderTransition(demande);
+  const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
 
   if (query.isError) {
     return <Alert description="Les indicateurs clés des brevets n’ont pas pu être chargés." title="Erreur de chargement" variant="error" />;
@@ -30,6 +30,13 @@ export default function BrevetsChiffresCles() {
   if (query.isLoading || !applied) return <DefaultSkeleton height="160px" label="Chargement des indicateurs de brevets" />;
   if (!applied.data.periode) {
     return <p>Aucune donnée de brevet pour cette période. Modifiez les bornes d’années dans la barre de sélection.</p>;
+  }
+  if (!applied.data.disponible) {
+    return (
+      <ChartBusy busy={query.isPlaceholderData || busy}>
+        <p role="status">Aucune donnée de brevet pour cet établissement sur la période sélectionnée.</p>
+      </ChartBusy>
+    );
   }
 
   const { data } = applied;

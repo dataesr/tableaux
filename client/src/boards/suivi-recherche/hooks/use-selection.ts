@@ -10,7 +10,7 @@ export { ENTITE_NATIONALE };
 
 // Noms et valeurs des paramètres d'URL : plugins/tableaux/reference/url-parameters.md
 //   ror_id               établissement (identifiant ROR) ; absent = France
-//   include_components   `true` : l'établissement compte avec ses établissements composantes (page Financements, établissement
+//   include_components   `true` : l'établissement compte avec ses établissements composantes (Financements et Innovation, établissement
 //                        qui en a) ; absent = l'établissement seul
 //   year_min, year_max   période ; absents = toute la période disponible
 //   discipline, domaine  discipline ou domaine ERC ; absents = toutes disciplines

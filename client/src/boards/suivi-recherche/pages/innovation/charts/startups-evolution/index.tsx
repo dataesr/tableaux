@@ -108,14 +108,15 @@ function renderTable(annees: Annee[], caption: string) {
 
 export default function StartupsEvolutionChart({ entites, meta, selection }: Props) {
   const query = useStartupsEvolution(selection);
-  const entiteNom = selection.entiteId === "FR"
+  const nom = selection.entiteId === "FR"
     ? "la France"
     : entites.find(({ entite_id: id }) => id === selection.entiteId)?.nom ?? selection.entiteId;
+  const entiteNom = selection.avecComposantes ? `${nom} (avec ses établissements composantes)` : nom;
   const demande = useMemo(
     () => (query.data ? { data: query.data, entiteNom, meta } : null),
     [entiteNom, meta, query.data],
   );
-  const { applied, busy } = useRenderTransition(demande);
+  const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
     () => (applied?.data.annees.length ? getOptions(applied.data.annees) : null),
     [applied],
@@ -133,6 +134,13 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
   if (query.isLoading || !applied) return <DefaultSkeleton />;
   if (!applied.data.annees.length || !options) {
     return <p className="fr-text--sm">Aucune donnée de création pour cette sélection.</p>;
+  }
+  if (applied.data.annees.every(({ nb_startups }) => nb_startups === null)) {
+    return (
+      <ChartBusy busy={query.isPlaceholderData || busy}>
+        <p role="status">Aucune donnée de création de start-ups pour cette sélection.</p>
+      </ChartBusy>
+    );
   }
 
   const titre = `Créations de start-ups par année · ${applied.entiteNom}${applied.data.secteur ? ` · ${applied.data.secteur.libelle}` : ""}`;

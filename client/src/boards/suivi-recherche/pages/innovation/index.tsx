@@ -3,8 +3,9 @@ import { Alert, Container, Notice, Tab, Tabs, Title } from "@dataesr/dsfr-plus";
 import DefaultSkeleton from "../../../../components/charts-skeletons/default.tsx";
 import { useTitle } from "../../../../hooks/usePageTitle.tsx";
 import { getI18nLabel } from "../../../../utils";
+import { useBiblioEntites } from "../../api";
 import { useBrevetsMeta } from "../../api/brevets.ts";
-import { useInnovationEntites, useInnovationMeta } from "../../api/innovation.ts";
+import { useInnovationMeta } from "../../api/innovation.ts";
 import { useStartupsMeta } from "../../api/startups.ts";
 import { useSelection } from "../../hooks/use-selection";
 import i18n from "../../title-i18n.json";
@@ -24,7 +25,7 @@ export default function InnovationPage() {
   const courante = useSection();
   useTitle(getI18nLabel(i18n, courante.titleKey));
   const meta = useInnovationMeta();
-  const entites = useInnovationEntites();
+  const entites = useBiblioEntites();
   const brevetsMeta = useBrevetsMeta(meta.data?.brevets_actif ?? false);
   const startupsMeta = useStartupsMeta(meta.data?.startups_actif ?? false);
   const { selection, setParams } = useSelection(
@@ -62,9 +63,10 @@ export default function InnovationPage() {
   }
   if (!selection) return null;
 
-  const entiteNom = selection.entiteId === "FR"
+  const nom = selection.entiteId === "FR"
     ? "la France"
     : entites.data.find(({ entite_id }) => entite_id === selection.entiteId)?.nom ?? selection.entiteId;
+  const entiteNom = selection.avecComposantes ? `${nom} (avec ses établissements composantes)` : nom;
   const Contenu = CONTENUS[courante.id];
 
   return (

@@ -104,7 +104,7 @@ export default function BrevetsDisciplinesChart() {
     () => (query.data ? { data: query.data, entiteNom } : null),
     [entiteNom, query.data],
   );
-  const { applied, busy } = useRenderTransition(demande);
+  const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
     () => (applied?.data.domaines.length ? getOptions(applied.data.domaines) : null),
     [applied],

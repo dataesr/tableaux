@@ -47,11 +47,13 @@ export default function GlobalLayout() {
       to: `${to}${query ? `?${query}` : ""}`,
     };
   });
-  const innovation = pathname === `${BASE}/innovation`;
+
+  const isInnovationPage = pathname === `${BASE}/innovation`;
+  const isFinancementsPage = pathname === `${BASE}/financements`;
 
   return (
     <Layout
-      before={pathname !== `${BASE}/accueil` && <SelectionBar composantes={pathname === `${BASE}/financements`} innovation={innovation} pays={pays} />}
+      before={pathname !== `${BASE}/accueil` && <SelectionBar composantes={isFinancementsPage || isInnovationPage} pays={pays} />}
       footer={{ accessibility: "partially", href: `${BASE}/accueil`, title: "Accueil - Suivi de la recherche française" }}
       items={items}
       exploreLink

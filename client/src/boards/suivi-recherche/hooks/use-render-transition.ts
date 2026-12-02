@@ -6,12 +6,12 @@ import { useEffect, useState } from "react";
 //   1. `value` change : `busy` passe à true, le grisé est peint (deux images d'attente) ;
 //   2. `applied` reçoit la valeur : le graphique est redessiné dans le même rendu, toujours grisé ;
 //   3. à l'image suivante, `settled` rattrape `applied` et le grisé disparaît sur le graphique à jour.
-export function useRenderTransition<T>(value: T): { applied: T; busy: boolean } {
+export function useRenderTransition<T>(value: T, pending = false): { applied: T; busy: boolean } {
   const [applied, setApplied] = useState(value);
   const [settled, setSettled] = useState(value);
 
   useEffect(() => {
-    if (Object.is(applied, value)) return undefined;
+    if (pending || Object.is(applied, value)) return undefined;
     let second = 0;
     const first = requestAnimationFrame(() => {
       second = requestAnimationFrame(() => setApplied(value));
@@ -20,7 +20,7 @@ export function useRenderTransition<T>(value: T): { applied: T; busy: boolean } 
       cancelAnimationFrame(first);
       cancelAnimationFrame(second);
     };
-  }, [applied, value]);
+  }, [applied, pending, value]);
 
   useEffect(() => {
     if (Object.is(settled, applied)) return undefined;

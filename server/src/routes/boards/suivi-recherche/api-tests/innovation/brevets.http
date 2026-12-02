@@ -10,6 +10,9 @@ GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?yea
 ### Indicateurs avec le filtre d'un panel ERC (limité aux liens de publications et au NOAI)
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?year_min=2015&year_max=2026&discipline=LS1
 
+### L'indicateur disponible distingue une absence de données d'un zéro observé
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?ror_id=035xkbk20&year_min=2015&year_max=2026
+
 ### Évolution annuelle d'un établissement
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/evolution?ror_id=035xkbk20&year_min=2015&year_max=2026
 
@@ -18,6 +21,21 @@ GET http://localhost:3000/api/suivi-recherche/innovation/brevets/profil?ror_id=0
 
 ### Matrice d'établissements par taux de lien scientifique
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/etablissements?year_min=2015&year_max=2026&indicateur=taux_science
+
+### EPE avec ses établissements composantes : indicateurs, évolution, profil et comparaison
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?ror_id=013cjyk83&include_components=true
+
+###
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/evolution?ror_id=013cjyk83&include_components=true
+
+###
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/profil?ror_id=013cjyk83&include_components=true
+
+###
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/etablissements?ror_id=013cjyk83&include_components=true
+
+### 400 : valeur de include_components invalide
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?include_components=oui
 
 ### 400 : ROR invalide
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?ror_id=invalid
