@@ -1,0 +1,14 @@
+{
+  "tooltip": {
+    "fr": "{value} collaborations entre {country} et {partner}",
+    "en": "{value} collaborations between {country} and {partner}"
+  },
+  "tooltip-one": {
+    "fr": "{value} collaboration entre {country} et {partner}",
+    "en": "{value} collaboration between {country} and {partner}"
+  },
+  "series-name": {
+    "fr": "Collaborations",
+    "en": "Collaborations"
+  }
+}

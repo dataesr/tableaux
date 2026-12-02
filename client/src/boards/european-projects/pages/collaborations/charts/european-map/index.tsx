@@ -13,7 +13,8 @@ export default function EuropeanMap() {
   const [searchParams] = useSearchParams();
   const params = useGetParams();
 
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
+  const countryCode = searchParams.get("country_code") || "FRA";
 
   const { data, isLoading } = useQuery<CollaborationData[]>({
     queryKey: ["getEuropeanCollaborations", params],
@@ -22,18 +23,18 @@ export default function EuropeanMap() {
 
   const mapData =
     data
-      ?.filter((item) => isAnEuropeanUnionCountry(item.country_code))
+      ?.filter((item) => isAnEuropeanUnionCountry(item.country_code) && item.country_code !== countryCode)
       .map((item) => ({
         "iso-a3": item.country_code,
         value: item.total_collaborations,
-        name: currentLang === "fr" ? item.country_name_fr : item.country_name_en,
+        name: item[`country_name_${currentLang}`],
       })) || [];
 
   const config = {
     id: "european-map",
   };
 
-  const mapOptions = getMapOptions(mapData, currentLang);
+  const mapOptions = getMapOptions(mapData, currentLang, countryCode);
 
   const options = CreateChartOptions("map", mapOptions);
 
