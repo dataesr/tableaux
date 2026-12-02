@@ -91,12 +91,12 @@ export default function CollaborationsContent() {
         </Col>
       </Row>
       <Row gutters>
-        <Col xs={12} lg={7} style={{ minWidth: 0, overflowX: "auto" }}>
+        <Col xs={12} md={12} style={{ minWidth: 0, overflowX: "auto" }}>
           <CountriesCollaborationsTable />
         </Col>
-        <Col xs={12} lg={5}>
+        {/* <Col xs={12} lg={5}>
           <CollaborationsByContinent />
-        </Col>
+        </Col> */}
       </Row>
       {isAnEuropeanUnionCountry(searchParams.get("country_code") || "") && (
         <Row gutters>
