@@ -11,6 +11,7 @@ import { getFlagEmoji } from "../../../../utils";
 import i18nLocal from "./i18n.json";
 import { getCollaborations, getCollaborationsByCountry, getCollaborationsTotal } from "./query";
 import { useGetParams } from "./utils";
+import { getCssColor } from "../../../../../../utils/colors";
 
 type CollaborationDetail = {
   project_id: string;
@@ -300,7 +301,7 @@ export default function CountriesCollaborationsTable() {
                               <div style={{ display: "flex", alignItems: "flex-end", gap: "2px", height: "24px", position: "relative" }}>
                                 {yearCounts.map((count, idx) => {
                                   // Dégradé violet de clair à foncé selon l'année
-                                  const purpleGradient = ["#c8b6ff", "#a78bfa", "#8b5cf6", "#7c3aed", "#6d28d9"];
+                                  // const purpleGradient = ["#c8b6ff", "#a78bfa", "#8b5cf6", "#7c3aed", "#6d28d9"];
                                   return (
                                     <div
                                       key={years[idx]}
@@ -309,7 +310,8 @@ export default function CountriesCollaborationsTable() {
                                       style={{
                                         width: "16px",
                                         height: `${Math.max((count / maxCount) * 24, 2)}px`,
-                                        backgroundColor: count > 0 ? purpleGradient[idx] : "#e0e0e0",
+                                        //backgroundColor: count > 0 ? purpleGradient[idx] : "#e0e0e0",
+                                        backgroundColor: count > 0 ? getCssColor("collaboration-color") : "#e0e0e0",
                                         borderRadius: "2px",
                                         cursor: "pointer",
                                         position: "relative",
