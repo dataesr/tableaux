@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import ChartWrapper from "../../../../../../components/chart-wrapper/index.tsx";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default.tsx";
 import type { Entite, Selection } from "../../../../api";
-import { useInnovationProfil } from "../../../../api/innovation.ts";
+import { useStartupsProfil } from "../../../../api/startups.ts";
 import ChartBusy from "../../../../components/chart-busy/index.tsx";
 import { getChartSources } from "../../../../components/sources.tsx";
 import { useRenderTransition } from "../../../../hooks/use-render-transition";
@@ -13,7 +13,7 @@ import { formatPart, getRepartitionOptions, getSecteursDeeptechOptions, renderRe
 type Props = { entites: Entite[]; selection: Selection };
 
 export default function StartupsProfilCharts({ entites, selection }: Props) {
-  const query = useInnovationProfil(selection);
+  const query = useStartupsProfil(selection);
   const entiteNom = selection.entiteId === "FR"
     ? "la France"
     : entites.find(({ entite_id }) => entite_id === selection.entiteId)?.nom ?? selection.entiteId;

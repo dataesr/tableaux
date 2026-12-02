@@ -7,8 +7,8 @@ import ChartWrapper from "../../../../../../components/chart-wrapper/index.tsx";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default.tsx";
 import { getCssColor } from "../../../../../../utils/colors";
 import type { Entite, Selection } from "../../../../api";
-import { useInnovationEvolution } from "../../../../api/innovation.ts";
-import type { InnovationMeta, StartupsEvolution } from "../../../../api/innovation.ts";
+import { useStartupsEvolution } from "../../../../api/startups.ts";
+import type { StartupsEvolution, StartupsMeta } from "../../../../api/startups.ts";
 import ChartBusy from "../../../../components/chart-busy/index.tsx";
 import { getChartSources } from "../../../../components/sources.tsx";
 import TableauDonnees from "../../../../components/tableau-donnees.tsx";
@@ -17,7 +17,7 @@ import { formatNombre } from "../../../../utils";
 
 type Props = {
   entites: Entite[];
-  meta: InnovationMeta;
+  meta: StartupsMeta;
   selection: Selection;
 };
 
@@ -107,7 +107,7 @@ function renderTable(annees: Annee[], caption: string) {
 }
 
 export default function StartupsEvolutionChart({ entites, meta, selection }: Props) {
-  const query = useInnovationEvolution(selection);
+  const query = useStartupsEvolution(selection);
   const entiteNom = selection.entiteId === "FR"
     ? "la France"
     : entites.find(({ entite_id: id }) => id === selection.entiteId)?.nom ?? selection.entiteId;

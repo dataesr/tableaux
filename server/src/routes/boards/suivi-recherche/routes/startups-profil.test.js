@@ -14,7 +14,7 @@ mock.module(new URL("../collections.js", import.meta.url), {
     return { find: () => ({ sort: () => ({ toArray: async () => rows }) }) };
   } },
 });
-const { default: router } = await import("./innovation.js");
+const { default: router } = await import("./startups.js");
 const handler = router.stack.find((layer) => layer.route?.path.endsWith("/profil")).route.stack[0].handle;
 
 async function request(query = {}) {

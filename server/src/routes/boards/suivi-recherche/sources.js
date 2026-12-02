@@ -45,7 +45,7 @@ export function getSourcesPrix(meta) {
 }
 
 // Startups ESR : jeu public et rattachement des SIRET par le référentiel scanR / ROR
-export function getSourcesInnovation(meta) {
+export function getSourcesStartups(meta) {
   return [
     {
       libelle: "Start-ups liées à l'enseignement supérieur et à la recherche (open data ESR)",
@@ -59,11 +59,21 @@ export function getSourcesInnovation(meta) {
 
 export function getSourcesStartupsBpi(meta) {
   return [
-    ...getSourcesInnovation(meta),
+    ...getSourcesStartups(meta),
     {
       libelle: "Bpifrance, périmètres startups (jeu non public)",
       url: null,
       date: meta.bpi?.source?.date_extraction ?? null,
     },
+  ];
+}
+
+// Brevets : export dénormalisé scanR, liens science et référence OA OpenAlex, rattachement Paysage / ROR
+export function getSourcesBrevets(meta) {
+  return [
+    { libelle: "scanR — brevets (export dénormalisé)", url: "https://scanr.enseignementsup-recherche.gouv.fr", date: null },
+    { libelle: "OpenAlex", url: "https://openalex.org", date: meta?.openalex?.snapshot ?? null },
+    PAYSAGE,
+    { libelle: "ROR", url: "https://ror.org", date: null },
   ];
 }

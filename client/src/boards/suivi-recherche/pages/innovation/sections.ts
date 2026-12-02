@@ -4,19 +4,19 @@ export const SECTIONS = [
   {
     id: "profil",
     label: "Profil",
-    question: "Combien de start-ups sont recensées selon le périmètre et la période choisis ?",
+    question: "Que sait-on des brevets et des start-ups selon le périmètre et la période choisis ?",
     titleKey: "innovation-profil",
   },
   {
     id: "etablissements",
     label: "Établissements",
-    question: "Comment les établissements se positionnent-ils ?",
+    question: "Comment les établissements se positionnent-ils en matière de brevets ?",
     titleKey: "innovation-etablissements",
   },
   {
     id: "international",
     label: "International",
-    question: "Quelle est la place de la France à l’échelle internationale ?",
+    question: "Quelle est la couverture des sources d’innovation à l’échelle internationale ?",
     titleKey: "innovation-international",
   },
 ] as const;

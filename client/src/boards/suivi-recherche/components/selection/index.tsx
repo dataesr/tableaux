@@ -3,17 +3,13 @@ import { useEffect, useId, useMemo, useState } from "react";
 
 import { useBiblioDisciplines, useBiblioEntites, useBiblioMeta } from "../../api";
 import type { Entite } from "../../api";
-import { useInnovationEntites, useInnovationMeta, useInnovationProfil } from "../../api/innovation.ts";
+import { useInnovationEntites, useInnovationMeta } from "../../api/innovation.ts";
 import { useSelection } from "../../hooks/use-selection";
 
 import "./styles.scss";
 
 function optionLabel(entite: Entite) {
   return [entite.nom, entite.sigle && `(${entite.sigle})`, entite.ville && `· ${entite.ville}`].filter(Boolean).join(" ");
-}
-
-function isOtherSector(libelle: string) {
-  return ["autre", "autres"].includes(libelle.trim().toLocaleLowerCase("fr"));
 }
 
 type SelectionBarProps = {
@@ -38,7 +34,6 @@ export default function SelectionBar({ composantes = false, innovation = false, 
     entitesActives,
     { pays },
   );
-  const innovationProfil = useInnovationProfil(innovation ? selection : null);
   // « Un établissement » choisi sans établissement encore saisi : état local, rien dans l'URL (ror_id absent = France)
   const [choixEtablissement, setChoixEtablissement] = useState(false);
   const niveau = etablissement || choixEtablissement ? "etablissement" : "national";
@@ -57,22 +52,8 @@ export default function SelectionBar({ composantes = false, innovation = false, 
     () => [...new Map((disciplines.data ?? []).map((d) => [d.domaine_code, d.domaine_nom])).entries()],
     [disciplines.data],
   );
-  const secteurs = (innovationProfil.data?.secteurs_disponibles ?? [])
-    .filter(({ libelle }) => !isOtherSector(libelle));
-  const secteurSelectionne = innovationProfil.data?.secteur;
-  useEffect(() => {
-    if (innovation && selection?.secteur && secteurSelectionne && isOtherSector(secteurSelectionne.libelle)) {
-      setParams({ secteur: null });
-    }
-  }, [innovation, secteurSelectionne, selection?.secteur, setParams]);
-  const secteursAvecSelection = selection?.secteur
-    && secteurSelectionne
-    && !isOtherSector(secteurSelectionne.libelle)
-    && !secteurs.some(({ code }) => code === selection.secteur)
-    ? [...secteurs, secteurSelectionne]
-    : secteurs;
 
-  if (!annees || !entitesActives || (!innovation && !disciplines.data)) return null;
+  if (!annees || !entitesActives || !disciplines.data) return null;
 
   // Vue avec composantes : proposée pour un établissement choisi qui a des établissements composantes
   const composantesEtablissement = composantes && !pays && niveau === "etablissement" ? etablissement?.composantes ?? [] : [];
@@ -93,7 +74,7 @@ export default function SelectionBar({ composantes = false, innovation = false, 
     : selection?.domaineCode ? `domaine:${selection.domaineCode}` : "toutes";
 
   return (
-    <div className={`sr-selection fr-background-alt--grey fr-py-3v${innovation ? " sr-selection--innovation" : ""}`}>
+    <div className="sr-selection fr-background-alt--grey fr-py-3v">
       <Container>
         <div className="sr-selection__grid">
           {pays ? (
@@ -157,38 +138,22 @@ export default function SelectionBar({ composantes = false, innovation = false, 
           >
             {[...annees].sort((a, b) => b - a).map((annee) => <SelectOption key={String(annee)}>{String(annee)}</SelectOption>)}
           </Select>
-          {!innovation && (
-            <Select
-              label="Discipline (panels ERC)"
-              onChange={(key) => {
-                const [type, code] = String(key).split(":");
-                setParams({ domaine: type === "domaine" ? code : null, discipline: type === "discipline" ? code : null });
-              }}
-              value={disciplineKey}
-            >
-              {[
-                <SelectOption key="toutes">Toutes disciplines</SelectOption>,
-                ...domaines.map(([code, nom]) => <SelectOption key={`domaine:${code}`}>{`${nom} (${code})`}</SelectOption>),
-                ...(disciplines.data ?? []).map((d) => (
-                  <SelectOption key={`discipline:${d.discipline_code}`}>{`${d.discipline_code} · ${d.discipline_nom}`}</SelectOption>
-                )),
-              ]}
-            </Select>
-          )}
-          {innovation && (
-            <Select
-              label="Secteur d’activité"
-              onChange={(key) => setParams({ secteur: String(key) === "tous" ? null : String(key) })}
-              value={selection?.secteur ?? "tous"}
-            >
-              {[
-                <SelectOption key="tous">Tous secteurs</SelectOption>,
-                ...secteursAvecSelection.map(({ code, libelle }) => (
-                  <SelectOption key={code}>{libelle}</SelectOption>
-                )),
-              ]}
-            </Select>
-          )}
+          <Select
+            label="Discipline (panels ERC)"
+            onChange={(key) => {
+              const [type, code] = String(key).split(":");
+              setParams({ domaine: type === "domaine" ? code : null, discipline: type === "discipline" ? code : null });
+            }}
+            value={disciplineKey}
+          >
+            {[
+              <SelectOption key="toutes">Toutes disciplines</SelectOption>,
+              ...domaines.map(([code, nom]) => <SelectOption key={`domaine:${code}`}>{`${nom} (${code})`}</SelectOption>),
+              ...(disciplines.data ?? []).map((d) => (
+                <SelectOption key={`discipline:${d.discipline_code}`}>{`${d.discipline_code} · ${d.discipline_nom}`}</SelectOption>
+              )),
+            ]}
+          </Select>
         </div>
         {composantesEtablissement.length > 0 && (
           <div className="fr-mt-2w">

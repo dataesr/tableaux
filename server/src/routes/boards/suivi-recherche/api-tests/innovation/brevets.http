@@ -1,0 +1,26 @@
+### Métadonnées, années provisoires et seuils
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/meta
+
+### Établissements ayant des familles de brevets recensées
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/entites
+
+### Indicateurs France, sans filtre ERC
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?year_min=2015&year_max=2026
+
+### Indicateurs avec le filtre d'un panel ERC (limité aux liens de publications et au NOAI)
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?year_min=2015&year_max=2026&discipline=LS1
+
+### Évolution annuelle d'un établissement
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/evolution?ror_id=035xkbk20&year_min=2015&year_max=2026
+
+### Profil CPC et panels ERC
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/profil?ror_id=035xkbk20&year_min=2015&year_max=2026
+
+### Matrice d'établissements par taux de lien scientifique
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/etablissements?year_min=2015&year_max=2026&indicateur=taux_science
+
+### 400 : ROR invalide
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?ror_id=invalid
+
+### 400 : indicateur de comparaison invalide
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/etablissements?indicateur=invalid

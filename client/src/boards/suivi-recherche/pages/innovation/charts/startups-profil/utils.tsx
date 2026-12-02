@@ -2,7 +2,7 @@ import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.sr
 
 import { createChartOptions } from "../../../../../../components/chart-wrapper/default-options.ts";
 import { getCssColor } from "../../../../../../utils/colors";
-import type { StartupsProfil, StartupsProfilRepartition } from "../../../../api/innovation.ts";
+import type { StartupsProfil, StartupsProfilRepartition } from "../../../../api/startups.ts";
 import TableauDonnees from "../../../../components/tableau-donnees.tsx";
 import { formatNombre } from "../../../../utils";
 

@@ -4,6 +4,7 @@ import { Layout } from "../../../../layout/layout";
 import { getI18nLabel, isInDevelopment } from "../../../../utils";
 import { useSection as useBibliometrieSection } from "../../pages/bibliometrie/sections.ts";
 import { useSection as useFinancementsSection } from "../../pages/financements/sections.ts";
+import { useSection as useInnovationSection } from "../../pages/innovation/sections.ts";
 import SelectionBar from "../selection";
 import i18n from "./i18n.json";
 
@@ -22,20 +23,20 @@ export default function GlobalLayout() {
   const { pathname, search } = useLocation();
   const bibliometrieSection = useBibliometrieSection();
   const financementsSection = useFinancementsSection();
+  const innovationSection = useInnovationSection();
 
   // Comparaison entre pays : le choix d'établissement ne s'applique pas
   const pays = (pathname === `${BASE}/bibliometrie` && bibliometrieSection.id === "international")
-    || (pathname === `${BASE}/financements` && financementsSection.id === "international");
+    || (pathname === `${BASE}/financements` && financementsSection.id === "international")
+    || (pathname === `${BASE}/innovation` && innovationSection.id === "international");
 
 
   const items = NAV_ITEMS.map(({ key, icon, to }) => {
     const params = new URLSearchParams(search);
-    if (to === `${BASE}/innovation`) {
-      params.delete("discipline");
-      params.delete("domaine");
-      params.delete("section");
-    } else {
+    if (to !== pathname) params.delete("section");
+    if (to !== `${BASE}/innovation`) {
       params.delete("secteur");
+      params.delete("sujet");
     }
     const query = params.toString();
     return {

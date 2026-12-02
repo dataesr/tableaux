@@ -21,6 +21,7 @@ export { ENTITE_NATIONALE };
 //   vivier               dénominateur du taux de candidature ERC au vivier (`top10` : chercheurs top 10 %) ; absent = tous les chercheurs actifs
 //   composante           composante ANR du plan d'action de l'ANR (anr_meta.composantes) ; absent = tous les projets ANR
 //   dispositif           blocs affichés de la page Financements et distinctions (`erc`, `anr`, `prix`), séparés par des virgules ; absent = tous
+//   sujet                 blocs affichés de la page Innovation (`brevets`, `startups`), séparés par des virgules ; absent = tous
 //   secteur               identifiant d'un secteur BPI ; absent = tous secteurs (innovation)
 // Une valeur par défaut n'est jamais écrite dans l'URL ; une valeur inconnue est ignorée.
 export function useSetParams() {
