@@ -10,5 +10,49 @@
   "partner":{
     "fr": "partenaire",
     "en": "partner"
+  },
+  "title": {
+    "fr": "Financements obtenus par les principaux participants {adj}, par rôle",
+    "en": "Funding secured by the top {adj} participants, by role"
+  },
+  "comment": {
+    "fr": "Ce graphique présente, {selectedText}, le financement obtenu par les 10 principaux participants {adj} en tant que coordinateur et en tant que partenaire dans les projets lauréats. Les participants sont classés par financement total décroissant",
+    "en": "This chart shows, {selectedText}, the funding secured by the top 10 {adj} participants as coordinator and as partner in successful projects. Participants are ranked by total funding, in descending order."
+  },
+  "readingKey": {
+    "fr": "{LevelText}, **{participant}**, premier participant {adjSingular}, a obtenu **{amount}**, dont **{coordination}** en tant que coordinateur et **{partnership}** en tant que partenaire.",
+    "en": "{LevelText}, **{participant}**, the leading {adjSingular} participant, secured **{amount}**, including **{coordination}** as coordinator and **{partnership}** as partner."
+  },
+  "yAxis-title": {
+    "fr": "Financements obtenus (M€)",
+    "en": "Funding secured (€M)"
+  },
+  "tooltip": {
+    "fr": "Financements obtenus en tant que {series.name} : <b>{point.label}</b>",
+    "en": "Funding secured as {series.name}: <b>{point.label}</b>"
+  },
+  "participant": {
+    "fr": "Participant",
+    "en": "Participant"
+  },
+  "coordinator-amount": {
+    "fr": "En tant que coordinateur (M€)",
+    "en": "As coordinator (€M)"
+  },
+  "partner-amount": {
+    "fr": "En tant que partenaire (M€)",
+    "en": "As partner (€M)"
+  },
+  "total": {
+    "fr": "Total (M€)",
+    "en": "Total (€M)"
+  },
+  "table-caption": {
+    "fr": "Financements obtenus par les 10 principaux participants, en tant que coordinateur et en tant que partenaire (en millions d'euros)",
+    "en": "Funding secured by the top 10 participants, as coordinator and as partner (in million euros)"
+  },
+  "no-data-table": {
+    "fr": "Aucune donnée disponible",
+    "en": "No data available"
   }
 }
