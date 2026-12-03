@@ -12,7 +12,6 @@ const EU_ASSO_COUNTRIES_ISO3 = [
   "EST",
   "FIN",
   "FRA",
-  "FRO",
   "DEU",
   "GBR",
   "GEO",
