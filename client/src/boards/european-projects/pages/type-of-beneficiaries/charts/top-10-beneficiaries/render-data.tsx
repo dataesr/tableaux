@@ -18,7 +18,7 @@ function TableWrapper({ children }) {
 
 export function RenderData(data, currentLang = "fr") {
   function getI18nLabel(key) {
-    return i18n[key]?.[currentLang] || getI18nLabelFromUtils(globalI18n, key);
+    return i18n[key]?.[currentLang] || getI18nLabelFromUtils(globalI18n, key, currentLang);
   }
 
   // Vérifier que nous avons des données
@@ -35,20 +35,20 @@ export function RenderData(data, currentLang = "fr") {
     };
 
     const REC = getAmountByType("REC");
+    const HES = getAmountByType("HES");
     const PUB = getAmountByType("PUB");
     const PRC = getAmountByType("PRC");
-    const HES = getAmountByType("HES");
     const OTH = getAmountByType("OTH");
 
     return {
       country_code: country.country_code,
       country_name: country[`country_name_${currentLang}`] || country.country_name_fr,
       REC,
+      HES,
       PUB,
       PRC,
-      HES,
       OTH,
-      total: country.total_fund_eur || REC + PUB + PRC + HES + OTH,
+      total: country.total_fund_eur || REC + HES + PUB + PRC + OTH,
     };
   });
 
@@ -62,29 +62,30 @@ export function RenderData(data, currentLang = "fr") {
     }).format(amountInMillions);
   };
 
+  // Même ordre que les séries du graphique
   return (
     <TableWrapper>
       <thead>
         <tr>
-          <th>{getI18nLabel("country")}</th>
-          <th>{getI18nLabel("REC")} (M€)</th>
-          <th>{getI18nLabel("PUB")} (M€)</th>
-          <th>{getI18nLabel("PRC")} (M€)</th>
-          <th>{getI18nLabel("HES")} (M€)</th>
-          <th>{getI18nLabel("OTH")} (M€)</th>
-          <th>{getI18nLabel("total")}</th>
+          <th scope="col">{getI18nLabel("country")}</th>
+          <th scope="col">{getI18nLabel("REC")} (M€)</th>
+          <th scope="col">{getI18nLabel("HES")} (M€)</th>
+          <th scope="col">{getI18nLabel("PUB")} (M€)</th>
+          <th scope="col">{getI18nLabel("PRC")} (M€)</th>
+          <th scope="col">{getI18nLabel("OTH")} (M€)</th>
+          <th scope="col">{getI18nLabel("total")} (M€)</th>
         </tr>
       </thead>
       <tbody>
         {tableData.map((row, index) => (
           <tr key={row.country_code || index}>
-            <td>
+            <th scope="row">
               <strong>{row.country_name}</strong>
-            </td>
+            </th>
             <td>{formatAmount(row.REC)}</td>
+            <td>{formatAmount(row.HES)}</td>
             <td>{formatAmount(row.PUB)}</td>
             <td>{formatAmount(row.PRC)}</td>
-            <td>{formatAmount(row.HES)}</td>
             <td>{formatAmount(row.OTH)}</td>
             <td>
               <strong>{formatAmount(row.total)}</strong>
