@@ -21,6 +21,7 @@
   --candidats-color: #009099; // candidats
   --participants-color: #233e41; // participants
 
+
   // positioning chart colors
   --countries: #009099;
   --countries-dark: #007f7f;
@@ -212,7 +213,7 @@
   --beneficiarie-type-HES-color: #9a87bc; // lavande   - texte #161616 5,7:1
   --beneficiarie-type-PUB-color: #ce70c7; // orchidée  - texte #161616 5,8:1
   --beneficiarie-type-PRC-color: #a0551a; // cuivre    - texte blanc   5,5:1
-  --beneficiarie-type-OTH-color: #359a54; // émeraude  - texte #161616 5,1:1
+  --beneficiarie-type-OTH-color: #A98B0A; // laiton  - texte #161616 5,1:1
 
   // framework colors
   --framework-fp6-color: var(--scale-1-color);
@@ -224,5 +225,32 @@
   --framework-fp7: var(--scale-2-color);
   --framework-horizon-2020: var(--scale-3-color);
   --framework-horizon-europe: var(--scale-4-color);
+
+  // type-beneficiaries-evolution
+  // Pays sélectionné : bleu France, trait épais (même bleu que les autres graphs de la page)
+  --evolution-selected-country-color: #000091; // blue-france-sun-113 - 14,9:1 sur blanc
+  --evolution-selected-country-color-dark: #8585f6; // blue-france-625 - 5,8:1 sur #161616
+
+  // Autres pays : 9 teintes douces, même luminosité, sans bleu soutenu (>= 3:1 sur fond clair et sombre)
+  --evolution-country-1-color: #c88085; // vieux rose
+  --evolution-country-2-color: #c28562; // terre cuite
+  --evolution-country-3-color: #ad8f50; // ocre
+  --evolution-country-4-color: #899958; // olive
+  --evolution-country-5-color: #61a178; // sauge
+  --evolution-country-6-color: #40a19b; // bleu-vert
+  --evolution-country-7-color: #489db7; // bleu ciel grisé
+  --evolution-country-8-color: #a686bf; // lavande
+  --evolution-country-9-color: #bf80a3; // mauve
+
+  // Thème sombre : mêmes teintes (déjà >= 5,8:1 sur #161616)
+  --evolution-country-1-color-dark: #c88085;
+  --evolution-country-2-color-dark: #c28562;
+  --evolution-country-3-color-dark: #ad8f50;
+  --evolution-country-4-color-dark: #899958;
+  --evolution-country-5-color-dark: #61a178;
+  --evolution-country-6-color-dark: #40a19b;
+  --evolution-country-7-color-dark: #489db7;
+  --evolution-country-8-color-dark: #a686bf;
+  --evolution-country-9-color-dark: #bf80a3;
 
 }
