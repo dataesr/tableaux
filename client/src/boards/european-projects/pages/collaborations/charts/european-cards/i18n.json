@@ -4,8 +4,8 @@
     "en": "This focus shows the collaborations in successful projects between the selected country and the other EU Member States and countries associated with the Framework Programme. For each partner country, it shows the number of projects carried out jointly with the selected country."
   },
   "eu-projects": {
-    "fr": "Avec partenaires UE et associés",
-    "en": "With EU and associated partners"
+    "fr": "Collaborations UE et associés",
+    "en": "EU and associated collaborations"
   },
   "average": {
     "fr": "Moyenne : {value} projets communs par pays partenaire",
