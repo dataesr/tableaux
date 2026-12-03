@@ -1,4 +1,5 @@
 import { getI18nLabel } from "../../../../../../utils";
+import { formatToMillionsLang } from "../../../../../../utils/format";
 import i18n from "../../../../i18n-global.json";
 
 function TableWrapper({ children }) {
@@ -15,7 +16,7 @@ function TableWrapper({ children }) {
   );
 }
 
-export function RenderData(data, currentLang = "fr") {
+export function RenderData(data, currentLang: "fr" | "en" = "fr") {
   // Vérifier que nous avons des données
   if (!data || !data.countries || !Array.isArray(data.countries) || !data.years) {
     return null;
@@ -23,15 +24,8 @@ export function RenderData(data, currentLang = "fr") {
 
   const { countries, years, entity_type } = data;
 
-  // Formater les montants en millions d'euros (les données sont déjà en euros, on divise par 1M)
-  const formatAmount = (amount) => {
-    const amountInMillions = amount / 1000000;
-    return new Intl.NumberFormat(currentLang === "fr" ? "fr-FR" : "en-US", {
-      style: "decimal",
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    }).format(amountInMillions);
-  };
+  // Formater les montants en millions d'euros (format commun du projet)
+  const formatAmount = (amount) => formatToMillionsLang(amount, currentLang, 1);
 
   // Traduction des types d'entités
   const getEntityTypeLabel = (entityType) => {
@@ -62,7 +56,7 @@ export function RenderData(data, currentLang = "fr") {
       <div className="fr-mb-2w">
         <p>
           <strong>
-            {getI18nLabel(i18n, "type-of-entity-evolution")} :{getEntityTypeLabel(entity_type)}
+            {getI18nLabel(i18n, "type-of-entity-evolution")} : {getEntityTypeLabel(entity_type)}
           </strong>
         </p>
       </div>
@@ -70,11 +64,11 @@ export function RenderData(data, currentLang = "fr") {
       <TableWrapper>
         <thead>
           <tr>
-            <th>{getI18nLabel(i18n, "country")}</th>
+            <th scope="col">{getI18nLabel(i18n, "country")}</th>
             {years.map((year) => (
-              <th key={year}>{year} (M€)</th>
+              <th scope="col" key={year}>{year}</th>
             ))}
-            <th>
+            <th scope="col">
               <strong>{getI18nLabel(i18n, "total")}</strong>
             </th>
           </tr>
@@ -89,9 +83,9 @@ export function RenderData(data, currentLang = "fr") {
 
             return (
               <tr key={country.country_code || index}>
-                <td>
+                <th scope="row">
                   <strong>{country[`country_name_${currentLang}`] || country.country_name_fr || country.country_code}</strong>
-                </td>
+                </th>
                 {years.map((year) => (
                   <td key={year}>{formatAmount(yearDataMap[year] || 0)}</td>
                 ))}

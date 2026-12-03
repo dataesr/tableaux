@@ -1,6 +1,7 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 
 import { getCssColor } from "../../../../../../utils/colors";
+import { formatToMillionsLang } from "../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import i18n from "./i18n.json";
 
@@ -11,9 +12,14 @@ export default function getOptions(data, currentLang, selectedCountry?: string) 
     return i18n[key][currentLang];
   }
 
-  // Générer des couleurs pour chaque pays depuis l'échelle définie dans colors.scss
-  const selectedCountryColor = getCssColor("selected-country-color");
-  const countryColors = Array.from({ length: 10 }, (_, i) => getCssColor(`scale-${i + 1}-color`));
+  // Mise en évidence : pays sélectionné en bleu France (trait épais), les 9 autres en couleurs douces (trait fin)
+  const selectedCountryColor = getCssColor("evolution-selected-country-color");
+  const countryColors = Array.from({ length: 9 }, (_, i) => getCssColor(`evolution-country-${i + 1}-color`));
+  const isSelected = (country) => !!selectedCountry && country.country_code === selectedCountry;
+
+  // Couleur des autres pays : rang parmi les pays non sélectionnés
+  const otherCountries = data.countries.filter((country) => !isSelected(country));
+  const getCountryColor = (country) => (isSelected(country) ? selectedCountryColor : countryColors[otherCountries.indexOf(country) % countryColors.length]);
 
   const newOptions: HighchartsInstance.Options = {
     chart: {
@@ -24,7 +30,7 @@ export default function getOptions(data, currentLang, selectedCountry?: string) 
       categories: data.years,
       crosshair: true,
       accessibility: {
-        description: "Years",
+        description: getI18nLabel("years"),
       },
     },
     yAxis: {
@@ -33,7 +39,7 @@ export default function getOptions(data, currentLang, selectedCountry?: string) 
       },
       labels: {
         formatter: function () {
-          return ((this.value as number) / 1000000).toFixed(1) + "M€";
+          return formatToMillionsLang(this.value as number, currentLang);
         },
       },
       gridLineColor: "var(--background-default-grey-hover)",
@@ -46,7 +52,7 @@ export default function getOptions(data, currentLang, selectedCountry?: string) 
         if (this.points) {
           this.points.forEach((point) => {
             const value = point.y || 0;
-            tooltip += `${point.series.name}: <b>${(value / 1000000).toFixed(2)}M€</b><br/>`;
+            tooltip += `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${formatToMillionsLang(value, currentLang)}</b><br/>`;
           });
         }
         return tooltip;
@@ -69,16 +75,24 @@ export default function getOptions(data, currentLang, selectedCountry?: string) 
           hover: {
             lineWidth: 3,
           },
+          // Au survol d'une ligne ou de la légende, les autres pays s'estompent
+          inactive: {
+            opacity: 0.2,
+          },
         },
       },
     },
-    series: data.countries.map((country, index) => ({
+    series: data.countries.map((country) => ({
       name: country[`country_name_${currentLang}`] || country.country_code,
       data: country.evolution.map((item) => item.total_fund_eur),
       type: "line",
-      color: selectedCountry && country.country_code === selectedCountry ? selectedCountryColor : countryColors[index % countryColors.length],
+      color: getCountryColor(country),
+      lineWidth: isSelected(country) ? 3 : 1.5,
+      // Pays sélectionné dessiné au-dessus des autres
+      zIndex: isSelected(country) ? 2 : 1,
       marker: {
         symbol: "circle",
+        radius: isSelected(country) ? 5 : 3,
       },
     })),
   };

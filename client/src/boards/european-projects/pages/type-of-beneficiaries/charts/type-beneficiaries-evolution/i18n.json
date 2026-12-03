@@ -8,8 +8,8 @@
     "en": "Years"
   },
   "fund_eur": {
-    "fr": "Euros (M€)",
-    "en": "Euros (M€)"
+    "fr": "Financements obtenus (M€)",
+    "en": "Funding secured (€M)"
   },
   "evolution": {
     "fr": "Évolution",
@@ -34,5 +34,41 @@
   "OTH": {
     "fr": "Autre",
     "en": "Other"
+  },
+  "REC-lower": {
+    "fr": "établissements de recherche",
+    "en": "research institutions"
+  },
+  "HES-lower": {
+    "fr": "établissements d'enseignement supérieur",
+    "en": "higher education institutions"
+  },
+  "PUB-lower": {
+    "fr": "organismes publics",
+    "en": "public institutions"
+  },
+  "PRC-lower": {
+    "fr": "organismes privés",
+    "en": "private institutions"
+  },
+  "OTH-lower": {
+    "fr": "autres participants",
+    "en": "other participants"
+  },
+  "title": {
+    "fr": "Évolution des financements obtenus par les {type} des 10 principaux pays bénéficiaires",
+    "en": "Trends in funding secured by {type} in the top 10 beneficiary countries"
+  },
+  "description": {
+    "fr": "Évolution annuelle des financements obtenus par type d'entités pour les 10 premiers pays.",
+    "en": "Annual evolution of funding secured by type of entity for the top 10 countries."
+  },
+  "comment": {
+    "fr": "Ce graphique présente, {selectedText}, l'évolution annuelle des financements obtenus par les 10 principaux pays bénéficiaires pour un type d'entités. Le pays sélectionné est mis en évidence ; s'il ne fait pas partie des 10 premiers, il remplace le dixième. Survolez une ligne ou un pays de la légende pour le faire ressortir.",
+    "en": "This chart shows, {selectedText}, the annual trend in funding secured by the top 10 beneficiary countries for a given type of organisation. The selected country is highlighted; if it is not among the top 10, it replaces the tenth. Hover over a line or a country in the legend to highlight it."
+  },
+  "readingKey": {
+    "fr": "{LevelText}, les **{type}** {adj} ont obtenu **{lastAmount}** en **{lastYear}**, contre **{firstAmount}** en **{firstYear}**.",
+    "en": "{LevelText}, {adj} **{type}** secured **{lastAmount}** in **{lastYear}**, compared with **{firstAmount}** in **{firstYear}**."
   }
 }
