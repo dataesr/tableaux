@@ -7,6 +7,61 @@ const router = new express.Router();
 
 const collection_projects_entities = "european-projects_projects-entities";
 
+// Niveau sélectionné le plus fin (destination > thématique > programme > pilier)
+// Renvoyé au front dans le champ "level" : { type, items: [{ code, name_fr, name_en }] } ou null
+const LEVELS = [
+  { type: "destination", param: "destinations", separator: ",", codeKey: "destination_code", nameKey: null },
+  { type: "topic", param: "thematics", separator: ",", codeKey: "thema_code", nameKey: "thema_name" },
+  { type: "program", param: "programs", separator: "|", codeKey: "programme_code", nameKey: "programme_name" },
+  { type: "pillar", param: "pillars", separator: "|", codeKey: "pilier_code", nameKey: "pilier_name" },
+];
+
+async function getLevel(query) {
+  const level = LEVELS.find((l) => query[l.param]);
+  if (!level) return null;
+
+  let codes = query[level.param].split(level.separator);
+  if (level.type === "topic") {
+    codes = codes.filter((code) => !["ERC", "MSCA"].includes(code));
+  }
+  if (codes.length === 0) return null;
+
+  // les destinations sont affichées par leur code
+  if (!level.nameKey) {
+    return { type: level.type, items: codes.map((code) => ({ code })) };
+  }
+
+  const items = await db
+    .collection(collection_projects_entities)
+    .aggregate([
+      {
+        $match: { [level.codeKey]: { $in: codes } },
+      },
+      {
+        $group: {
+          _id: `$${level.codeKey}`,
+          name_fr: { $first: `$${level.nameKey}_fr` },
+          name_en: { $first: `$${level.nameKey}_en` },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          code: "$_id",
+          name_fr: 1,
+          name_en: 1,
+        },
+      },
+    ])
+    .toArray();
+
+  // garde l'ordre de la sélection et le code si aucun nom n'est trouvé
+  return {
+    type: level.type,
+    items: codes.map((code) => items.find((item) => item.code === code) ?? { code }),
+  };
+}
+
 router
   .route("/european-projects/beneficiaries/main-beneficiaries-pct-50")
   .get(async (req, res) => {
@@ -47,34 +102,37 @@ router
       filters.framework = "Horizon Europe";
       filters.stage = "successful";
 
-      const data = await db
-        .collection(collection_projects_entities)
-        .aggregate([
-          {
-            $match: filters,
-          },
-          {
-            $group: {
-              _id: {
-                name: "$entities_name_group",
-                acronym: "$entities_acronym_group",
+      const [data, level] = await Promise.all([
+        db
+          .collection(collection_projects_entities)
+          .aggregate([
+            {
+              $match: filters,
+            },
+            {
+              $group: {
+                _id: {
+                  name: "$entities_name_group",
+                  acronym: "$entities_acronym_group",
+                },
+                total_fund_eur: { $sum: "$calculated_fund" },
               },
-              total_fund_eur: { $sum: "$calculated_fund" },
             },
-          },
-          {
-            $project: {
-              _id: 0,
-              name: "$_id.name",
-              acronym: "$_id.acronym",
-              total_fund_eur: 1,
+            {
+              $project: {
+                _id: 0,
+                name: "$_id.name",
+                acronym: "$_id.acronym",
+                total_fund_eur: 1,
+              },
             },
-          },
-          {
-            $sort: { total_fund_eur: -1 },
-          },
-        ])
-        .toArray();
+            {
+              $sort: { total_fund_eur: -1 },
+            },
+          ])
+          .toArray(),
+        getLevel(req.query),
+      ]);
 
       const total = data.reduce((acc, el) => acc + el.total_fund_eur, 0);
       const half = total / 2;
@@ -89,7 +147,7 @@ router
         }
       }
 
-      res.status(200).json({ total_fund_eur: total, list });
+      res.status(200).json({ total_fund_eur: total, list, level });
     } catch (error) {
       console.error("Error fetching main beneficiaries:", error);
       res.status(500).json({ error: "Erreur interne du serveur" });

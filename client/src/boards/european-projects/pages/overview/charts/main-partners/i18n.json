@@ -1,0 +1,42 @@
+{
+  "title": {
+    "fr": "Participants concentrant 50 % des financements obtenus par {country}",
+    "en": "participants that account for 50% of the funding secured by {country}"
+  },
+  "comment": {
+    "fr": "Ce graphique présente, {selectedText}, les participants {adj} qui concentrent 50 % des financements obtenus par {country}. Il permet d'identifier les acteurs clés dans la répartition des financements et d'analyser leur rôle dans le contexte des projets européens. Chaque barre représente un participant, avec la longueur de la barre indiquant le montant total des financements obtenus. Les participants sont classés par ordre décroissant de financement, permettant ainsi d'identifier rapidement les principaux bénéficiaires.",
+    "en": "This chart shows, {selectedText}, the {adj} participants that account for 50% of the funding secured by {country}. It helps identify the key players in the distribution of funding and analyse their role in the context of European projects. Each bar represents a participant, with the length of the bar indicating the total amount of funding secured. Participants are ranked in descending order of funding, making it easy to quickly identify the main beneficiaries."
+  },
+  "readingKey": {
+    "fr": "{LevelText}, **{partner}** a obtenu un financement total de **{amount}**, soit **{share}** des financements obtenus par {country}.",
+    "en": "{LevelText}, **{partner}** secured a total of **{amount}** in grants, i.e. **{share}** of the funding secured by {country}."
+  }, 
+  "series-name": {
+    "fr": "Financements obtenus (M€)",
+    "en": "Funding secured (€M)"
+  },
+  "totalFunding": {
+    "fr": "Financement total",
+    "en": "Total funding"
+  },
+  "beneficiary": {
+    "fr": "Bénéficiaire",
+    "en": "Beneficiary"
+  },
+  "acronym": {
+    "fr": "Acronyme",
+    "en": "Acronym"
+  },
+  "total-funding": {
+    "fr": "Financement total",
+    "en": "Total funding"
+  },
+  "table-caption": {
+    "fr": "Liste des principaux bénéficiaires concentrant 50 % des financements (en millions d'euros)",
+    "en": "List of main beneficiaries accounting for 50% of funding (in million euros)"
+  },
+  "no-data-table": {
+    "fr": "Aucune donnée disponible",
+    "en": "No data available"
+  }
+}

@@ -2,9 +2,9 @@ import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.sr
 
 import { getI18nLabel } from "../../../../../../utils";
 import { getCssColor } from "../../../../../../utils/colors";
-import { formatToMillions } from "../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../components/chart-ep";
-import i18n from "../../i18n-charts.json";
+import { formatToMillionsLang } from "../../../../../../utils/format";
+import i18n from "./i18n.json";
 
 export default function getOptions(data, currentLang) {
   if (!data) return null;
@@ -30,11 +30,11 @@ export default function getOptions(data, currentLang) {
     series: [
       {
         type: "bar",
-        name: "Financements obtenus (M€)",
-        color: getCssColor("main-partner"),
+        name: getI18nLabel(i18n, "series-name", currentLang),
+        color: getCssColor("successful-project"),
         groupPadding: 0,
         data: data.list.map((item) => ({
-          label: formatToMillions(item.total_fund_eur),
+          label: formatToMillionsLang(item.total_fund_eur, currentLang),
           name: item.acronym || item.name,
           y: item.total_fund_eur,
         })),
@@ -47,7 +47,7 @@ export default function getOptions(data, currentLang) {
         dataLabels: {
           enabled: true,
           formatter: function () {
-            return formatToMillions(this.y ?? 0);
+            return formatToMillionsLang(this.y ?? 0, currentLang);
           },
         },
       },
