@@ -1,26 +1,66 @@
 {
   "REC": {
-    "fr": "Établissement de recherche",
-    "en": "Research institution"
+    "fr": "Établissements de recherche",
+    "en": "Research organisations"
   },
   "PUB": {
-    "fr": "Organisme public",
-    "en": "Public institution"
+    "fr": "Organismes publics",
+    "en": "Public bodies"
   },
   "PRC": {
-    "fr": "Organisme privé",
-    "en": "Private institution"
+    "fr": "Organismes privés à but lucratif",
+    "en": "Private for-profit entities"
   },
   "HES": {
-    "fr": "Établissement d'enseignement supérieur",
-    "en": "Higher education institution"
+    "fr": "Établissements d'enseignement secondaire ou supérieur",
+    "en": "Higher or secondary education Establishments"
   },
   "OTH": {
-    "fr": "Autre",
-    "en": "Other"
+    "fr": "Autres participants",
+    "en": "Other participants"
+  },
+  "REC-lower": {
+    "fr": "établissements de recherche",
+    "en": "research organisations"
+  },
+  "PUB-lower": {
+    "fr": "organismes publics",
+    "en": "public bodies"
+  },
+  "PRC-lower": {
+    "fr": "organismes privés à but lucratif",
+    "en": "private for-profit entities"
+  },
+  "HES-lower": {
+    "fr": "établissements d'enseignement secondaire ou supérieur",
+    "en": "higher or secondary education Establishments"
+  },
+  "OTH-lower": {
+    "fr": "autres participants",
+    "en": "other participants"
   },
   "xAxis-label": {
-    "fr": "Total subventions en millions d'euros",
-    "en": "Total grants in million euros"
+    "fr": "Financements (M€)",
+    "en": "Funding (€M)"
+  },
+  "xAxis-description": {
+    "fr": "Types d'entités",
+    "en": "Types of entities"
+  },
+  "series-name": {
+    "fr": "Financements obtenus",
+    "en": "Funding secured"
+  },
+  "title": {
+    "fr": "Financements obtenus par type de participants {adj}",
+    "en": "Funding secured by type of {adj} participants"
+  },
+  "comment": {
+    "fr": "Ce graphique présente, {selectedText}, la répartition des financements obtenus par le pays sélectionné par type d'entités : établissements de recherche (REC), établissements d'enseignement supérieur (HES), organismes publics (PUB), organismes privés (PRC) et autres (OTH).",
+    "en": "This chart shows, {selectedText}, the breakdown of funding secured by {country} by type of organisation: research organisations (REC), higher or secondary education establishments (HES), public bodies (PUB), private for-profit entities (PRC) and other (OTH)."
+  },
+  "readingKey": {
+    "fr": "Les **{type}** {adj} ont obtenu **{amount}** {levelText}, soit **{share}** des financements obtenus par {country}.",
+    "en": "{adj} **{type}** secured **{amount}** {levelText}, i.e. **{share}** of all funding secured by {country}."
   }
 }
