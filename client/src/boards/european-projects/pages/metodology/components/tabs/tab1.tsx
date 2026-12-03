@@ -3,9 +3,6 @@ import { Title, Text } from "@dataesr/dsfr-plus";
 export default function Tab1() {
   return (
     <>
-      <Title as="h1" look="h3">
-        Informations
-      </Title>
       <Title as="h2" look="h4">
         Le périmètre des données retenues pour l'analyse
       </Title>
@@ -28,8 +25,14 @@ export default function Tab1() {
             <br />
             Pour les évolutions, l'analyse couvre l'ensemble des PCRI depuis le FP6 (2002-2006). Pour le FP6 sont uniquement disponibles les projets lauréats.
           </li>
+          <li>
+            <strong>Pays</strong>
+            <br />
+                        Les territoires d'outre-mer sont rattachés au pays dont ils dépendent, qu'il s'agisse d'un État membre ou non (par exemple, Porto Rico et Guam sont comptabilisés avec les États-Unis). Le périmètre « France » inclut donc l'ensemble des territoires ultramarins : les départements et régions d'outre-mer (Guadeloupe, Guyane, Martinique, Mayotte, La Réunion), les collectivités d'outre-mer (Polynésie française, Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon, Wallis-et-Futuna), la Nouvelle-Calédonie, les Terres australes et antarctiques françaises et Clipperton. Il comprend également les écoles françaises à l'étranger : l'École française d'Athènes, l'École française de Rome, la Casa de Velázquez (Madrid), l'Institut français d'archéologie orientale (Le Caire) et l'École française d'Extrême-Orient.
+          </li>
         </ul>
       </div>
+      <br />
       <Title as="h2" look="h4">
         Les 4 indicateurs de base
       </Title>
@@ -78,6 +81,7 @@ export default function Tab1() {
           </li>
         </ul>
       </div>
+      <br />
       <Title as="h2" look="h4">
         Des indicateurs de base aux indicateurs dérivés
       </Title>
@@ -107,30 +111,6 @@ export default function Tab1() {
             et la répartition des coordinations au sein des consortiums en précise la nature.
           </li>
         </ul>
-      </div>
-      <Title as="h2" look="h4">
-        Entités européennes et internationales
-      </Title>
-      <Text>
-        Le repérage des entités européennes et internationales permet de proposer deux visions de la participation des acteurs au programme-cadre : une vision proche de celle de la Commission européenne, qui les conserve dans le calcul des
-        indicateurs, ou une vision plus nationale, qui les exclut.
-        <br />
-        Ces entités sont repérées manuellement. La liste n’est pas exhaustive et peut évoluer en fonction des échanges entre les services.
-      </Text>
-
-      <div>
-        Les entités européennes et internationales comprennent :
-        <ul style={{ listStyle: "inherit", paddingLeft: "1.2rem" }}>
-          <li>les organisations internationales</li>
-          <li>les organisations intergouvernementales</li>
-          <li>les agences liées à la CE</li>
-          <li>les structures communes comme le CERN&#44;, l'ESA</li>
-          <li>les réseaux EIT, GEANT ou COST</li>
-        </ul>
-        La liste complète des entités identifiées est disponible ci-dessous
-        <br />
-        ...
-        {/* TODO: list of entities */}
       </div>
     </>
   );
