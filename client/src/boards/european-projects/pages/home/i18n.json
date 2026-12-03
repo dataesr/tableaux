@@ -4,8 +4,8 @@
     "en": "DASHBOARD"
   },
   "title1": {
-    "fr": "Tableau de bord des projets européens (Horizon Europe)",
-    "en": "European Projects Dashboard (Horizon Europe)"
+    "fr": "Tableau de bord des financements européens de la recherche",
+    "en": "Dashboard of EU research funding"
   },
   "bloc1": {
     "fr": "Le programme <b>Horizon Europe</b><glossary>he</glossary> repose sur <b>quatre piliers</b> complémentaires qui structurent son action en faveur de la recherche et de l’innovation en Europe.",
@@ -24,8 +24,8 @@
     "en": "Global Challenges and European Industrial Competitiveness"
   },
   "HORIZON-2-description": {
-    "fr": "Ce pilier finance des projets collaboratifs pour répondre aux grands défis sociétaux (santé, climat, énergie, sécurité, alimentation...) tout en stimulant l’innovation industrielle. Il est organisé en *clusters* thématiques favorisant les synergies entre les disciplines.",
-    "en": "It funds collaborative projects to address major societal challenges (health, climate, energy, security, food...) while stimulating industrial innovation. It is organized into thematic *clusters* that promote synergies between disciplines."
+    "fr": "Ce pilier finance des projets collaboratifs pour répondre aux grands défis sociétaux (santé, climat, énergie, sécurité, alimentation...) tout en stimulant l’innovation industrielle. Il est organisé en clusters thématiques favorisant les synergies entre les disciplines.",
+    "en": "It funds collaborative projects to address major societal challenges (health, climate, energy, security, food...) while stimulating industrial innovation. It is organized into thematic clusters that promote synergies between disciplines."
   },
   "HORIZON-3-title": {
     "fr": "Europe innovante",
@@ -76,7 +76,7 @@
     "en": "Marie Skłodowska-Curie Actions"
   },
   "msca-description": {
-    "fr": "Le programme européen « Actions Marie Skłodowska-Curie » (MSCA) est le programme de référence de l’Union européenne pour la mobilité, la formation et le développement de la carrière des chercheurs. Au sein du programme-cadre « Horizon Europe », il est intégré au pilier 1 dédié à la science d’excellence.",
+    "fr": "Le programme européen « Actions Marie Skłodowska-Curie » est le programme de référence de l’Union européenne pour la mobilité, la formation et le développement de la carrière des chercheurs. Au sein du programme-cadre « Horizon Europe », il est intégré au pilier 1 dédié à la science d’excellence.",
     "en": "The Marie Skłodowska-Curie Actions (MSCA) programme is the European Union’s flagship programme for researchers’ mobility, training and career development. Within the Horizon Europe framework programme, it is part of Pillar 1, dedicated to excellent science."
   },
   "erc-subtitle": {
@@ -84,8 +84,8 @@
     "en": "The European Research Council"
   },
   "erc-description": {
-    "fr": "L’ERC (Conseil européen de la recherche) finance des projets de recherche exploratoire, aux frontières de la connaissance, dans tous les domaines de la science et de la technologie. Le seul critère de sélection est celui de l’excellence scientifique.",
-    "en": "The ERC (European Research Council) funds exploratory research projects at the frontiers of knowledge in all fields of science and technology. The sole selection criterion is scientific excellence."
+    "fr": "L’ERC (Conseil européen de la recherche) finance des projets de recherche exploratoire, aux frontières de la connaissance, dans tous les domaines de la science et de la technologie. Le seul critère de sélection est celui de l’excellence scientifique. Au sein du programme-cadre « Horizon Europe », il est intégré au pilier 1 dédié à la science d’excellence.",
+    "en": "The ERC (European Research Council) funds exploratory research projects at the frontiers of knowledge in all fields of science and technology. The sole selection criterion is scientific excellence. Within the Horizon Europe framework programme, it is part of Pillar 1, dedicated to excellent science."
   },
   "timeline-link": {
     "fr": "Visualisez et analysez l’évolution des programmes européens de recherche",
