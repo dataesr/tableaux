@@ -6,15 +6,17 @@ import i18nLevels from "./i18n-levels.json";
 export type Level = "pillar" | "program" | "topic" | "destination";
 export type Lang = "fr" | "en";
 export type LevelName = { fr: string; en: string };
+// Niveau des textes : "all" = aucun filtre de niveau (ensemble d'Horizon Europe)
+type TextLevel = Level | "all";
 
-const label = (level: Level, key: string, lang: Lang): string => (i18nLevels as any)[level]?.[key]?.[lang] ?? "";
+const label = (level: TextLevel, key: string, lang: Lang): string => (i18nLevels as any)[level]?.[key]?.[lang] ?? "";
 
 // Fragments de texte liés au niveau, lus dans i18n-levels.json
 // {inLevel}  : "Dans le pilier"
 // {byLevel}  : "par pilier"
 // {scope}    : "pour chaque pilier"
 // {selected} : "le pilier sélectionné" (ou "les topics sélectionnés" si count > 1)
-export function getLevelLabels(level: Level, lang: Lang, count = 1) {
+export function getLevelLabels(level: TextLevel, lang: Lang, count = 1) {
   const selectedKey = count > 1 && (i18nLevels as any)[level]?.selectedPlural ? "selectedPlural" : "selected";
   return {
     inLevel: label(level, "inLevel", lang),
@@ -49,7 +51,7 @@ const lowerFirst = (text: string) => (text ? text.charAt(0).toLowerCase() + text
 // {inLevel}  : "dans le pilier XXX" (minuscule initiale : placé en milieu de phrase)
 // {byLevel}  : "par pilier"
 // {scope}    : "pour chaque pilier"
-export function getLevelVars(level: Level, levelName: string, lang: Lang, count = 1) {
+export function getLevelVars(level: TextLevel, levelName: string, lang: Lang, count = 1) {
   const labels = getLevelLabels(level, lang, count);
   return {
     selected: labels.selected,
@@ -89,26 +91,22 @@ export function getLevelFromResponse(data): { level: Level | null; name: LevelNa
   return { level: type, name, count: Math.max(items.length, 1) };
 }
 
-const NO_LEVEL: Record<Lang, string> = { fr: "par Horizon Europe", en: "under Horizon Europe" };
 const IN: Record<Lang, string> = { fr: "dans", en: "in" };
 
-// Fragment à insérer en milieu de phrase :
-// - aucun niveau ("tous les piliers") : "par Horizon Europe"
-// - 1 élément                         : "dans le pilier Excellence science"
-// - plusieurs éléments                : "dans les thématiques sélectionnées"
-export function getLevelText({
-  level,
-  lang,
-  name,
-  count = 1,
-}: {
-  level: Level | null;
-  lang: Lang;
-  name: LevelName | null;
-  count?: number;
-}): string {
-  if (!level) return NO_LEVEL[lang];
-  const vars = getLevelVars(level, name?.[lang] ?? "", lang, count);
-  if (count > 1) return `${IN[lang]} ${vars.selected}`;
+// {levelText} : fragment précis, en milieu de phrase
+// - aucun niveau       : "dans Horizon Europe"
+// - 1 élément          : "dans le pilier Excellence scientifique"
+// - plusieurs éléments : "dans les thématiques sélectionnées"
+export function getLevelText({ level, lang, name, count = 1 }: { level: Level | null; lang: Lang; name: LevelName | null; count?: number }): string {
+  const vars = getLevelVars(level ?? "all", name?.[lang] ?? "", lang, count);
+  if (level && count > 1) return `${IN[lang]} ${vars.selected}`;
   return vars.inLevel;
+}
+
+// {selectedText} : fragment général, pour les commentaires
+// - aucun niveau : "pour l'ensemble d'Horizon Europe"
+// - sinon        : "pour le pilier sélectionné" / "pour les thématiques sélectionnées"
+export function getSelectedText(level: Level | null, lang: Lang, count = 1): string {
+  const FOR = lang === "fr" ? "pour" : "for";
+  return `${FOR} ${getLevelVars(level ?? "all", "", lang, count).selected}`;
 }

@@ -1,4 +1,8 @@
 {
+  "all": {
+  "inLevel": { "en": "Under Horizon Europe", "fr": "Dans Horizon Europe" },
+  "selected": { "en": "Horizon Europe as a whole", "fr": "l'ensemble d'Horizon Europe" }
+  },
   "pillar": {
     "inLevel": { "en": "In the pillar", "fr": "Dans le pilier" },
     "byLevel": { "en": "by pillar", "fr": "par pilier" },
