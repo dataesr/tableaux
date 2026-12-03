@@ -14,8 +14,10 @@
   --selected-country-color: #6dd897; // pays sélectionné
   --associated-countries-color: #09622a; // pays associés
   --collaboration-color: #5523ac; // collaboration
-  --coordination-color: var(--blue-ecume-sun-247); // coordination
-  --partner-color: var(--purple-glycine-sun-319); // partenaire
+  --coordinator-color: #273a8c;  // coordination
+  --partner-color: #7b8fd6; // partenaire
+  --coordinator-color-dark: #C3CCF2;  // coordination
+  --partner-color-dark: #6F84CF; // bleu gris - texte #161616 4,9:1
   --candidats-color: #009099; // candidats
   --participants-color: #233e41; // participants
 
@@ -206,11 +208,11 @@
   --project-type-ria-color: var(--scale-7-color);
 
   // beneficiaries-types colors
-  --beneficiarie-type-REC-color: #5a55d6; /* indigo     - texte blanc   5,7:1 */
-  --beneficiarie-type-HES-color: #cc3a79; /* azur       - texte #161616 5,0:1 */
-  --beneficiarie-type-PUB-color: #9050c8; /* violet     - texte blanc   5,0:1 */
-  --beneficiarie-type-PRC-color: #e8743a; /* orange     - texte #161616 6,0:1 */
-  --beneficiarie-type-OTH-color: #2b8cd6; /* framboise  - texte blanc   4,7:1 */
+  --beneficiarie-type-REC-color: #835c86; // prune     - texte blanc   5,5:1
+  --beneficiarie-type-HES-color: #9a87bc; // lavande   - texte #161616 5,7:1
+  --beneficiarie-type-PUB-color: #ce70c7; // orchidée  - texte #161616 5,8:1
+  --beneficiarie-type-PRC-color: #a0551a; // cuivre    - texte blanc   5,5:1
+  --beneficiarie-type-OTH-color: #359a54; // émeraude  - texte #161616 5,1:1
 
   // framework colors
   --framework-fp6-color: var(--scale-1-color);
