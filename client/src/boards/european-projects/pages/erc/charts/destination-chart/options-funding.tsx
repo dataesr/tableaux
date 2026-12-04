@@ -1,19 +1,11 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
+
+import { getI18nLabel } from "../../../../../../utils";
+import { getCssColor } from "../../../../../../utils/colors";
+import { formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import type { DestinationChartItem } from "./query";
-import { formatCurrency, formatToRates } from "../../../../../../utils/format";
-
-// Mapping des codes de destination vers des noms lisibles
-const DESTINATION_NAMES: Record<string, { fr: string; en: string }> = {
-  STG: { fr: "Starting Grants", en: "Starting Grants" },
-  COG: { fr: "Consolidator Grants", en: "Consolidator Grants" },
-  ADG: { fr: "Advanced Grants", en: "Advanced Grants" },
-  SYG: { fr: "Synergy Grants", en: "Synergy Grants" },
-  POC: { fr: "Proof of Concept", en: "Proof of Concept" },
-};
-
-// Ordre de tri des destinations
-const DESTINATION_ORDER = ["STG", "COG", "ADG", "SYG", "POC"];
+import i18n from "./i18n.json";
 
 interface OptionsParams {
   data: DestinationChartItem[];
@@ -23,38 +15,30 @@ interface OptionsParams {
 export default function OptionsFunding({ data, currentLang = "fr" }: OptionsParams) {
   if (!data || data.length === 0) return null;
 
-  // Trier les données selon l'ordre défini
-  const sortedData = [...data].sort((a, b) => {
-    const indexA = DESTINATION_ORDER.indexOf(a.destination_code);
-    const indexB = DESTINATION_ORDER.indexOf(b.destination_code);
-    return (indexA === -1 ? 999 : indexA) - (indexB === -1 ? 999 : indexB);
-  });
+  const lang: "fr" | "en" = currentLang === "en" ? "en" : "fr";
 
-  // Préparer les catégories (codes de destination)
-  const categories = sortedData.map((d) => d.destination_code);
+  // Trier les données selon destination_sort
+  const sortedData = [...data].sort((a, b) => a.destination_sort.localeCompare(b.destination_sort, undefined, { numeric: true }));
+
+  // Préparer les catégories (libellés des destinations)
+  const categories = sortedData.map((d) => d.destination_name_en);
 
   // Préparer les données pour les barres (en millions d'euros)
-  const evaluatedData = sortedData.map((d) => (d.evaluated?.total_funding_entity || 0) / 1000000);
-  const successfulData = sortedData.map((d) => (d.successful?.total_funding_entity || 0) / 1000000);
+  const evaluatedData = sortedData.map((d) => (d.evaluated?.total_funding_project || 0) / 1000000);
+  const successfulData = sortedData.map((d) => (d.successful?.total_funding_project || 0) / 1000000);
 
   // Calculer les taux de succès (basé sur les financements)
-  const successRates = sortedData.map((d) => {
-    const evaluated = d.evaluated?.total_funding_entity || 0;
-    const successful = d.successful?.total_funding_entity || 0;
-    return evaluated > 0 ? (successful / evaluated) * 100 : 0;
+  const successRates = evaluatedData.map((evaluated, i) => {
+    if (evaluated <= 0) return { label: 0, y: 0 };
+    const rate = (successfulData[i] / evaluated) * 100;
+    if (rate > 100) return { label: rate, y: 100, marker: { symbol: "triangle" } };
+    return { label: rate, y: rate };
   });
 
-  // Récupérer les couleurs CSS
-  const rootStyles = getComputedStyle(document.documentElement);
-  const evaluatedColor = rootStyles.getPropertyValue("--evaluated-project-color").trim() || "#009099";
-  const successfulColor = rootStyles.getPropertyValue("--successful-project-color").trim() || "#233e41";
-  const successRateColor = rootStyles.getPropertyValue("--average-success-rate-color").trim() || "#d75521";
-
-  const titleText = currentLang === "fr" ? "Financements par type de financement ERC" : "Funding by ERC funding type";
+  const successRateColor = getCssColor("success-rate") || "#00A95F";
 
   const newOptions: HighchartsInstance.Options = {
     chart: {
-      height: 400,
       events: {
         render(this: any) {
           (this._stems || []).forEach((el: any) => el.destroy());
@@ -67,141 +51,81 @@ export default function OptionsFunding({ data, currentLang = "fr" }: OptionsPara
             this._stems.push(
               this.renderer
                 .path(["M", this.plotLeft + pt.plotX, y0, "L", this.plotLeft + pt.plotX, this.plotTop + pt.plotY])
-                .attr({ stroke: successRateColor, "stroke-width": 1.5, dashstyle: "Dot", zIndex: 3 })
+                .attr({ stroke: successRateColor, "stroke-width": 2, dashstyle: "Dot", zIndex: 3 })
                 .add(),
             );
           });
         },
       },
     },
-    title: {
-      text: titleText,
-      style: {
-        fontSize: "14px",
-        fontWeight: "600",
-      },
-    },
-    xAxis: {
-      categories,
-      crosshair: true,
-      labels: {
-        formatter: function () {
-          const code = this.value as string;
-          return DESTINATION_NAMES[code]?.[currentLang] || code;
-        },
-        style: { fontSize: "12px" },
-      },
-    },
+    xAxis: { categories, crosshair: true },
     yAxis: [
       {
-        // Axe principal pour les financements
-        title: {
-          text: currentLang === "fr" ? "Financements (M€)" : "Funding (M€)",
-          style: { fontSize: "13px" },
-        },
+        title: { text: getI18nLabel(i18n, "funding-axis", lang) },
         min: 0,
-        labels: {
-          formatter: function () {
-            return `${this.value} M€`;
-          },
-        },
+        gridLineColor: "var(--background-default-grey-hover)",
+        gridLineWidth: 0.5,
       },
       {
-        // Axe secondaire pour le taux de succès
-        title: {
-          text: currentLang === "fr" ? "Taux de succès (%)" : "Success rate (%)",
-          style: { fontSize: "13px", color: successRateColor },
-        },
+        title: { text: getI18nLabel(i18n, "success-rate-axis", lang) },
         opposite: true,
         min: 0,
         max: 100,
-        labels: {
-          format: "{value}%",
-          style: { color: successRateColor },
-        },
+        labels: { format: "{value}%" },
       },
     ],
-    legend: {
-      enabled: true,
-      align: "center",
-      verticalAlign: "bottom",
-      layout: "horizontal",
-    },
+    legend: { enabled: true, align: "center", verticalAlign: "bottom", layout: "horizontal" },
     tooltip: {
       shared: true,
       useHTML: true,
       formatter: function () {
-        const points = this.points;
-        if (!points) return "";
-
-        const destinationCode = String(this.x);
-        const destinationName = DESTINATION_NAMES[destinationCode]?.[currentLang] || destinationCode;
-
-        let html = `<strong>${destinationName}</strong><br/>`;
-
-        points.forEach((point) => {
-          const seriesName = point.series.name;
+        let html = `<strong>${this.category}</strong><br/>`;
+        (this.points || []).forEach((point) => {
           const value = point.y || 0;
-
-          if (point.series.type === "scatter") {
-            html += `<span style="color:${point.color}">●</span> ${seriesName}: <strong>${formatToRates(value / 100)}</strong><br/>`;
-          } else {
-            html += `<span style="color:${point.color}">●</span> ${seriesName}: <strong>${formatCurrency(value * 1000000)}</strong><br/>`;
-          }
+          const formatted = point.series.type === "scatter" ? formatToPercentLang(value, lang) : formatToMillionsLang(value * 1000000, lang);
+          html += `<span style="color:${point.color}">●</span> ${point.series.name}: <strong>${formatted}</strong><br/>`;
         });
-
         return html;
       },
     },
     plotOptions: {
       column: {
-        grouping: true,
         borderWidth: 0,
-        borderRadius: 2,
-      },
-      line: {
-        marker: {
-          enabled: true,
-          radius: 5,
-        },
-        lineWidth: 2,
+        grouping: true,
+        maxPointWidth: 90,
+        groupPadding: 0.25, // espace entre les catégories (par défaut 0.2)
+        pointPadding: 0.1,
       },
     },
     series: [
       {
         type: "column",
-        name: currentLang === "fr" ? "Financements demandés" : "Requested funding",
-        color: evaluatedColor,
+        name: getI18nLabel(i18n, "requested-funding", lang),
+        color: getCssColor("evaluated-project"),
         data: evaluatedData,
         yAxis: 0,
       },
       {
         type: "column",
-        name: currentLang === "fr" ? "Financements obtenus" : "Obtained funding",
-        color: successfulColor,
+        name: getI18nLabel(i18n, "obtained-funding", lang),
+        color: getCssColor("successful-project"),
         data: successfulData,
         yAxis: 0,
       },
       {
         type: "scatter",
-        name: currentLang === "fr" ? "Taux de succès" : "Success rate",
+        name: getI18nLabel(i18n, "success-rate", lang),
         color: successRateColor,
         data: successRates,
         yAxis: 1,
-        pointPlacement: 0,
         marker: { symbol: "circle", radius: 6 },
         dataLabels: {
           enabled: true,
           formatter: function () {
-            return formatToRates(((this as any).y || 0) / 100);
+            return formatToPercentLang((this as any).label || 0, lang);
           },
           y: -10,
-          style: {
-            fontSize: "11px",
-            fontWeight: "600",
-            color: successRateColor,
-            textOutline: "none",
-          },
+          style: { fontSize: "11px", fontWeight: "600", textOutline: "none" },
         },
         zIndex: 5,
       } as any,

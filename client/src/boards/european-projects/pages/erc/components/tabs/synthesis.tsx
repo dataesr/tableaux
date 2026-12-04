@@ -31,19 +31,22 @@ export default function SyntheseContent() {
       </Title>
       {/* Cartes de synthèse principales */}
       <ErcSynthesisCards countryCode={countryCode} callYear={callYear} countryAdj={countryAdj} />
-      {/* Cartes par type de financement */}
-      <ErcDestinationCards countryCode={countryCode} callYear={callYear} />
-      {/* Graphique par type de financement */}
-      <DestinationChart countryCode={countryCode} callYear={callYear} currentLang={currentLang} />
-      {/* Cartes par panel ERC */}
-      <Title as="h3" className="fr-mt-4w">
-        {getI18nLabel(i18n, "panelFunding.sectionTitle", currentLang)}
-      </Title>
-      <ErcPanelCards countryCode={countryCode} callYear={callYear} />
-      {/* Graphique par panel ERC */}
-      <PanelChart countryCode={countryCode} callYear={callYear} currentLang={currentLang} />
-      {/* Graphique détaillé par panel ERC */}
-      <PanelDetailChart countryCode={countryCode} callYear={callYear} currentLang={currentLang} />
+      <div className="fr-mt-8w">
+        {/* Cartes par type de financement */}
+        <ErcDestinationCards countryCode={countryCode} callYear={callYear} />
+        {/* Graphique par type de financement */}
+        <DestinationChart countryCode={countryCode} callYear={callYear} currentLang={currentLang} />
+      </div>
+      <div className="fr-mt-8w">
+          {/* Cartes par panel ERC */}
+          <ErcPanelCards countryCode={countryCode} callYear={callYear} />
+          {/* Graphique par panel ERC */}
+          <PanelChart countryCode={countryCode} callYear={callYear} currentLang={currentLang} />
+          {/* Graphique détaillé par panel ERC */}
+          <PanelDetailChart countryCode={countryCode} callYear={callYear} currentLang={currentLang} />
+      </div>
+
+
       <PanelFundingChart countryAdjective={countryAdj.m} currentLang={currentLang} />
     </div>
   );

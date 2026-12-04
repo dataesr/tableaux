@@ -9,6 +9,7 @@ export interface ErcStatCardData {
   subtitle?: string;
   evaluatedCount: number;
   successfulCount: number;
+  fundingAmountEvaluated: number;
   fundingAmount: number;
   piCountSuccessful: number;
   piCountEvaluated: number;
@@ -22,65 +23,34 @@ interface ErcStatCardProps {
 }
 
 export function ErcStatCard({ data, viewMode, accentColor, badgeColor }: ErcStatCardProps) {
-  const successRate = data.evaluatedCount > 0 ? data.successfulCount / data.evaluatedCount : 0;
-
   const badgeStyle = badgeColor ? { backgroundColor: `${badgeColor}20`, color: badgeColor } : undefined;
 
-  function Content() {
-    switch (viewMode) {
-      case "projects":
-        return (
-          <>
-            <div className="stat-card-stats">
-              <div className="stat-group evaluated">
-                <div className="stat-label">Projets évalués</div>
-                <div className="stat-value">{formatNumber(data.evaluatedCount)}</div>
-              </div>
+  const getRate = (successful: number, evaluated: number) => (evaluated > 0 ? successful / evaluated : 0);
 
-              <div className="stat-group successful">
-                <div className="stat-label">Projets lauréats</div>
-                <div className="stat-value">{formatNumber(data.successfulCount)}</div>
-              </div>
-            </div>
+  const stats = {
+    projects: {
+      evaluatedLabel: "Projets évalués",
+      successfulLabel: "Projets lauréats",
+      evaluatedValue: formatNumber(data.evaluatedCount),
+      successfulValue: formatNumber(data.successfulCount),
+      rate: getRate(data.successfulCount, data.evaluatedCount),
+    },
+    pi: {
+      evaluatedLabel: "PI évalués",
+      successfulLabel: "PI lauréats",
+      evaluatedValue: formatNumber(data.piCountEvaluated),
+      successfulValue: formatNumber(data.piCountSuccessful),
+      rate: getRate(data.piCountSuccessful, data.piCountEvaluated),
+    },
+    funding: {
+      evaluatedLabel: "Financements demandés",
+      successfulLabel: "Financements obtenus",
+      evaluatedValue: formatCurrency(data.fundingAmountEvaluated),
+      successfulValue: formatCurrency(data.fundingAmount),
+      rate: getRate(data.fundingAmount, data.fundingAmountEvaluated),
+    },
+  }[viewMode];
 
-            <div className="success-rate">
-              <span className="rate-label">Taux de succès</span>
-              <span className="rate-value">{formatToRates(successRate)}</span>
-            </div>
-          </>
-        );
-
-      case "pi":
-        return (
-          <div className="stat-card-stats">
-            <div className="stat-group">
-              <div className="stat-label">Chercheurs PI évalués</div>
-              <div className="stat-value">{formatNumber(data.piCountEvaluated)}</div>
-            </div>
-
-            <div className="stat-group">
-              <div className="stat-label">Chercheurs PI lauréats</div>
-              <div className="stat-value funding">{formatNumber(data.piCountSuccessful)}</div>
-            </div>
-          </div>
-        );
-
-      default:
-        return (
-          <div className="stat-card-stats">
-            <div className="stat-group">
-              <div className="stat-label">Chercheurs PI</div>
-              <div className="stat-value">{formatNumber(data.piCountSuccessful)}</div>
-            </div>
-
-            <div className="stat-group">
-              <div className="stat-label">Financement</div>
-              <div className="stat-value funding">{formatCurrency(data.fundingAmount)}</div>
-            </div>
-          </div>
-        );
-    }
-  }
   return (
     <div className="erc-stat-card" style={accentColor ? { borderTopColor: accentColor } : undefined}>
       <div className="stat-card-header">
@@ -90,7 +60,23 @@ export function ErcStatCard({ data, viewMode, accentColor, badgeColor }: ErcStat
         </span>
       </div>
       {data.subtitle && <p className="stat-card-subtitle">{data.subtitle}</p>}
-      <Content />
+
+      <div className="stat-card-stats">
+        <div className="stat-group evaluated">
+          <div className="stat-label">{stats.evaluatedLabel}</div>
+          <div className="stat-value">{stats.evaluatedValue}</div>
+        </div>
+
+        <div className="stat-group successful">
+          <div className="stat-label">{stats.successfulLabel}</div>
+          <div className="stat-value">{stats.successfulValue}</div>
+        </div>
+      </div>
+
+      <div className="success-rate">
+        <span className="rate-label">Taux de succès</span>
+        <span className="rate-value">{formatToRates(stats.rate)}</span>
+      </div>
     </div>
   );
 }

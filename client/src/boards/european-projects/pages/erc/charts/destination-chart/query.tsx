@@ -3,15 +3,14 @@ const { VITE_APP_SERVER_URL } = import.meta.env;
 export interface DestinationChartItem {
   destination_code: string;
   destination_name_en: string;
+  destination_sort: string;
   evaluated: {
     total_funding_project: number;
-    total_funding_entity: number;
     total_projects: number;
     total_pi: number;
   } | null;
   successful: {
     total_funding_project: number;
-    total_funding_entity: number;
     total_projects: number;
     total_pi: number;
   } | null;

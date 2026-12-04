@@ -7,13 +7,15 @@ import { getData, PanelDetailItem } from "./query";
 import OptionsProjects from "./options";
 import OptionsFunding from "./options-funding";
 
+import { getCountryAdjectives } from "../../../../../../components/country-selector/utils";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
+import { EPChartsSources } from "../../../../config.js";
 
 import { getI18nLabel } from "../../../../../../utils";
-import { formatNumber, formatToRates, formatCurrency } from "../../../../../../utils/format";
+import { formatNumber, formatToRates, formatCurrency, formatNumberLang, formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import i18nGlobal from "../../../../i18n-global.json";
-import i18n from "../../i18n.json";
+import i18n from "./i18n.json";
 
 interface PanelDetailChartProps {
   countryCode?: string;
@@ -45,71 +47,32 @@ function naturalSortPanelId(a: string, b: string): number {
   return a.localeCompare(b);
 }
 
+// Graph projets désactivé
+/*
 const configProjects = {
   id: "ercPanelDetailChartProjects",
   idQuery: "ercPanelDetailChart",
   comment: {
-    fr: (
-      <>
-        Ce graphique présente le nombre de projets évalués et lauréats par panel ERC au sein du domaine scientifique sélectionné. La ligne orange
-        représente le taux de succès pour chaque panel.
-      </>
-    ),
-    en: (
-      <>
-        This chart shows the number of evaluated and successful projects by ERC panel within the selected scientific domain. The orange line
-        represents the success rate for each panel.
-      </>
-    ),
+    fr: <>{i18n["comment-projects"].fr}</>,
+    en: <>{i18n["comment-projects"].en}</>,
   },
   readingKey: {
-    fr: (
-      <>
-        Les barres bleues représentent les projets évalués, les barres colorées les projets lauréats. Un taux de succès élevé indique une meilleure
-        performance pour ce panel.
-      </>
-    ),
-    en: (
-      <>
-        Blue bars represent evaluated projects, colored bars represent successful projects. A high success rate indicates better performance for that
-        panel.
-      </>
-    ),
+    fr: <>{i18n["readingKey-projects"].fr}</>,
+    en: <>{i18n["readingKey-projects"].en}</>,
   },
+  sources: EPChartsSources,
   integrationURL: "/european-projects/components/pages/erc/charts/panel-detail-chart",
 };
+*/
 
 const configFunding = {
   id: "ercPanelDetailChartFunding",
   idQuery: "ercPanelDetailChart",
   comment: {
-    fr: (
-      <>
-        Ce graphique présente les financements demandés et obtenus par panel ERC au sein du domaine scientifique sélectionné. La ligne orange
-        représente le taux de succès en termes de financement.
-      </>
-    ),
-    en: (
-      <>
-        This chart shows the requested and obtained funding by ERC panel within the selected scientific domain. The orange line represents the success
-        rate in terms of funding.
-      </>
-    ),
+    fr: <>{i18n["comment-funding"].fr}</>,
+    en: <>{i18n["comment-funding"].en}</>,
   },
-  readingKey: {
-    fr: (
-      <>
-        Les barres bleues représentent les financements demandés, les barres colorées les financements obtenus. Un taux de succès élevé indique une
-        meilleure performance pour ce panel.
-      </>
-    ),
-    en: (
-      <>
-        Blue bars represent requested funding, colored bars represent obtained funding. A high success rate indicates better performance for that
-        panel.
-      </>
-    ),
-  },
+  sources: EPChartsSources,
   integrationURL: "/european-projects/components/pages/erc/charts/panel-detail-chart-funding",
 };
 
@@ -117,21 +80,84 @@ const configPIs = {
   id: "ercPanelDetailChartPIs",
   idQuery: "ercPanelDetailChart",
   comment: {
-    fr: <>Ce graphique présente le nombre de porteurs de projets évalués et lauréats par panel ERC au sein du domaine scientifique sélectionné.</>,
-    en: <>This chart shows the number of evaluated and successful project PIs by ERC panel within the selected scientific domain.</>,
+    fr: <>{i18n["comment-pi"].fr}</>,
+    en: <>{i18n["comment-pi"].en}</>,
   },
-  readingKey: {
-    fr: <>Les barres distinguent les porteurs de projets évalués et lauréats pour chaque panel.</>,
-    en: <>The bars distinguish evaluated and successful project PIs for each panel.</>,
-  },
+  sources: EPChartsSources,
 };
+
+// Remplace les placeholders {xxx} et met en gras les **xxx**
+function renderReadingKey(template: string, values: Record<string, string>) {
+  const text = template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "").replace(/\s+/g, " ");
+  return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))}</>;
+}
+
+// Adjectif du pays (masculin singulier : "un établissement français")
+function getAdjMasc(countryCode: string, lang: "fr" | "en") {
+  if (!countryCode) return "";
+  return getCountryAdjectives(countryCode, lang).m;
+}
+
+// Panels du domaine, triés par ordre naturel
+function getDomainPanels(data: PanelDetailItem[], domain: string) {
+  return data.filter((item) => item.domaine_scientifique === domain).sort((a, b) => naturalSortPanelId(a.panel_id, b.panel_id));
+}
+
+// Clé de lecture décrite à partir du premier panel du domaine
+function readingKeyFunding(data: PanelDetailItem[], domain: string, countryCode: string) {
+  const item = getDomainPanels(data, domain).find((d) => (d.evaluated?.total_funding_project || 0) > 0);
+  if (!item) return { fr: <></>, en: <></> };
+
+  const requested = item.evaluated?.total_funding_project || 0;
+  const secured = item.successful?.total_funding_project || 0;
+  const rate = (secured / requested) * 100;
+
+  const build = (lang: "fr" | "en") =>
+    renderReadingKey(i18n["readingKey-funding"][lang], {
+      name: `${item.panel_id} (${item.panel_name})`,
+      adj: getAdjMasc(countryCode, lang),
+      requested: formatToMillionsLang(requested, lang),
+      secured: formatToMillionsLang(secured, lang),
+      rate: formatToPercentLang(rate, lang),
+    });
+
+  return { fr: build("fr"), en: build("en") };
+}
+
+function readingKeyPIs(data: PanelDetailItem[], domain: string, countryCode: string) {
+  const item = getDomainPanels(data, domain).find((d) => (d.evaluated?.total_pi || 0) > 0);
+  if (!item) return { fr: <></>, en: <></> };
+
+  const evaluated = item.evaluated?.total_pi || 0;
+  const successful = item.successful?.total_pi || 0;
+  const rate = (successful / evaluated) * 100;
+
+  const build = (lang: "fr" | "en") =>
+    renderReadingKey(i18n["readingKey-pi"][lang], {
+      name: `${item.panel_id} (${item.panel_name})`,
+      adj: getAdjMasc(countryCode, lang),
+      evaluated: formatNumberLang(evaluated, lang),
+      successful: formatNumberLang(successful, lang),
+      rate: formatToPercentLang(rate, lang),
+    });
+
+  return { fr: build("fr"), en: build("en") };
+}
+
+// Titre avec le nom du domaine
+function titleWithDomain(key: "title-projects" | "title-funding" | "title-pi", domainName: string) {
+  return {
+    fr: i18n[key].fr.replace("{domain}", domainName),
+    en: i18n[key].en.replace("{domain}", domainName),
+  };
+}
 
 function useGetParams() {
   const [searchParams] = useSearchParams();
 
   const params: string[] = [];
 
-  const countryCode = searchParams.get("country_code");
+  const countryCode = searchParams.get("country_code") || "";
   if (countryCode) {
     params.push(`country_code=${countryCode}`);
   }
@@ -146,26 +172,25 @@ function useGetParams() {
     params.push(`call_year=${years.join(",")}`);
   }
 
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
 
-  return { params: params.join("&"), currentLang };
+  return { params: params.join("&"), currentLang, countryCode };
 }
 
-function renderDataTableProjects(data: PanelDetailItem[], domain: string, currentLang: string) {
-  const filteredData = data.filter((item) => item.domaine_scientifique === domain).sort((a, b) => naturalSortPanelId(a.panel_id, b.panel_id));
-
-  const domainLabel = getI18nLabel(i18n, `domains.${domain}`, currentLang);
+// Graph projets désactivé
+/*
+function renderDataTableProjects(data: PanelDetailItem[], domain: string, currentLang: "fr" | "en") {
+  const filteredData = getDomainPanels(data, domain);
 
   return (
     <table className="fr-table">
-      <caption>{getI18nLabel(i18n, "panelDetail.projectsTitle", currentLang).replace("{domain}", domainLabel)}</caption>
       <thead>
         <tr>
-          <th>{getI18nLabel(i18n, "panelDetail.panel", currentLang)}</th>
-          <th>{getI18nLabel(i18n, "panelDetail.name", currentLang)}</th>
-          <th>{getI18nLabel(i18nGlobal, "evaluated-projects", currentLang)}</th>
-          <th>{getI18nLabel(i18nGlobal, "successful-projects", currentLang)}</th>
-          <th>{getI18nLabel(i18nGlobal, "success-rate", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "panel", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "panel-name", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "evaluated-projects", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "successful-projects", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "success-rate", currentLang)}</th>
         </tr>
       </thead>
       <tbody>
@@ -188,28 +213,26 @@ function renderDataTableProjects(data: PanelDetailItem[], domain: string, curren
     </table>
   );
 }
+*/
 
-function renderDataTableFunding(data: PanelDetailItem[], domain: string, currentLang: string) {
-  const filteredData = data.filter((item) => item.domaine_scientifique === domain).sort((a, b) => naturalSortPanelId(a.panel_id, b.panel_id));
-
-  const domainLabel = getI18nLabel(i18n, `domains.${domain}`, currentLang);
+function renderDataTableFunding(data: PanelDetailItem[], domain: string, currentLang: "fr" | "en") {
+  const filteredData = getDomainPanels(data, domain);
 
   return (
     <table className="fr-table">
-      <caption>{getI18nLabel(i18n, "panelDetail.fundingTitle", currentLang).replace("{domain}", domainLabel)}</caption>
       <thead>
         <tr>
-          <th>{getI18nLabel(i18n, "panelDetail.panel", currentLang)}</th>
-          <th>{getI18nLabel(i18n, "panelDetail.name", currentLang)}</th>
-          <th>{getI18nLabel(i18n, "panelDetail.requested", currentLang)}</th>
-          <th>{getI18nLabel(i18n, "panelDetail.obtained", currentLang)}</th>
-          <th>{getI18nLabel(i18nGlobal, "success-rate", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "panel", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "panel-name", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "requested-funding", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "obtained-funding", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "success-rate", currentLang)}</th>
         </tr>
       </thead>
       <tbody>
         {filteredData.map((item) => {
-          const requested = item.evaluated?.total_funding_entity || 0;
-          const obtained = item.successful?.total_funding_entity || 0;
+          const requested = item.evaluated?.total_funding_project || 0;
+          const obtained = item.successful?.total_funding_project || 0;
           const successRate = requested > 0 ? obtained / requested : 0;
 
           return (
@@ -227,19 +250,18 @@ function renderDataTableFunding(data: PanelDetailItem[], domain: string, current
   );
 }
 
-function renderDataTablePIs(data: PanelDetailItem[], domain: string, currentLang: string) {
-  const filteredData = data.filter((item) => item.domaine_scientifique === domain).sort((a, b) => naturalSortPanelId(a.panel_id, b.panel_id));
-  const domainLabel = getI18nLabel(i18n, `domains.${domain}`, currentLang);
+function renderDataTablePIs(data: PanelDetailItem[], domain: string, currentLang: "fr" | "en") {
+  const filteredData = getDomainPanels(data, domain);
 
   return (
     <table className="fr-table">
-      <caption>{getI18nLabel(i18n, "panelDetail.piTitle", currentLang).replace("{domain}", domainLabel)}</caption>
       <thead>
         <tr>
-          <th>{getI18nLabel(i18n, "panelDetail.panel", currentLang)}</th>
-          <th>{getI18nLabel(i18n, "panelDetail.name", currentLang)}</th>
-          <th>{getI18nLabel(i18n, "panelDetail.evaluatedPIs", currentLang)}</th>
-          <th>{getI18nLabel(i18n, "panelDetail.successfulPIs", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "panel", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "panel-name", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "evaluated-pis", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "successful-pis", currentLang)}</th>
+          <th>{getI18nLabel(i18n, "success-rate", currentLang)}</th>
         </tr>
       </thead>
       <tbody>
@@ -249,6 +271,7 @@ function renderDataTablePIs(data: PanelDetailItem[], domain: string, currentLang
             <td>{item.panel_name}</td>
             <td>{formatNumber(item.evaluated?.total_pi || 0)}</td>
             <td>{formatNumber(item.successful?.total_pi || 0)}</td>
+            <td>{formatToRates((item.evaluated?.total_pi || 0) > 0 ? (item.successful?.total_pi || 0) / (item.evaluated?.total_pi || 0) : 0)}</td>
           </tr>
         ))}
       </tbody>
@@ -256,13 +279,14 @@ function renderDataTablePIs(data: PanelDetailItem[], domain: string, currentLang
   );
 }
 
-type ViewMode = "projects" | "funding" | "pi";
+type ViewMode = "funding" | "pi"; // graph projets désactivé : "projects" | "funding" | "pi"
 
 export default function PanelDetailChart({ countryCode: propCountryCode, callYear: propCallYear, currentLang: propLang }: PanelDetailChartProps) {
   const [selectedDomain, setSelectedDomain] = useState<string>("LS");
   const [viewMode, setViewMode] = useState<ViewMode>("pi");
-  const { params: urlParams, currentLang: urlLang } = useGetParams();
-  const currentLang = propLang || urlLang;
+  const { params: urlParams, currentLang: urlLang, countryCode: urlCountryCode } = useGetParams();
+  const currentLang: "fr" | "en" = (propLang || urlLang) === "en" ? "en" : "fr";
+  const countryCode = propCountryCode || urlCountryCode;
 
   let params = urlParams;
   if (propCountryCode || propCallYear) {
@@ -288,7 +312,15 @@ export default function PanelDetailChart({ countryCode: propCountryCode, callYea
   // S'assurer que le domaine sélectionné est disponible
   const effectiveDomain = availableDomains.includes(selectedDomain) ? selectedDomain : availableDomains[0];
 
-  const config = viewMode === "projects" ? configProjects : viewMode === "funding" ? configFunding : configPIs;
+  // Libellé du domaine depuis la source
+  const getDomainName = (domain: string) => data.find((item) => item.domaine_scientifique === domain)?.domaine_name_scientifique || domain;
+  const domainName = getDomainName(effectiveDomain);
+
+  // graph projets désactivé : viewMode === "projects" ? configProjects : ...
+  const config =
+    viewMode === "funding"
+      ? { ...configFunding, title: titleWithDomain("title-funding", domainName), readingKey: readingKeyFunding(data, effectiveDomain, countryCode) }
+      : { ...configPIs, title: titleWithDomain("title-pi", domainName), readingKey: readingKeyPIs(data, effectiveDomain, countryCode) };
   const options = viewMode === "funding" ? OptionsFunding({ data, domain: effectiveDomain, currentLang }) : OptionsProjects({ data, domain: effectiveDomain, currentLang, viewMode });
 
   if (!options) return null;
@@ -300,12 +332,11 @@ export default function PanelDetailChart({ countryCode: propCountryCode, callYea
         <SegmentedControl className="fr-segmented--sm" name="panel-detail-domain">
           {availableDomains.map((domain) => {
             const domainColor = DOMAIN_CSS_VARS[domain];
-            const label = getI18nLabel(i18n, `domains.${domain}`, currentLang);
             return (
               <SegmentedElement
                 key={domain}
                 checked={effectiveDomain === domain}
-                label={label}
+                label={getDomainName(domain)}
                 onClick={() => setSelectedDomain(domain)}
                 value={domain}
                 style={effectiveDomain === domain ? { backgroundColor: domainColor, color: "white", borderColor: domainColor } : {}}
@@ -314,11 +345,12 @@ export default function PanelDetailChart({ countryCode: propCountryCode, callYea
           })}
         </SegmentedControl>
 
-        {/* Sélecteur projets/financements */}
+        {/* Sélecteur PI/financements */}
         <SegmentedControl className="fr-segmented--sm" name="panel-detail-view-mode">
           <SegmentedElement checked={viewMode === "pi"} label={getI18nLabel(i18nGlobal, "pi", currentLang)} onClick={() => setViewMode("pi")} value="pi" />
-          <SegmentedElement checked={viewMode === "funding"} label={getI18nLabel(i18n, "panelDetail.funding", currentLang)} onClick={() => setViewMode("funding")} value="funding" />
-          <SegmentedElement checked={viewMode === "projects"} label={getI18nLabel(i18nGlobal, "projects", currentLang)} onClick={() => setViewMode("projects")} value="projects" />
+          <SegmentedElement checked={viewMode === "funding"} label={getI18nLabel(i18n, "funding", currentLang)} onClick={() => setViewMode("funding")} value="funding" />
+          {/* Graph projets désactivé */}
+          {/* <SegmentedElement checked={viewMode === "projects"} label={getI18nLabel(i18nGlobal, "projects", currentLang)} onClick={() => setViewMode("projects")} value="projects" /> */}
         </SegmentedControl>
       </div>
 
@@ -327,9 +359,7 @@ export default function PanelDetailChart({ countryCode: propCountryCode, callYea
           key={config.id}
           config={config}
           options={options}
-          renderData={() =>
-            viewMode === "projects" ? renderDataTableProjects(data, effectiveDomain, currentLang) : viewMode === "funding" ? renderDataTableFunding(data, effectiveDomain, currentLang) : renderDataTablePIs(data, effectiveDomain, currentLang)
-          }
+          renderData={() => (viewMode === "funding" ? renderDataTableFunding(data, effectiveDomain, currentLang) : renderDataTablePIs(data, effectiveDomain, currentLang))}
         />
       </div>
     </div>

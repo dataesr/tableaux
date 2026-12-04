@@ -5,6 +5,12 @@
       "en": "ERC Synthesis"
     }
   },
+  "typeFunding": {
+    "sectionTitle": {
+      "fr": "Par Type de financement",
+      "en": "By funding type"
+    }
+  },
   "panelFunding": {
     "sectionTitle": {
       "fr": "Par panel",

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SegmentedControl, SegmentedElement, Title } from "@dataesr/dsfr-plus";
 import { getErcSynthesisByPanel, ErcPanelData } from "../../../api/erc";
-import { formatNumber, formatCurrency, formatToRates } from "../../../../../utils/format";
+import { formatNumberLang, formatToMillionsLang, formatToPercentLang } from "../../../../../utils/format";
 import { ErcStatCard, ViewMode } from "./stat-card";
 import { getI18nLabel } from "../../../../../utils";
 import i18nGlobal from "../../../i18n-global.json";
+import i18n from "../../../pages/erc/i18n.json";
 
 import "./styles.scss";
 import { useSearchParams } from "react-router-dom";
@@ -51,7 +52,8 @@ interface AggregatedPanelData {
   domaine_name_scientifique: string;
   evaluated_projects: number;
   successful_projects: number;
-  total_funding_entity: number;
+  evaluated_funding_project: number;
+  total_funding_project: number;
   evaluated_pi: number;
   successful_pi: number;
 }
@@ -62,7 +64,8 @@ interface AggregatedDomainData {
   domain_name: string;
   evaluated_projects: number;
   successful_projects: number;
-  total_funding_entity: number;
+  evaluated_funding_project: number;
+  total_funding_project: number;
   evaluated_pi: number;
   successful_pi: number;
   panels: AggregatedPanelData[];
@@ -78,7 +81,7 @@ export default function ErcPanelCards({ countryCode, callYear, destinationCode }
   const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({});
   const [viewMode, setViewMode] = useState<ViewMode>("pi");
   const [searchParams] = useSearchParams();
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang = (searchParams.get("language") === "en" ? "en" : "fr");
   
   const { data, isLoading } = useQuery<ErcPanelData[]>({
     queryKey: ["erc-synthesis-by-panel", countryCode, callYear, destinationCode],
@@ -123,7 +126,8 @@ export default function ErcPanelCards({ countryCode, callYear, destinationCode }
     domaine_name_scientifique: panel.domaine_name_scientifique,
     evaluated_projects: panel.evaluated?.total_projects || 0,
     successful_projects: panel.successful?.total_projects || 0,
-    total_funding_entity: panel.successful?.total_funding_entity || 0,
+    evaluated_funding_project: panel.evaluated?.total_funding_project || 0,
+    total_funding_project: panel.successful?.total_funding_project || 0,
     evaluated_pi: panel.evaluated?.total_pi || 0,
     successful_pi: panel.successful?.total_pi || 0,
   }));
@@ -139,7 +143,8 @@ export default function ErcPanelCards({ countryCode, callYear, destinationCode }
             domain_name: panel.domaine_name_scientifique || domain,
             evaluated_projects: 0,
             successful_projects: 0,
-            total_funding_entity: 0,
+            evaluated_funding_project: 0,
+            total_funding_project: 0,
             evaluated_pi: 0,
             successful_pi: 0,
             panels: [],
@@ -147,7 +152,8 @@ export default function ErcPanelCards({ countryCode, callYear, destinationCode }
         }
         acc[domain].evaluated_projects += panel.evaluated_projects;
         acc[domain].successful_projects += panel.successful_projects;
-        acc[domain].total_funding_entity += panel.total_funding_entity;
+        acc[domain].evaluated_funding_project += panel.evaluated_funding_project;
+        acc[domain].total_funding_project += panel.total_funding_project;
         acc[domain].evaluated_pi += panel.evaluated_pi;
         acc[domain].successful_pi += panel.successful_pi;
         acc[domain].panels.push(panel);
@@ -166,16 +172,17 @@ export default function ErcPanelCards({ countryCode, callYear, destinationCode }
   return (
     <div className="erc-panel-section">
       <div className="section-header">
-        <Title as="h4">Chiffres clés</Title>
+        <Title as="h3">{getI18nLabel(i18n, "panelFunding.sectionTitle", currentLang)}</Title>
         <SegmentedControl className="fr-segmented--sm" name="panel-view-mode">
           <SegmentedElement checked={viewMode === "pi"} label={getI18nLabel(i18nGlobal, "pi", currentLang)} onClick={() => setViewMode("pi")} value="pi" />
           <SegmentedElement checked={viewMode === "funding"} label={getI18nLabel(i18nGlobal, "total-fund-eur", currentLang)} onClick={() => setViewMode("funding")} value="funding" />
-          <SegmentedElement checked={viewMode === "projects"} label={getI18nLabel(i18nGlobal, "projects", currentLang)} onClick={() => setViewMode("projects")} value="projects" />
+          {/* Projets désactivé */}
+          {/* <SegmentedElement checked={viewMode === "projects"} label={getI18nLabel(i18nGlobal, "projects", currentLang)} onClick={() => setViewMode("projects")} value="projects" /> */}
         </SegmentedControl>
       </div>
       <div className="erc-domain-cards">
         {domainData.map((domain) => (
-          <DomainCard key={domain.domain_code} data={domain} isExpanded={expandedDomains[domain.domain_code] || false} onToggle={() => toggleDomain(domain.domain_code)} viewMode={viewMode} />
+          <DomainCard key={domain.domain_code} data={domain} isExpanded={expandedDomains[domain.domain_code] || false} onToggle={() => toggleDomain(domain.domain_code)} viewMode={viewMode} currentLang={currentLang} />
         ))}
       </div>
     </div>
@@ -187,9 +194,10 @@ interface DomainCardProps {
   isExpanded: boolean;
   onToggle: () => void;
   viewMode: ViewMode;
+  currentLang: "fr" | "en";
 }
 
-function DomainCard({ data, isExpanded, onToggle, viewMode }: DomainCardProps) {
+function DomainCard({ data, isExpanded, onToggle, viewMode, currentLang }: DomainCardProps) {
   const domainVars = DOMAIN_CSS_VARS[data.domain_code] || { color: "#6b7280", bg: "#6b728020" };
   const successRate = data.evaluated_projects > 0 ? data.successful_projects / data.evaluated_projects : 0;
 
@@ -206,32 +214,33 @@ function DomainCard({ data, isExpanded, onToggle, viewMode }: DomainCardProps) {
           {viewMode === "projects" ? (
             <>
               <div className="stat">
-                <span className="stat-value">{formatNumber(data.successful_projects)}</span>
+                <span className="stat-value">{formatNumberLang(data.successful_projects, currentLang)}</span>
                 <span className="stat-label">projets lauréats</span>
               </div>
               <div className="stat">
-                <span className="stat-value success-rate">{formatToRates(successRate)}</span>
+                <span className="stat-value success-rate">{formatToPercentLang(successRate * 100, currentLang)}</span>
               </div>
             </>
           ) : viewMode === "pi" ? (
             <>
               <div className="stat">
-                <span className="stat-value">{formatNumber(data.evaluated_pi)}</span>
+                <span className="stat-value">{formatNumberLang(data.evaluated_pi, currentLang)}</span>
                 <span className="stat-label">Porteurs évalués</span>
               </div>
               <div className="stat">
-                <span className="stat-value">{formatNumber(data.successful_pi)}</span>
+                <span className="stat-value">{formatNumberLang(data.successful_pi, currentLang)}</span>
                 <span className="stat-label">Porteurs lauréats</span>
               </div>
             </>
           ) : (
             <>
               <div className="stat">
-                <span className="stat-value">{formatNumber(data.successful_pi)}</span>
-                <span className="stat-label">PI lauréats</span>
+                <span className="stat-value">{formatToMillionsLang(data.evaluated_funding_project, currentLang)}</span>
+                <span className="stat-label">Financements demandés</span>
               </div>
               <div className="stat">
-                <span className="stat-value funding">{formatCurrency(data.total_funding_entity)}</span>
+                <span className="stat-value funding">{formatToMillionsLang(data.total_funding_project, currentLang)}</span>
+                <span className="stat-label">Financements obtenus</span>
               </div>
             </>
           )}
@@ -255,7 +264,8 @@ function DomainCard({ data, isExpanded, onToggle, viewMode }: DomainCardProps) {
                     subtitle: panel.panel_name,
                     evaluatedCount: panel.evaluated_projects,
                     successfulCount: panel.successful_projects,
-                    fundingAmount: panel.total_funding_entity,
+                    fundingAmountEvaluated: panel.evaluated_funding_project,
+                    fundingAmount: panel.total_funding_project,
                     piCountEvaluated: panel.evaluated_pi,
                     piCountSuccessful: panel.successful_pi,
                   }}

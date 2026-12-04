@@ -1,0 +1,70 @@
+{
+  "section-title": {
+    "fr": "Croisements domaines scientifiques ERC / types de financement",
+    "en": "ERC scientific domains / funding types"
+  },
+  "title-successful": {
+    "fr": "Financements obtenus et porteurs de projets lauréats par domaine scientifique et type de financement ERC",
+    "en": "Secured funding and successful principal investigators by ERC scientific domain and funding type"
+  },
+  "title-evaluated": {
+    "fr": "Financements demandés et porteurs de projets évalués par domaine scientifique et type de financement ERC",
+    "en": "Requested funding and evaluated principal investigators by ERC scientific domain and funding type"
+  },
+  "comment": {
+    "fr": "Ce graphique croise, par domaine scientifique et type de bourse (hors POC), les financements et le nombre de porteurs de projets accueillis dans un établissement du pays sélectionné. Chaque point correspond à un domaine scientifique pour un type de financement.",
+    "en": "This chart cross-references, by ERC scientific domain and grant type (excl. POC), the funding and the number of principal investigators hosted by an institution in the selected country. Each point corresponds to a scientific domain for a funding type."
+  },
+  "readingKey-successful": {
+    "fr": "Le croisement le plus financé est {domain} – {destination} : **{pi}** porteurs de projets lauréats accueillis dans un établissement {adj} y ont obtenu **{funding}**. Les lignes pointillées représentent les valeurs moyennes.",
+    "en": "The most funded combination is {domain} – {destination}: **{pi}** successful principal investigators hosted by a {adj} institution secured **{funding}**. Dashed lines represent average values."
+  },
+  "readingKey-evaluated": {
+    "fr": "Le croisement le plus financé est {domain} – {destination} : **{pi}** porteurs de projets évalués accueillis dans un établissement {adj} y ont demandé **{funding}**. Les lignes pointillées représentent les valeurs moyennes.",
+    "en": "The most funded combination is {domain} – {destination}: **{pi}** evaluated principal investigators hosted by a {adj} institution requested **{funding}**. Dashed lines represent average values."
+  },
+  "project-status": {
+    "fr": "Statut des projets",
+    "en": "Project status"
+  },
+  "stage-successful": {
+    "fr": "Projets lauréats",
+    "en": "Successful projects"
+  },
+  "stage-evaluated": {
+    "fr": "Projets évalués",
+    "en": "Evaluated projects"
+  },
+  "scientific-domain": {
+    "fr": "Domaine scientifique",
+    "en": "Scientific domain"
+  },
+  "funding-type": {
+    "fr": "Type de financement",
+    "en": "Funding type"
+  },
+  "panel": {
+    "fr": "Panel",
+    "en": "Panel"
+  },
+  "funding": {
+    "fr": "Financements",
+    "en": "Funding"
+  },
+  "pis": {
+    "fr": "Nombre de porteurs de projets",
+    "en": "Number of PIs"
+  },
+  "pis-axis": {
+    "fr": "Nombre de porteurs de projets",
+    "en": "Number of project PIs"
+  },
+  "funding-axis": {
+    "fr": "Financements (M€)",
+    "en": "Funding (€M)"
+  },
+  "average": {
+    "fr": "Moyenne",
+    "en": "Average"
+  }
+}

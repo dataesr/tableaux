@@ -1,7 +1,9 @@
 import { useSearchParams } from "react-router-dom";
-import { formatToMillions } from "../../../../../../utils/format";
+import { getI18nLabel } from "../../../../../../utils";
+import { formatNumberLang, formatToMillionsLang } from "../../../../../../utils/format";
 import { isEjoParam } from "../../../../utils/params";
 import type { PanelFundingItem } from "./query";
+import i18n from "./i18n.json";
 
 export function useGetParams(stage: string = "successful") {
   const [searchParams] = useSearchParams();
@@ -9,7 +11,7 @@ export function useGetParams(stage: string = "successful") {
   const params: string[] = [];
 
   // Récupérer le paramètre country_code s'il existe
-  const countryCode = searchParams.get("country_code");
+  const countryCode = searchParams.get("country_code") || "";
   if (countryCode) {
     params.push(`country_code=${countryCode}`);
   }
@@ -29,13 +31,13 @@ export function useGetParams(stage: string = "successful") {
   // Ajouter le paramètre stage
   params.push(`stage=${stage}`);
 
-  const currentLang = searchParams.get("language") || "fr";
+  const currentLang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
 
   if (searchParams.has("isEjo")) {
     params.push(isEjoParam());
   }
 
-  return { params: params.join("&"), currentLang };
+  return { params: params.join("&"), currentLang, countryCode };
 }
 
 export interface AverageLines {
@@ -63,7 +65,7 @@ export function calculateAverages(data: PanelFundingItem[]): AverageLines {
   }
 
   const totalX = filteredData.reduce((sum, item) => sum + item.total_pi, 0);
-  const totalY = filteredData.reduce((sum, item) => sum + item.total_funding_entity, 0);
+  const totalY = filteredData.reduce((sum, item) => sum + item.total_funding_project, 0);
 
   return {
     avgX: totalX / filteredData.length,
@@ -74,28 +76,18 @@ export function calculateAverages(data: PanelFundingItem[]): AverageLines {
 /**
  * Render le tableau de données pour l'export
  */
-export function renderDataTable(data: PanelFundingItem[], currentLang: string) {
+export function renderDataTable(data: PanelFundingItem[], currentLang: "fr" | "en") {
   if (!data || data.length === 0) return null;
-
-  const labels = {
-    caption: currentLang === "fr" ? "Financements par panel ERC" : "ERC Panel Funding",
-    panel: currentLang === "fr" ? "Panel" : "Panel",
-    domain: currentLang === "fr" ? "Domaine scientifique" : "Scientific domain",
-    destination: currentLang === "fr" ? "Type de financement" : "Funding type",
-    funding: currentLang === "fr" ? "Financement (M€)" : "Funding (M€)",
-    pi: currentLang === "fr" ? "Nombre de PI" : "Number of PIs",
-  };
 
   return (
     <table className="fr-table">
-      <caption>{labels.caption}</caption>
       <thead>
         <tr>
-          <th scope="col">{labels.panel}</th>
-          <th scope="col">{labels.domain}</th>
-          <th scope="col">{labels.destination}</th>
-          <th scope="col">{labels.funding}</th>
-          <th scope="col">{labels.pi}</th>
+          <th scope="col">{getI18nLabel(i18n, "panel", currentLang)}</th>
+          <th scope="col">{getI18nLabel(i18n, "scientific-domain", currentLang)}</th>
+          <th scope="col">{getI18nLabel(i18n, "funding-type", currentLang)}</th>
+          <th scope="col">{getI18nLabel(i18n, "funding", currentLang)}</th>
+          <th scope="col">{getI18nLabel(i18n, "pis", currentLang)}</th>
         </tr>
       </thead>
       <tbody>
@@ -103,9 +95,9 @@ export function renderDataTable(data: PanelFundingItem[], currentLang: string) {
           <tr key={`${item.panel_id}-${item.destination_code}-${index}`}>
             <td>{item.panel_lib || item.panel_id}</td>
             <td>{item.domaine_name_scientifique || item.domaine_scientifique}</td>
-            <td>{item.destination_code}</td>
-            <td>{formatToMillions(item.total_funding_entity)}</td>
-            <td>{item.total_pi}</td>
+            <td>{item.destination_name_en || item.destination_code}</td>
+            <td>{formatToMillionsLang(item.total_funding_project, currentLang)}</td>
+            <td>{formatNumberLang(item.total_pi, currentLang)}</td>
           </tr>
         ))}
       </tbody>

@@ -115,12 +115,12 @@
   }
 
   &.evaluated-card {
-    --card-primary-color: var(--evaluated-project-color);
+    --card-primary-color: var(--evaluated-project);
   }
 
   // Variante pour les projets lauréats
   &.successful-card {
-    --card-primary-color: var(--successful-project-color);
+    --card-primary-color: var(--successful-project);
   }
 
   &.success-rate-card {

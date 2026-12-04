@@ -1,0 +1,86 @@
+{
+  "title-projects": {
+    "fr": "Projets par domaine scientifique ERC",
+    "en": "Projects by ERC scientific domain"
+  },
+  "title-funding": {
+    "fr": "Financements demandés et obtenus par domaine scientifique ERC",
+    "en": "Requested and secured funding by ERC scientific domain"
+  },
+  "title-pi": {
+    "fr": "Porteurs de projets par domaine scientifique ERC",
+    "en": "Project PIs by ERC scientific domain"
+  },
+  "comment-projects": {
+    "fr": "Ce graphique présente, par domaine scientifique ERC, le nombre de projets évalués et lauréats, ainsi que le taux de succès associé.",
+    "en": "This chart shows, by ERC scientific domain, the number of evaluated and successful projects, together with the associated success rate."
+  },
+  "readingKey-projects": {
+    "fr": "Les barres distinguent les projets évalués et lauréats pour chaque domaine scientifique.",
+    "en": "The bars distinguish evaluated and successful projects for each scientific domain."
+  },
+  "comment-funding": {
+    "fr": "Ce graphique présente, par domaine scientifique ERC, les financements demandés et obtenus par les porteurs de projets accueillis dans un établissement du pays sélectionné, ainsi que le taux de succès des financements. (hors POC non rattachés aux panels)",
+    "en": "This chart shows, by ERC scientific domain, the funding requested and secured by principal investigators hosted by an institution in the selected country, together with the funding success rate. (excluding PoC grants, which are not assigned to panels)"
+  },
+  "readingKey-funding": {
+    "fr": "Pour le domaine {name}, les porteurs de projets accueillis dans un établissement {adj} ont demandé **{requested}** et obtenu **{secured}**, soit un taux de succès de **{rate}**.",
+    "en": "For {name}, principal investigators hosted by a {adj} institution requested **{requested}** and secured **{secured}**, a funding success rate of **{rate}**."
+  },
+  "comment-pi": {
+    "fr": "Ce graphique présente, par domaine scientifique ERC, le nombre de porteurs de projets évalués et lauréats accueillis dans un établissement du pays sélectionné, ainsi que le taux de succès associé. (hors POC non rattachés aux panels)",
+    "en": "This chart shows, by ERC scientific domain, the number of evaluated and successful principal investigators hosted by an institution in the selected country, together with the associated success rate. (excluding PoC grants, which are not assigned to panels)"
+  },
+  "readingKey-pi": {
+    "fr": "Pour le domaine {name}, sur les **{evaluated}** porteurs de projets évalués accueillis dans un établissement {adj}, **{successful}** ont été lauréats, soit un taux de succès de **{rate}**.",
+    "en": "For {name}, of the **{evaluated}** principal investigators evaluated hosted by a {adj} institution, **{successful}** were successful, a success rate of **{rate}**."
+  },
+  "scientific-domain": {
+    "fr": "Domaine scientifique",
+    "en": "Scientific domain"
+  },
+  "evaluated-projects": {
+    "fr": "Projets évalués",
+    "en": "Evaluated projects"
+  },
+  "successful-projects": {
+    "fr": "Projets lauréats",
+    "en": "Successful projects"
+  },
+  "evaluated-pis": {
+    "fr": "Porteurs évalués",
+    "en": "Evaluated PIs"
+  },
+  "successful-pis": {
+    "fr": "Porteurs lauréats",
+    "en": "Successful PIs"
+  },
+  "requested-funding": {
+    "fr": "Financements demandés",
+    "en": "Requested funding"
+  },
+  "obtained-funding": {
+    "fr": "Financements obtenus",
+    "en": "Obtained funding"
+  },
+  "success-rate": {
+    "fr": "Taux de succès",
+    "en": "Success rate"
+  },
+  "projects-axis": {
+    "fr": "Nombre de projets",
+    "en": "Number of projects"
+  },
+  "pis-axis": {
+    "fr": "Nombre de porteurs de projets",
+    "en": "Number of project PIs"
+  },
+  "funding-axis": {
+    "fr": "Financements (M€)",
+    "en": "Funding (€M)"
+  },
+  "success-rate-axis": {
+    "fr": "Taux de succès (%)",
+    "en": "Success rate (%)"
+  }
+}

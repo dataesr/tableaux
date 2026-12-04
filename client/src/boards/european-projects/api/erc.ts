@@ -6,7 +6,7 @@ export interface ErcCountryData {
   country_name_fr: string;
   country_name_en: string;
   total_funding_project: number;
-  total_funding_entity: number;
+  // total_funding_entity: number;
   total_involved: number;
   total_pi: number;
   total_projects: number;
@@ -14,7 +14,7 @@ export interface ErcCountryData {
 
 export interface ErcSynthesisData {
   total_funding_project: number;
-  total_funding_entity: number;
+  // total_funding_entity: number;
   total_involved: number;
   total_pi: number;
   total_projects: number;
@@ -31,7 +31,7 @@ export interface ErcDestinationData {
   destination_name_en: string;
   evaluated: {
     total_funding_project: number;
-    total_funding_entity: number;
+    // total_funding_entity: number;
     total_projects: number;
     total_pi: number;
   } | null;
@@ -50,13 +50,13 @@ export interface ErcPanelData {
   domaine_scientifique: string;
   domaine_name_scientifique: string;
   evaluated: {
-    total_funding_entity: number;
+    total_funding_project: number;
     total_involved: number;
     total_projects: number;
     total_pi: number;
   } | null;
   successful: {
-    total_funding_entity: number;
+    total_funding_project: number;
     total_involved: number;
     total_projects: number;
     total_pi: number;

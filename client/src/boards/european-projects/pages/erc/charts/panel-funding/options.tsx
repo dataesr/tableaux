@@ -1,8 +1,10 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 
-import { formatToMillions } from "../../../../../../utils/format";
+import { getI18nLabel } from "../../../../../../utils";
+import { formatNumberLang, formatToMillionsLang } from "../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import type { PanelFundingItem } from "./query";
+import i18n from "./i18n.json";
 
 // Variables CSS pour les couleurs par domaine scientifique
 const DOMAIN_CSS_VARS: Record<string, string> = {
@@ -27,38 +29,15 @@ const DESTINATION_MARKERS: Record<string, HighchartsInstance.SymbolKeyValue> = {
   POC: "triangle-down", // Proof of Concept
 };
 
-// Labels des domaines scientifiques
-const DOMAIN_LABELS: Record<string, { fr: string; en: string }> = {
-  LS: { fr: "Sciences de la vie", en: "Life Sciences" },
-  PE: { fr: "Sciences physiques et ingénierie", en: "Physical Sciences and Engineering" },
-  SH: { fr: "Sciences sociales et humaines", en: "Social Sciences and Humanities" },
-};
+// Domaines valides (ordre d'affichage)
+const VALID_DOMAINS = ["LS", "PE", "SH"];
 
-// Labels des types de financement
-const DESTINATION_LABELS: Record<string, { fr: string; en: string }> = {
-  ADG: { fr: "Advanced grants (ADG)", en: "Advanced grants (ADG)" },
-  COG: { fr: "Consolidator grants (COG)", en: "Consolidator grants (COG)" },
-  STG: { fr: "Starting grants (STG)", en: "Starting grants (STG)" },
-  SYG: { fr: "Synergy grants (SYG)", en: "Synergy grants (SYG)" },
-  POC: { fr: "Proof of Concept (POC)", en: "Proof of Concept (POC)" },
-};
+/**
+ * Cumule les données par domaine et type de financement (pas par panel individuel)
+ */
+export function aggregateByDomainDestination(data: PanelFundingItem[]) {
+  const filteredData = (data || []).filter((item) => VALID_DOMAINS.includes(item.domaine_scientifique));
 
-interface OptionsParams {
-  data: PanelFundingItem[];
-  countryAdjective?: string;
-  currentLang?: string;
-}
-
-export default function Options({ data, countryAdjective = "", currentLang = "fr" }: OptionsParams) {
-  if (!data || data.length === 0) return null;
-
-  // Filtrer les données avec domaine_scientifique valide (LS, PE, SH)
-  const validDomains = ["LS", "PE", "SH"];
-  const filteredData = data.filter((item) => validDomains.includes(item.domaine_scientifique));
-
-  if (filteredData.length === 0) return null;
-
-  // Cumuler les données par domaine et destination (pas par panel individuel)
   const aggregatedMap = new Map<
     string,
     {
@@ -66,6 +45,7 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
       destination: string;
       domainName: string;
       destinationName: string;
+      destinationSort: string;
       totalFunding: number;
       totalPi: number;
     }
@@ -79,28 +59,53 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
         destination: item.destination_code,
         domainName: item.domaine_name_scientifique,
         destinationName: item.destination_name_en,
+        destinationSort: item.destination_sort,
         totalFunding: 0,
         totalPi: 0,
       });
     }
 
     const agg = aggregatedMap.get(key)!;
-    agg.totalFunding += item.total_funding_entity;
-    agg.totalPi += item.total_pi;
+    // Garder un destination_sort renseigné (il est null sur certaines années)
+    if (!agg.destinationSort && item.destination_sort) agg.destinationSort = item.destination_sort;
+    agg.totalFunding += item.total_funding_project || 0;
+    agg.totalPi += item.total_pi || 0;
   });
 
-  // Créer les séries Highcharts (une série par domaine pour la couleur)
-  const domainSeries = new Map<string, any[]>();
+  // Trier par domaine puis selon destination_sort
+  return Array.from(aggregatedMap.values()).sort(
+    (a, b) =>
+      VALID_DOMAINS.indexOf(a.domain) - VALID_DOMAINS.indexOf(b.domain) ||
+      String(a.destinationSort).localeCompare(String(b.destinationSort), undefined, { numeric: true }),
+  );
+}
 
-  Array.from(aggregatedMap.values()).forEach((agg) => {
+interface OptionsParams {
+  data: PanelFundingItem[];
+  currentLang?: string;
+}
+
+export default function Options({ data, currentLang = "fr" }: OptionsParams) {
+  if (!data || data.length === 0) return null;
+
+  const lang: "fr" | "en" = currentLang === "en" ? "en" : "fr";
+
+  const aggregatedValues = aggregateByDomainDestination(data);
+
+  if (aggregatedValues.length === 0) return null;
+
+  // Créer les séries Highcharts (une série par domaine pour la couleur)
+  const domainSeries = new Map<string, { name: string; points: any[] }>();
+
+  aggregatedValues.forEach((agg) => {
     if (!domainSeries.has(agg.domain)) {
-      domainSeries.set(agg.domain, []);
+      domainSeries.set(agg.domain, { name: agg.domainName || agg.domain, points: [] });
     }
 
-    domainSeries.get(agg.domain)!.push({
+    domainSeries.get(agg.domain)!.points.push({
       x: agg.totalPi,
       y: agg.totalFunding / 1000000, // Convertir en millions
-      name: `${DOMAIN_LABELS[agg.domain]?.[currentLang] || agg.domain} - ${agg.destination}`,
+      name: `${agg.domainName || agg.domain} - ${agg.destinationName || agg.destination}`,
       domainName: agg.domainName,
       destinationName: agg.destinationName,
       destination: agg.destination,
@@ -114,15 +119,14 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
   });
 
   // Créer les séries finales
-  const series: HighchartsInstance.SeriesOptionsType[] = Array.from(domainSeries.entries()).map(([domain, points]) => ({
+  const series: HighchartsInstance.SeriesOptionsType[] = Array.from(domainSeries.entries()).map(([domain, { name, points }]) => ({
     type: "scatter" as const,
-    name: DOMAIN_LABELS[domain]?.[currentLang] || domain,
+    name,
     color: getDomainColor(domain),
     data: points,
   }));
 
   // Calculer les valeurs max et moyennes basées sur les données agrégées
-  const aggregatedValues = Array.from(aggregatedMap.values());
   const maxX = Math.max(...aggregatedValues.map((d) => d.totalPi)) * 1.1;
   const maxY = Math.max(...aggregatedValues.map((d) => d.totalFunding / 1000000)) * 1.1;
 
@@ -130,28 +134,12 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
   const avgX = aggregatedValues.reduce((sum, d) => sum + d.totalPi, 0) / aggregatedValues.length;
   const avgY = aggregatedValues.reduce((sum, d) => sum + d.totalFunding, 0) / aggregatedValues.length / 1000000;
 
-  // Titre dynamique
-  const titleText =
-    currentLang === "fr"
-      ? `Financements obtenus par porteurs de projets ${countryAdjective} ventilés par panel et type de financement`
-      : `Funding obtained by ${countryAdjective} project PIs by panel and funding type`;
-
   const newOptions: HighchartsInstance.Options = {
     chart: {
       height: 500,
     },
-    title: {
-      text: titleText,
-      style: {
-        fontSize: "14px",
-        fontWeight: "600",
-      },
-    },
     xAxis: {
-      title: {
-        text: currentLang === "fr" ? "Nombre de porteurs de projets PI" : "Number of project PIs",
-        style: { fontSize: "13px" },
-      },
+      title: { text: getI18nLabel(i18n, "pis-axis", lang), margin: 20},
       min: 0,
       max: maxX,
       gridLineWidth: 0,
@@ -162,9 +150,12 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
           width: 1,
           value: avgX,
           label: {
-            text: currentLang === "fr" ? "Moyenne" : "Average",
-            align: "center",
-            y: -5,
+            text: getI18nLabel(i18n, "average", lang),
+            rotation: 0,
+            verticalAlign: "top",
+            align: "left",
+            x: 5,
+            y: 15,
             style: {
               fontSize: "11px",
               color: "#666666",
@@ -175,14 +166,11 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
       ],
     },
     yAxis: {
-      title: {
-        text: currentLang === "fr" ? "Financements (M€)" : "Funding (M€)",
-        style: { fontSize: "13px" },
-      },
+      title: { text: getI18nLabel(i18n, "funding-axis", lang), margin: 20 },
       min: 0,
       max: maxY,
-      gridLineWidth: 0.5,
       gridLineColor: "#e0e0e0",
+      gridLineWidth: 0.5,
       plotLines: [
         {
           color: "#999999",
@@ -190,9 +178,10 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
           width: 1,
           value: avgY,
           label: {
-            text: currentLang === "fr" ? "Moyenne" : "Average",
-            align: "left",
-            x: 5,
+            text: getI18nLabel(i18n, "average", lang),
+            align: "right",
+            x: -5,
+            y: -5,
             style: {
               fontSize: "11px",
               color: "#666666",
@@ -208,18 +197,15 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
       pointFormatter: function (this: any) {
         return `
           <b>${this.name}</b><br/>
-          ${currentLang === "fr" ? "Domaine" : "Domain"}: ${this.domainName}<br/>
-          ${currentLang === "fr" ? "Type" : "Type"}: ${this.destinationName}<br/>
-          ${currentLang === "fr" ? "Financements" : "Funding"}: <b>${formatToMillions(this.y * 1000000)}</b><br/>
-          ${currentLang === "fr" ? "Nombre de PI" : "Number of PIs"}: <b>${this.x}</b>
+          ${getI18nLabel(i18n, "scientific-domain", lang)}: ${this.domainName}<br/>
+          ${getI18nLabel(i18n, "funding-type", lang)}: ${this.destinationName}<br/>
+          ${getI18nLabel(i18n, "funding", lang)}: <b>${formatToMillionsLang(this.y * 1000000, lang)}</b><br/>
+          ${getI18nLabel(i18n, "pis", lang)}: <b>${formatNumberLang(this.x, lang)}</b>
         `;
       },
     },
     legend: {
       enabled: false, // Légende personnalisée affichée en dehors du graphique
-      itemStyle: {
-        fontSize: "11px",
-      },
     },
     plotOptions: {
       scatter: {
@@ -242,22 +228,34 @@ export default function Options({ data, countryAdjective = "", currentLang = "fr
 
 /**
  * Génère les items de légende personnalisés pour les domaines et types de financement
+ * à partir des données (libellés de la source)
  */
-export function getLegendItems(currentLang: string = "fr") {
-  const domainItems = Object.entries(DOMAIN_LABELS).map(([key, label]) => ({
-    type: "domain" as const,
-    key,
-    label: label[currentLang] || label.fr,
-    color: getDomainColor(key),
-  }));
+export function getLegendItems(data: PanelFundingItem[]) {
+  const aggregatedValues = aggregateByDomainDestination(data);
 
-  const destinationItems = Object.entries(DESTINATION_LABELS)
-    .filter(([key]) => ["ADG", "COG", "STG"].includes(key)) // Filtrer les principaux types
-    .map(([key, label]) => ({
+  const domainItems = VALID_DOMAINS.map((key) => aggregatedValues.find((d) => d.domain === key))
+    .filter((d) => d !== undefined)
+    .map((d) => ({
+      type: "domain" as const,
+      key: d!.domain,
+      label: d!.domainName || d!.domain,
+      color: getDomainColor(d!.domain),
+    }));
+
+  const destinationMap = new Map<string, { name: string; sort: string }>();
+  aggregatedValues.forEach((d) => {
+    const existing = destinationMap.get(d.destination);
+    if (!existing) destinationMap.set(d.destination, { name: d.destinationName, sort: d.destinationSort });
+    else if (!existing.sort && d.destinationSort) existing.sort = d.destinationSort;
+  });
+
+  const destinationItems = Array.from(destinationMap.entries())
+    .sort(([, a], [, b]) => String(a.sort ?? "~").localeCompare(String(b.sort ?? "~"), undefined, { numeric: true }))
+    .map(([key, { name }]) => ({
       type: "destination" as const,
       key,
-      label: label[currentLang] || label.fr,
-      marker: DESTINATION_MARKERS[key],
+      label: `${name || key} (${key})`,
+      marker: DESTINATION_MARKERS[key] || "circle",
     }));
 
   return { domainItems, destinationItems };

@@ -40,8 +40,8 @@ export default function ErcSynthesisCards({
   // Calculer les métriques
   const totalBudgetSuccessful = data?.successful?.total_funding_project || 0;
   const totalBudgetEvaluated = data?.evaluated?.total_funding_project || 0;
-  const totalProjectsSuccessful = data?.successful?.total_projects || 0;
-  const totalProjectsEvaluated = data?.evaluated?.total_projects || 0;
+  // const totalProjectsSuccessful = data?.successful?.total_projects || 0;
+  // const totalProjectsEvaluated = data?.evaluated?.total_projects || 0;
   const totalPiSuccessful = data?.successful?.total_pi || 0;
   const totalPiEvaluated = data?.evaluated?.total_pi || 0;
 
@@ -52,7 +52,7 @@ export default function ErcSynthesisCards({
   const countryBudgetSuccessful = countrySuccessful?.total_funding_project || 0;
   const countryBudgetEvaluated = countryEvaluated?.total_funding_project || 0;
   // const countryProjectsSuccessful = countrySuccessful?.total_projects || 0;
-  const countryProjectsEvaluated = countryEvaluated?.total_projects || 0;
+  // const countryProjectsEvaluated = countryEvaluated?.total_projects || 0;
   const countryPiSuccessful = countrySuccessful?.total_pi || 0;
   const countryPiEvaluated = countryEvaluated?.total_pi || 0;
 
@@ -65,7 +65,7 @@ export default function ErcSynthesisCards({
 
   // Taux de succès
   const successRateFunding = totalBudgetEvaluated > 0 ? totalBudgetSuccessful / totalBudgetEvaluated : 0;
-  const successRateProjects = totalProjectsEvaluated > 0 ? totalProjectsSuccessful / totalProjectsEvaluated : 0;
+  // const successRateProjects = totalProjectsEvaluated > 0 ? totalProjectsSuccessful / totalProjectsEvaluated : 0;
   const countrySuccessRatePi = countryPiEvaluated > 0 ? countryPiSuccessful / countryPiEvaluated : 0;
 
   // Adjectifs avec pluriel (ajout du "s" pour le pluriel si nécessaire)
@@ -95,7 +95,7 @@ export default function ErcSynthesisCards({
       <Col xs={12} md={4}>
         {/* Part des projets lauréats */}
         <ErcCard
-          label={`Part des candidaturess ${adjFemPlural}`}
+          label={`Part des candidatures ${adjFemPlural}`}
           value={formatToRates(piShareEvaluated)}
           secondaryValue={formatNumber(countryPiEvaluated)}
           secondaryLabel="candidats"
@@ -129,8 +129,8 @@ export default function ErcSynthesisCards({
           tooltipText={`Financements obtenus sur financements demandés (${formatCurrency(countryBudgetEvaluated)})`}
         />
       </Col>
+      {/* Taux de succès sur le nombre de projets — désactivé
       <Col xs={12} md={4}>
-        {/* Taux de succès sur le nombre de projets */}
         <ErcCard
           label="Taux de succès des projets"
           value={formatToRates(successRateProjects)}
@@ -140,6 +140,7 @@ export default function ErcSynthesisCards({
           tooltipText={`Nombre de projets lauréats sur le nombre de projets évalués (${formatNumber(countryProjectsEvaluated)})`}
         />
       </Col>
+      */}
       <Col xs={12} md={4}>
         {/* Taux de succès individuel des porteurs */}
         <ErcCard

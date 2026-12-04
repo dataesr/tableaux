@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { getData } from "./query";
-import Options, { getLegendItems } from "./options";
+import { getData, PanelFundingItem } from "./query";
+import Options, { aggregateByDomainDestination, getLegendItems } from "./options";
 import { useGetParams, renderDataTable } from "./utils";
 import { getI18nLabel } from "../../../../../../utils";
+import { formatNumberLang, formatToMillionsLang } from "../../../../../../utils/format";
 
+import { getCountryAdjectives } from "../../../../../../components/country-selector/utils";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
+import { EPChartsSources } from "../../../../config.js";
 
-import i18n from "../../i18n.json";
+import i18n from "./i18n.json";
 import "./styles.scss";
 import { Title } from "@dataesr/dsfr-plus";
 
@@ -18,53 +21,59 @@ interface PanelFundingChartProps {
   currentLang?: string;
 }
 
+type Stage = "successful" | "evaluated";
+
 const config = {
   id: "ercPanelFunding",
   idQuery: "ercPanelFunding",
-  // title: {
-  //   en: "Funding by ERC Panel",
-  //   fr: "Financements par Panel ERC",
-  // },
   comment: {
-    fr: (
-      <>
-        Ce graphique présente les financements obtenus et le nombre de porteurs de projets (PI) par domaine scientifique ERC et type de financement.
-        Chaque point représente un cumul pour un domaine (Sciences de la vie, Sciences physiques et ingénierie, Sciences sociales et humaines) et un
-        type de grant (Starting, Consolidator, Advanced).
-      </>
-    ),
-    en: (
-      <>
-        This chart shows funding amounts and number of project PIs by ERC scientific domain and funding type. Each point represents an aggregate for a
-        domain (Life Sciences, Physical Sciences and Engineering, Social Sciences and Humanities) and a grant type (Starting, Consolidator, Advanced).
-      </>
-    ),
+    fr: <>{i18n["comment"].fr}</>,
+    en: <>{i18n["comment"].en}</>,
   },
-  readingKey: {
-    fr: (
-      <>
-        Les points situés en haut à droite indiquent les domaines et types de financement ayant obtenu le plus de financements et le plus de porteurs
-        de projets. Les lignes pointillées représentent les valeurs moyennes.
-      </>
-    ),
-    en: (
-      <>
-        Points in the upper right indicate domains and funding types with the highest funding and most project PIs. Dashed lines represent average
-        values.
-      </>
-    ),
-  },
+  sources: EPChartsSources,
   integrationURL: "/european-projects/components/pages/erc/charts/panel-funding",
 };
 
-export default function PanelFundingChart({ countryAdjective = "français", currentLang: propLang }: PanelFundingChartProps) {
-  const [stage, setStage] = useState<string>("successful");
-  const { params, currentLang: urlLang } = useGetParams(stage);
-  const currentLang = propLang || urlLang;
+// Remplace les placeholders {xxx} et met en gras les **xxx**
+function renderReadingKey(template: string, values: Record<string, string>) {
+  const text = template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "").replace(/\s+/g, " ");
+  return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))}</>;
+}
+
+// Adjectif du pays (masculin singulier : "un établissement français")
+function getAdjMasc(countryCode: string, lang: "fr" | "en") {
+  if (!countryCode) return "";
+  return getCountryAdjectives(countryCode, lang).m;
+}
+
+// Clé de lecture décrite à partir du croisement domaine / type de financement le plus financé
+function readingKey(data: PanelFundingItem[], stage: Stage, countryCode: string) {
+  const item = aggregateByDomainDestination(data).reduce<ReturnType<typeof aggregateByDomainDestination>[number] | undefined>(
+    (best, d) => (!best || d.totalFunding > best.totalFunding ? d : best),
+    undefined,
+  );
+  if (!item || item.totalFunding <= 0) return { fr: <></>, en: <></> };
+
+  const build = (lang: "fr" | "en") =>
+    renderReadingKey(i18n[`readingKey-${stage}`][lang], {
+      domain: item.domainName || item.domain,
+      destination: item.destinationName || item.destination,
+      adj: getAdjMasc(countryCode, lang),
+      pi: formatNumberLang(item.totalPi, lang),
+      funding: formatToMillionsLang(item.totalFunding, lang),
+    });
+
+  return { fr: build("fr"), en: build("en") };
+}
+
+export default function PanelFundingChart({ currentLang: propLang }: PanelFundingChartProps) {
+  const [stage, setStage] = useState<Stage>("successful");
+  const { params, currentLang: urlLang, countryCode } = useGetParams(stage);
+  const currentLang: "fr" | "en" = (propLang || urlLang) === "en" ? "en" : "fr";
 
   const stageOptions = [
-    { value: "successful", label: getI18nLabel(i18n, "panelFunding.successfulProjects", currentLang) },
-    { value: "evaluated", label: getI18nLabel(i18n, "panelFunding.evaluatedProjects", currentLang) },
+    { value: "successful", label: getI18nLabel(i18n, "stage-successful", currentLang) },
+    { value: "evaluated", label: getI18nLabel(i18n, "stage-evaluated", currentLang) },
   ];
 
   const { data, isLoading } = useQuery({
@@ -75,19 +84,25 @@ export default function PanelFundingChart({ countryAdjective = "français", curr
 
   if (isLoading || !data) return <DefaultSkeleton />;
 
-  const options = Options({ data, countryAdjective, currentLang });
-  const { domainItems, destinationItems } = getLegendItems(currentLang);
+  const options = Options({ data, currentLang });
+  const { domainItems, destinationItems } = getLegendItems(data);
+
+  const chartConfig = {
+    ...config,
+    title: i18n[`title-${stage}`],
+    readingKey: readingKey(data, stage, countryCode),
+  };
 
   return (
     <div className="panel-funding-chart fr-my-5w">
       <div className="panel-funding-chart__header">
-        <Title as="h4">Croisements panel ERC/types de financements</Title>
+        <Title as="h4">{getI18nLabel(i18n, "section-title", currentLang)}</Title>
         <div className="panel-funding-chart__filter">
           <div className="fr-select-group">
             <label className="fr-label" htmlFor="stage-select">
-              {getI18nLabel(i18n, "panelFunding.projectStatus", currentLang)}
+              {getI18nLabel(i18n, "project-status", currentLang)}
             </label>
-            <select className="fr-select" id="stage-select" value={stage} onChange={(e) => setStage(e.target.value)}>
+            <select className="fr-select" id="stage-select" value={stage} onChange={(e) => setStage(e.target.value as Stage)}>
               {stageOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
@@ -99,13 +114,13 @@ export default function PanelFundingChart({ countryAdjective = "français", curr
       </div>
 
       <div className="chart-container chart-container--default">
-        <ChartWrapper config={config} options={options} renderData={() => renderDataTable(data, currentLang)} />
+        <ChartWrapper key={stage} config={chartConfig} options={options} renderData={() => renderDataTable(data, currentLang)} />
       </div>
 
       {/* Légende personnalisée */}
       <div className="panel-funding-chart__legend">
         <div className="panel-funding-chart__legend-section">
-          <span className="panel-funding-chart__legend-title">{getI18nLabel(i18n, "panelFunding.ercPanel", currentLang)}</span>
+          <span className="panel-funding-chart__legend-title">{getI18nLabel(i18n, "scientific-domain", currentLang)}</span>
           <div className="panel-funding-chart__legend-items">
             {domainItems.map((item) => (
               <span key={item.key} className="panel-funding-chart__legend-item">
@@ -116,7 +131,7 @@ export default function PanelFundingChart({ countryAdjective = "français", curr
           </div>
         </div>
         <div className="panel-funding-chart__legend-section">
-          <span className="panel-funding-chart__legend-title">{getI18nLabel(i18n, "panelFunding.fundingType", currentLang)}</span>
+          <span className="panel-funding-chart__legend-title">{getI18nLabel(i18n, "funding-type", currentLang)}</span>
           <div className="panel-funding-chart__legend-items">
             {destinationItems.map((item) => (
               <span key={item.key} className="panel-funding-chart__legend-item">

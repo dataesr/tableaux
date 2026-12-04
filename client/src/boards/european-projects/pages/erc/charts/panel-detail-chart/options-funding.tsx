@@ -1,17 +1,11 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
-import { CreateChartOptions } from "../../../../components/chart-ep";
-import { PanelDetailItem } from "./query";
+
 import { getI18nLabel } from "../../../../../../utils";
 import { getCssColor } from "../../../../../../utils/colors";
-import { formatCurrency, formatToRates } from "../../../../../../utils/format";
-import i18nGlobal from "../../../../i18n-global.json";
-import i18n from "../../i18n.json";
-
-const DOMAIN_COLORS: Record<string, string> = {
-  LS: "erc-domain-ls-color",
-  PE: "erc-domain-pe-color",
-  SH: "erc-domain-sh-color",
-};
+import { formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
+import { CreateChartOptions } from "../../../../components/chart-ep";
+import { PanelDetailItem } from "./query";
+import i18n from "./i18n.json";
 
 // Fonction de tri naturel pour les panel_id (ex: PE1, PE2, PE10 au lieu de PE1, PE10, PE2)
 function naturalSortPanelId(a: string, b: string): number {
@@ -38,28 +32,26 @@ export default function OptionsFunding({ data, domain, currentLang }: OptionsFun
 
   if (filteredData.length === 0) return null;
 
+  const lang: "fr" | "en" = currentLang === "en" ? "en" : "fr";
+
   const sortedData = [...filteredData].sort((a, b) => naturalSortPanelId(a.panel_id, b.panel_id));
 
-  const categories = sortedData.map((item) => item.panel_name);
-  const evaluatedData = sortedData.map((item) => (item.evaluated?.total_funding_entity || 0) / 1_000_000);
-  const successfulData = sortedData.map((item) => (item.successful?.total_funding_entity || 0) / 1_000_000);
-  const successRates = sortedData.map((item) => {
-    const evaluated = item.evaluated?.total_funding_entity || 0;
-    const successful = item.successful?.total_funding_entity || 0;
-    return evaluated > 0 ? (successful / evaluated) * 100 : 0;
+  const categories = sortedData.map((item) => item.panel_id);
+  const evaluatedData = sortedData.map((item) => (item.evaluated?.total_funding_project || 0) / 1_000_000);
+  const successfulData = sortedData.map((item) => (item.successful?.total_funding_project || 0) / 1_000_000);
+
+  // Calculer les taux de succès (basé sur les financements)
+  const successRates = evaluatedData.map((evaluated, i) => {
+    if (evaluated <= 0) return { label: 0, y: 0 };
+    const rate = (successfulData[i] / evaluated) * 100;
+    if (rate > 100) return { label: rate, y: 100, marker: { symbol: "triangle" } };
+    return { label: rate, y: rate };
   });
 
-  const evaluatedColor = getCssColor("evaluated-project-color");
-  const successRateColor = getCssColor("average-success-rate-color");
-  const domainColor = getCssColor(DOMAIN_COLORS[domain] || DOMAIN_COLORS.LS);
-
-  const domainLabel = getI18nLabel(i18n, `domains.${domain}`, currentLang);
-  const titleText = getI18nLabel(i18n, "panelDetail.fundingTitle", currentLang).replace("{domain}", domainLabel);
-  const formatValue = (v: number) => formatCurrency(v * 1_000_000);
+  const successRateColor = getCssColor("success-rate") || "#00A95F";
 
   const newOptions: HighchartsInstance.Options = {
     chart: {
-      height: 400,
       events: {
         render(this: any) {
           (this._stems || []).forEach((el: any) => el.destroy());
@@ -67,80 +59,51 @@ export default function OptionsFunding({ data, domain, currentLang }: OptionsFun
           const scatter = this.series.find((s: any) => s.type === "scatter");
           if (!scatter) return;
           const y0 = (this.yAxis[1] as any).toPixels(0);
-          scatter.points.forEach((point: any) => {
-            if (point.plotX == null || point.plotY == null) return;
+          scatter.points.forEach((pt: any) => {
+            if (pt.plotX == null || pt.plotY == null) return;
             this._stems.push(
               this.renderer
-                .path(["M", this.plotLeft + point.plotX, y0, "L", this.plotLeft + point.plotX, this.plotTop + point.plotY])
-                .attr({ stroke: successRateColor, "stroke-width": 1.5, dashstyle: "Dot", zIndex: 3 })
+                .path(["M", this.plotLeft + pt.plotX, y0, "L", this.plotLeft + pt.plotX, this.plotTop + pt.plotY])
+                .attr({ stroke: successRateColor, "stroke-width": 2, dashstyle: "Dot", zIndex: 3 })
                 .add(),
             );
           });
         },
       },
     },
-    title: {
-      text: titleText,
-      style: {
-        fontSize: "14px",
-        fontWeight: "600",
-      },
-    },
     xAxis: {
       categories,
       crosshair: true,
-      title: {
-        text: getI18nLabel(i18n, "panelDetail.panel", currentLang),
-      },
-      labels: {
-        rotation: -45,
-        style: { fontSize: "11px" },
-      },
+      title: { text: getI18nLabel(i18n, "panel", lang) },
     },
     yAxis: [
       {
-        title: {
-          text: getI18nLabel(i18n, "panelChart.funding.yAxis", currentLang),
-          style: { fontSize: "13px" },
-        },
+        title: { text: getI18nLabel(i18n, "funding-axis", lang) },
         min: 0,
-        labels: {
-          format: "{value} M€",
-        },
+        gridLineColor: "var(--background-default-grey-hover)",
+        gridLineWidth: 0.5,
       },
       {
-        title: {
-          text: getI18nLabel(i18nGlobal, "success-rate-percent", currentLang),
-          style: { fontSize: "13px", color: successRateColor },
-        },
+        title: { text: getI18nLabel(i18n, "success-rate-axis", lang) },
         opposite: true,
         min: 0,
         max: 100,
-        labels: {
-          format: "{value}%",
-          style: { color: successRateColor },
-        },
+        labels: { format: "{value}%" },
       },
     ],
-    legend: {
-      align: "center",
-      verticalAlign: "bottom",
-      layout: "horizontal",
-    },
+    legend: { enabled: true, align: "center", verticalAlign: "bottom", layout: "horizontal" },
     tooltip: {
       shared: true,
       useHTML: true,
       formatter: function () {
-        const points = this.points;
-        if (!points || points.length === 0) return "";
-
-        const panelData = sortedData[points[0].index];
-        const header = panelData ? `${panelData.panel_id} - ${panelData.panel_name}` : String(this.x);
+        const points = this.points || [];
+        const panelData = points.length > 0 ? sortedData[points[0].index] : undefined;
+        const header = panelData ? `${panelData.panel_id} - ${panelData.panel_name}` : String(this.category);
 
         let html = `<strong>${header}</strong><br/>`;
         points.forEach((point) => {
           const value = point.y || 0;
-          const formatted = point.series.type === "scatter" ? formatToRates(value / 100) : formatValue(value);
+          const formatted = point.series.type === "scatter" ? formatToPercentLang(value, lang) : formatToMillionsLang(value * 1_000_000, lang);
           html += `<span style="color:${point.color}">●</span> ${point.series.name}: <strong>${formatted}</strong><br/>`;
         });
         return html;
@@ -148,46 +111,42 @@ export default function OptionsFunding({ data, domain, currentLang }: OptionsFun
     },
     plotOptions: {
       column: {
-        grouping: true,
         borderWidth: 0,
-        borderRadius: 2,
+        grouping: true,
+        maxPointWidth: 90,
+        groupPadding: 0.25, // espace entre les catégories (par défaut 0.2)
+        pointPadding: 0.1,
       },
     },
     series: [
       {
         type: "column",
-        name: getI18nLabel(i18nGlobal, "requested-amount-millions", currentLang),
-        color: evaluatedColor,
+        name: getI18nLabel(i18n, "requested-funding", lang),
+        color: getCssColor("evaluated-project"),
         data: evaluatedData,
         yAxis: 0,
       },
       {
         type: "column",
-        name: getI18nLabel(i18nGlobal, "obtained-amount-millions", currentLang),
-        color: domainColor,
+        name: getI18nLabel(i18n, "obtained-funding", lang),
+        color: getCssColor("successful-project"),
         data: successfulData,
         yAxis: 0,
       },
       {
         type: "scatter",
-        name: getI18nLabel(i18nGlobal, "success-rate", currentLang),
+        name: getI18nLabel(i18n, "success-rate", lang),
         color: successRateColor,
         data: successRates,
         yAxis: 1,
-        pointPlacement: 0,
         marker: { symbol: "circle", radius: 6 },
         dataLabels: {
           enabled: true,
           formatter: function () {
-            return formatToRates(((this as any).y || 0) / 100);
+            return formatToPercentLang((this as any).label || 0, lang);
           },
           y: -10,
-          style: {
-            fontSize: "11px",
-            fontWeight: "600",
-            color: successRateColor,
-            textOutline: "none",
-          },
+          style: { fontSize: "11px", fontWeight: "600", textOutline: "none" },
         },
         zIndex: 5,
       } as any,

@@ -65,7 +65,7 @@
     font-size: 1.25rem;
     font-weight: 600;
     color: var(--card-secondary-color, var(--text-mention-grey));
-    margin: 0.5rem 0 0;
+    margin: 0.95rem 0 0;
 
     .secondary-label {
       font-size: 0.875rem;
@@ -96,20 +96,23 @@
 
   // Variantes de couleur
   &.budget-card {
-    --card-primary-color: var(--blue-france-main-525);
+    --card-primary-color: var(--successful-project);
   }
 
   &.projects-card {
-    --card-primary-color: var(--blue-france-main-525);
+    --card-primary-color: var(--successful-project);
   }
 
   &.pi-card {
-    --card-primary-color: #8b5cf6;
+    --card-primary-color: var(--successful-project);
   }
 
   &.rate-card {
     --card-primary-color: var(--average-success-rate-color);
     // background-color: var(--background-default-grey);
+  .card-content {
+    padding-bottom: 2rem;
+  }
   }
 
   &.funding-rate-card {
@@ -248,13 +251,13 @@
   .stat-group {
     &.evaluated {
       .stat-value {
-        color: var(--evaluated-project-color);
+        color: var(--evaluated-project);
       }
     }
 
     &.successful {
       .stat-value {
-        color: var(--successful-project-color);
+        color: var(--successful-project);
       }
     }
   }
@@ -267,13 +270,21 @@
   }
 
   .stat-value {
-    font-size: 1.25rem;
+    font-size: 1.25rem; // 1.5rem dans .erc-destination-card
     font-weight: 700;
-    color: var(--text-title-grey);
+    color: var(--text-title-grey); // seulement dans .erc-stat-card
 
-    &.funding {
-      color: var(--successful-project-color);
-    }
+    // &.funding {
+    //   color: var(--successful-project);
+    // }
+
+    // &.evaluated {
+    //   color: var(--evaluated-project);
+    // }
+
+    // &.successful {
+    //   color: var(--successful-project);
+    // }
   }
 
   .success-rate {
@@ -353,13 +364,13 @@
   .stat-group {
     &.evaluated {
       .stat-value {
-        color: var(--evaluated-project-color);
+        color: var(--evaluated-project);
       }
     }
 
     &.successful {
       .stat-value {
-        color: var(--successful-project-color);
+        color: var(--successful-project);
       }
     }
   }
@@ -376,7 +387,7 @@
     font-weight: 700;
 
     &.funding {
-      color: var(--successful-project-color);
+      color: var(--successful-project);
     }
   }
 
@@ -497,9 +508,9 @@
         font-weight: 700;
         color: var(--text-title-grey);
 
-        &.funding {
-          color: var(--successful-project-color);
-        }
+        // &.funding {
+        //   color: var(--successful-project-color);
+        // }
 
         &.success-rate {
           color: var(--average-success-rate-color);

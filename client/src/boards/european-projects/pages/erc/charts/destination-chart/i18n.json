@@ -1,0 +1,86 @@
+{
+  "title-projects": {
+    "fr": "Projets par type de financement ERC",
+    "en": "Projects by ERC funding type"
+  },
+  "title-funding": {
+    "fr": "Financements demandés et obtenus par type de financement ERC",
+    "en": "Requested and secured funding by ERC funding type"
+  },
+  "title-pi": {
+    "fr": "Porteurs de projets par type de financement ERC",
+    "en": "Project PIs by ERC funding type"
+  },
+  "comment-projects": {
+    "fr": "Ce graphique présente le nombre de projets évalués et lauréats par type de financement ERC (Starting, Consolidator, Advanced, Synergy, Proof of Concept). La ligne orange représente le taux de succès pour chaque type.",
+    "en": "This chart shows the number of evaluated and successful projects by ERC funding type (Starting, Consolidator, Advanced, Synergy, Proof of Concept). The orange line represents the success rate for each type."
+  },
+  "readingKey-projects": {
+    "fr": "Les barres bleues représentent les projets évalués, les barres vertes les projets lauréats. Un taux de succès élevé indique une meilleure performance pour ce type de financement.",
+    "en": "Blue bars represent evaluated projects, green bars represent successful projects. A high success rate indicates better performance for that funding type."
+  },
+  "comment-funding": {
+    "fr": "Ce graphique présente, par type de bourse ERC, les financements demandés et obtenus par les porteurs de projets accueillis dans un établissement du pays sélectionné, ainsi que le taux de succès des financements.",
+    "en": "This chart shows, by ERC grant type, the funding requested and secured by principal investigators hosted by an institution in the selected country, together with the funding success rate."
+  },
+  "readingKey-funding": {
+    "fr": "Pour les {name}, les porteurs de projets accueillis dans un établissement {adj} ont demandé **{requested}** et obtenu **{secured}**, soit un taux de succès de **{rate}**.",
+    "en": "For {name}, principal investigators hosted by a {adj} institution requested **{requested}** and secured **{secured}**, a funding success rate of **{rate}**."
+  },
+  "comment-pi": {
+    "fr": "Ce graphique présente, par type de bourse ERC, le nombre de porteurs de projets évalués et lauréats accueillis dans un établissement du pays sélectionné, ainsi que le taux de succès associé.",
+    "en": "This chart shows, by ERC grant type, the number of evaluated and successful principal investigators hosted by an institution in the selected country, together with the associated success rate."
+  },
+  "readingKey-pi": {
+    "fr": "Pour les {name}, sur les **{evaluated}** porteurs de projets évalués accueillis dans un établissement {adj}, **{successful}** ont été lauréats, soit un taux de succès de **{rate}**.",
+    "en": "For {name}, of the **{evaluated}** principal investigators evaluated hosted by a {adj} institution, **{successful}** were successful, a success rate of **{rate}**."
+  },
+  "funding-type": {
+    "fr": "Type de financement",
+    "en": "Funding type"
+  },
+  "evaluated-projects": {
+    "fr": "Projets évalués",
+    "en": "Evaluated projects"
+  },
+  "successful-projects": {
+    "fr": "Projets lauréats",
+    "en": "Successful projects"
+  },
+  "evaluated-pis": {
+    "fr": "Porteurs évalués",
+    "en": "Evaluated PIs"
+  },
+  "successful-pis": {
+    "fr": "Porteurs lauréats",
+    "en": "Successful PIs"
+  },
+  "requested-funding": {
+    "fr": "Financements demandés",
+    "en": "Requested funding"
+  },
+  "obtained-funding": {
+    "fr": "Financements obtenus",
+    "en": "Obtained funding"
+  },
+  "success-rate": {
+    "fr": "Taux de succès",
+    "en": "Success rate"
+  },
+  "projects-axis": {
+    "fr": "Nombre de projets",
+    "en": "Number of projects"
+  },
+  "pis-axis": {
+    "fr": "Nombre de porteurs de projets",
+    "en": "Number of project PIs"
+  },
+  "funding-axis": {
+    "fr": "Financements (M€)",
+    "en": "Funding (€M)"
+  },
+  "success-rate-axis": {
+    "fr": "Taux de succès (%)",
+    "en": "Success rate (%)"
+  }
+}

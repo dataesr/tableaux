@@ -7,12 +7,12 @@ export interface PanelDetailItem {
   domaine_scientifique: string;
   domaine_name_scientifique: string;
   evaluated: {
-    total_funding_entity: number;
+    total_funding_project: number;
     total_projects: number;
     total_pi: number;
   } | null;
   successful: {
-    total_funding_entity: number;
+    total_funding_project: number;
     total_projects: number;
     total_pi: number;
   } | null;

@@ -8,7 +8,8 @@ export interface PanelFundingItem {
   domaine_name_scientifique: string;
   destination_code: string;
   destination_name_en: string;
-  total_funding_entity: number;
+  destination_sort: string;
+  total_funding_project: number;
   total_pi: number;
 }
 
