@@ -1,25 +1,23 @@
 import { useSearchParams } from "react-router-dom";
 import { isEjoParam } from "../../../../utils/params";
+import { getCountryNameWithArticle } from "../../../../utils/country-mapping";
 import { rangeOfYearsToApiFormat } from "../../url-utils";
+import { getI18nLabel } from "../../../../../../utils";
+import { getCssColor } from "../../../../../../utils/colors";
+import { formatNumberLang, formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import type { PositioningByFundingTypeData, CountryData } from "./query";
+import i18n from "./i18n.json";
 
-// Types de financement ERC
-export const FUNDING_TYPES = [
-  { code: "STG", label: { fr: "Starting Grant (STG)", en: "Starting Grant (STG)" } },
-  { code: "COG", label: { fr: "Consolidator Grant (COG)", en: "Consolidator Grant (COG)" } },
-  { code: "ADG", label: { fr: "Advanced Grant (ADG)", en: "Advanced Grant (ADG)" } },
-  { code: "SyG", label: { fr: "Synergy Grant (SYG)", en: "Synergy Grant (SYG)" } },
-  { code: "POC", label: { fr: "Proof of Concept (POC)", en: "Proof of Concept (POC)" } },
-] as const;
-
-export type FundingTypeCode = (typeof FUNDING_TYPES)[number]["code"];
+type MetricType = "pi" | "projects" | "funding";
+type Lang = "fr" | "en";
 
 const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-export function getChartColors(fundingType: FundingTypeCode) {
+// Mêmes couleurs que le graph de positionnement global
+export function getChartColors() {
   return {
-    selectedCountry: css("--selected-country-color"),
-    otherCountries: css(`--erc-destination-${fundingType.toLowerCase()}-color`),
+    selectedCountry: getCssColor("selected-country"),
+    otherCountries: getCssColor("successful-project"),
     avgTop10: css("--erc-avg-top10-color"),
     avgAll: css("--erc-avg-all-color"),
   };
@@ -33,10 +31,20 @@ export interface ProcessedPositioningByFundingTypeData {
     isSelected: boolean;
   }[];
   selectedCountry: CountryData | null;
-  metric: "pi" | "projects" | "funding";
-  fundingType: FundingTypeCode;
+  metric: MetricType;
+  fundingType: string;
+  // Libellé du type de financement (destination_name_en, non traduit)
+  fundingTypeLabel: string;
   avgTop10: number;
   avgAll: number;
+  // Rang réel du pays sélectionné (1 = premier, 0 si absent)
+  selectedRank: number;
+  // Total tous pays et nombre de pays (pour la part et le commentaire)
+  total: number;
+  nbCountries: number;
+  // Premier et deuxième du classement (pour la clé de lecture)
+  leader: CountryData | null;
+  runnerUp: CountryData | null;
 }
 
 export function useGetParams() {
@@ -67,21 +75,25 @@ export function useGetParams() {
   return { params: params.join("&"), currentLang, countryCode };
 }
 
-export function processData(data: PositioningByFundingTypeData, countryCode: string, currentLang: string = "fr", metric: "pi" | "projects" | "funding" = "projects", fundingType: FundingTypeCode = "STG"): ProcessedPositioningByFundingTypeData {
+// Valeur d'un pays selon la métrique
+export const getMetricValue = (c: CountryData, metric: MetricType) => (metric === "projects" ? c.total_projects : metric === "pi" ? c.total_pi : c.total_funding_project);
+
+export function processData(data: PositioningByFundingTypeData, countryCode: string, currentLang: string = "fr", metric: MetricType = "projects", fundingType: string = "", fundingTypeLabel: string = ""): ProcessedPositioningByFundingTypeData {
   if (!data || !data.successful || !data.successful.countries) {
-    return { countries: [], selectedCountry: null, metric, fundingType, avgTop10: 0, avgAll: 0 };
+    return { countries: [], selectedCountry: null, metric, fundingType, fundingTypeLabel, avgTop10: 0, avgAll: 0, selectedRank: 0, total: 0, nbCountries: 0, leader: null, runnerUp: null };
   }
 
   const countries = data.successful.countries;
   const selectedCountry = countries.find((c) => c.country_code === countryCode) || null;
 
-  const getValue = (c: CountryData) => (metric === "projects" ? c.total_projects : metric === "pi" ? c.total_pi : c.total_funding_project);
+  const getValue = (c: CountryData) => getMetricValue(c, metric);
 
   const sortedCountries = [...countries].sort((a, b) => getValue(b) - getValue(a));
 
   const top10Countries = sortedCountries.slice(0, 10);
   const avgTop10 = top10Countries.length > 0 ? top10Countries.reduce((sum, c) => sum + getValue(c), 0) / top10Countries.length : 0;
-  const avgAll = countries.length > 0 ? countries.reduce((sum, c) => sum + getValue(c), 0) / countries.length : 0;
+  const total = countries.reduce((sum, c) => sum + getValue(c), 0);
+  const avgAll = countries.length > 0 ? total / countries.length : 0;
 
   const selectedRank = sortedCountries.findIndex((c) => c.country_code === countryCode);
 
@@ -99,20 +111,76 @@ export function processData(data: PositioningByFundingTypeData, countryCode: str
 
   formattedCountries.sort((a, b) => b.value - a.value);
 
-  return { countries: formattedCountries, selectedCountry, metric, fundingType, avgTop10, avgAll };
+  return {
+    countries: formattedCountries,
+    selectedCountry,
+    metric,
+    fundingType,
+    fundingTypeLabel,
+    avgTop10,
+    avgAll,
+    selectedRank: selectedRank + 1,
+    total,
+    nbCountries: countries.length,
+    leader: sortedCountries[0] || null,
+    runnerUp: sortedCountries[1] || null,
+  };
+}
+
+// Rang ordinal : 1er / 2e (fr), 1st / 2nd / 3rd / 4th (en)
+const getOrdinal = (rank: number, lang: Lang) => {
+  if (lang === "fr") return `${rank}${rank === 1 ? "er" : "e"}`;
+  const suffix = rank % 100 >= 11 && rank % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][rank % 10] || "th";
+  return `${rank}${suffix}`;
+};
+
+/**
+ * Valeurs des placeholders des commentaires et clés de lecture
+ * {country} : nom avec article ("la France" / "France"), {countryName} : nom simple, {fundingType} : libellé du type de financement
+ * {rank}, {nbCountries}, {value}, {share}, {avgTop10}, {avgAll}
+ * {first}, {firstValue}, {second}, {secondValue}
+ */
+export function getTextVars(processedData: ProcessedPositioningByFundingTypeData, countryCode: string, lang: Lang): Record<string, string> {
+  const { selectedCountry, leader, runnerUp, selectedRank, total, nbCountries, metric, fundingTypeLabel, avgTop10, avgAll } = processedData;
+
+  // Nombres entiers pour les effectifs (moyennes arrondies)
+  const format = (v: number) => (metric === "funding" ? formatToMillionsLang(v, lang, 1) : formatNumberLang(Math.round(v), lang));
+  const name = (c: CountryData | null) => (c ? (lang === "fr" ? c.country_name_fr : c.country_name_en) : "");
+  // Article en minuscule en milieu de phrase ("la France", "l'Allemagne", "the Netherlands")
+  const lowerArticle = (text: string) => text.replace(/^(La |Le |Les |L'|L’|The )/, (article) => article.toLowerCase());
+  const nameWithArticle = (c: CountryData | null) => (c ? lowerArticle(getCountryNameWithArticle(c.country_code, lang, name(c))) : "");
+
+  const value = selectedCountry ? getMetricValue(selectedCountry, metric) : 0;
+
+  return {
+    country: lowerArticle(getCountryNameWithArticle(countryCode, lang, name(selectedCountry))),
+    countryName: name(selectedCountry),
+    fundingType: fundingTypeLabel,
+    rank: getOrdinal(selectedRank, lang),
+    nbCountries: String(nbCountries),
+    value: format(value),
+    share: formatToPercentLang(total > 0 ? (value / total) * 100 : 0, lang),
+    avgTop10: format(avgTop10),
+    avgAll: format(avgAll),
+    first: nameWithArticle(leader),
+    firstValue: format(leader ? getMetricValue(leader, metric) : 0),
+    second: nameWithArticle(runnerUp),
+    secondValue: format(runnerUp ? getMetricValue(runnerUp, metric) : 0),
+  };
 }
 
 export function renderDataTable(processedData: ProcessedPositioningByFundingTypeData, currentLang: string = "fr"): React.JSX.Element {
-  const headers =
-    currentLang === "fr"
-      ? ["Rang", "Pays", processedData.metric === "pi" ? "Porteurs de projets" : processedData.metric === "projects" ? "Nombre de projets" : "Financements (M€)"]
-      : ["Rank", "Country", processedData.metric === "pi" ? "Project PIs" : processedData.metric === "projects" ? "Number of projects" : "Funding (M€)"];
+  const headers = [getI18nLabel(i18n, "rank", currentLang), getI18nLabel(i18n, "country", currentLang), getI18nLabel(i18n, `y-axis-${processedData.metric}`, currentLang)];
 
-  const rows = processedData.countries.map((c, i) => [String(i + 1), c.name, processedData.metric === "funding" ? `${(c.value / 1_000_000).toFixed(1)} M€` : String(c.value)]);
+  const rows = processedData.countries.map((c, i) => [
+    String(c.isSelected ? processedData.selectedRank : i + 1),
+    c.name,
+    processedData.metric === "funding" ? `${(c.value / 1_000_000).toFixed(1)} M€` : String(c.value),
+  ]);
 
   return (
     <table className="fr-table">
-      <caption>{currentLang === "fr" ? "Classement des pays par type de financement ERC" : "Country ranking by ERC funding type"}</caption>
+      <caption>{`${getI18nLabel(i18n, `chart-title-${processedData.metric}`, currentLang)} – ${processedData.fundingTypeLabel}`}</caption>
       <thead>
         <tr>
           {headers.map((h) => (

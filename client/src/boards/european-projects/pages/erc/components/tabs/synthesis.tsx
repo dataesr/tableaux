@@ -45,8 +45,6 @@ export default function SyntheseContent() {
           {/* Graphique détaillé par panel ERC */}
           <PanelDetailChart countryCode={countryCode} callYear={callYear} currentLang={currentLang} />
       </div>
-
-
       <PanelFundingChart countryAdjective={countryAdj.m} currentLang={currentLang} />
     </div>
   );

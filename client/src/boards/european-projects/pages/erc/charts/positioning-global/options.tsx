@@ -13,13 +13,9 @@ interface OptionsParams {
 export default function Options({ processedData, currentLang = "fr" }: OptionsParams): Highcharts.Options | null {
   if (!processedData || processedData.countries.length === 0) return null;
 
-  const titleText =
-    processedData.metric === "projects"
-      ? getI18nLabel(i18n, "chart-title-projects", currentLang)
-      : getI18nLabel(i18n, "chart-title-funding", currentLang);
+  const titleText = getI18nLabel(i18n, `chart-title-${processedData.metric}`, currentLang);
 
-  const yAxisLabel =
-    processedData.metric === "projects" ? getI18nLabel(i18n, "y-axis-projects", currentLang) : getI18nLabel(i18n, "y-axis-funding", currentLang);
+  const yAxisLabel = getI18nLabel(i18n, `y-axis-${processedData.metric}`, currentLang);
 
   const colors = getChartColors();
 

@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SegmentedControl, SegmentedElement } from "@dataesr/dsfr-plus";
 
-import { getData } from "./query";
+import { getData, getDestinations } from "./query";
 import Options from "./options";
-import { useGetParams, processData, renderDataTable, FUNDING_TYPES, type FundingTypeCode } from "./utils";
+import { useGetParams, processData, renderDataTable, getTextVars } from "./utils";
+import type { ProcessedPositioningByFundingTypeData } from "./utils";
 import i18n from "./i18n.json";
 import { getI18nLabel } from "../../../../../../utils";
-import { getCountryNameWithDe, getCountryNameWithArticle } from "../../../../utils/country-mapping";
+// import { getCountryNameWithDe, getCountryNameWithArticle } from "../../../../utils/country-mapping";
+import { fillPlaceholders, renderBold } from "../../../../utils/levelsGet";
 
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
@@ -20,35 +22,70 @@ interface PositioningFundingTypeChartProps {
   currentLang?: string;
 }
 
-const getConfig = (metric: MetricType) => {
-  const isProjects = metric === "projects";
+const CHART_IDS = {
+  pi: "ercPositioningFundingTypePI",
+  projects: "ercPositioningFundingTypeProjects",
+  funding: "ercPositioningFundingTypeFunding",
+};
+
+const INTEGRATION_URLS = {
+  pi: "/european-projects/components/pages/erc/charts/positioning-funding-type-pi",
+  projects: "/european-projects/components/pages/erc/charts/positioning-funding-type",
+  funding: "/european-projects/components/pages/erc/charts/positioning-funding-type-funding",
+};
+
+const getConfig = (metric: MetricType, processedData: ProcessedPositioningByFundingTypeData, countryCode: string) => {
+  const vars = {
+    fr: getTextVars(processedData, countryCode, "fr"),
+    en: getTextVars(processedData, countryCode, "en"),
+  };
+
+  // Remplace les {placeholders} et met en gras les **xxx**
+  const text = (key: string, lang: "fr" | "en") => renderBold(fillPlaceholders(getI18nLabel(i18n, key, lang), vars[lang]));
+
+  // Clé de lecture : variante "-leader" quand le pays est premier (comparaison avec le deuxième)
+  const readingKeyName = `reading-key-${metric}${processedData.selectedRank === 1 ? "-leader" : ""}`;
+  const readingKey = (lang: "fr" | "en") => (processedData.selectedCountry ? text(readingKeyName, lang) : <></>);
+
   return {
-    id: isProjects ? "ercPositioningFundingTypeProjects" : "ercPositioningFundingTypeFunding",
+    id: CHART_IDS[metric],
     idQuery: "ercPositioningFundingType",
+    // {metric} du titre = libellé du type de financement sélectionné (destination_name_en)
     title: {
-      en: getI18nLabel(i18n, isProjects ? "title-projects" : "title-funding", "en"),
-      fr: getI18nLabel(i18n, isProjects ? "title-projects" : "title-funding", "fr"),
+      en: fillPlaceholders(getI18nLabel(i18n, `title-${metric}`, "en"), { ...vars.en, metric: vars.en.fundingType }),
+      fr: fillPlaceholders(getI18nLabel(i18n, `title-${metric}`, "fr"), { ...vars.fr, metric: vars.fr.fundingType }),
       className: "fr-mt-2w fr-ml-1w",
     },
     comment: {
-      fr: <>{getI18nLabel(i18n, isProjects ? "comment-projects" : "comment-funding", "fr")}</>,
-      en: <>{getI18nLabel(i18n, isProjects ? "comment-projects" : "comment-funding", "en")}</>,
+      fr: text(`comment-${metric}`, "fr"),
+      en: text(`comment-${metric}`, "en"),
     },
     readingKey: {
-      fr: <>{getI18nLabel(i18n, isProjects ? "reading-key-projects" : "reading-key-funding", "fr")}</>,
-      en: <>{getI18nLabel(i18n, isProjects ? "reading-key-projects" : "reading-key-funding", "en")}</>,
+      fr: readingKey("fr"),
+      en: readingKey("en"),
     },
-    integrationURL: isProjects ? "/european-projects/components/pages/erc/charts/positioning-funding-type" : "/european-projects/components/pages/erc/charts/positioning-funding-type-funding",
+    integrationURL: INTEGRATION_URLS[metric],
   };
 };
 
 function PositioningFundingTypeChartInner({ countryCode: propCountryCode, currentLang: propLang }: PositioningFundingTypeChartProps) {
   const [metric, setMetric] = useState<MetricType>("pi");
-  const [fundingType, setFundingType] = useState<FundingTypeCode>(FUNDING_TYPES[0].code);
+  const [selectedFundingType, setFundingType] = useState<string>("");
 
   const { params, currentLang: urlLang, countryCode: urlCountryCode } = useGetParams();
   const currentLang = propLang || urlLang;
   const countryCode = propCountryCode || urlCountryCode;
+
+  // Liste des types de financement (destination_code / destination_name_en)
+  const { data: destinations = [] } = useQuery({
+    queryKey: ["ercDestinations", params],
+    queryFn: () => getDestinations(params),
+    enabled: params !== "",
+  });
+
+  // Premier type de la liste par défaut
+  const fundingType = selectedFundingType || destinations[0]?.destination_code || "";
+  const fundingTypeLabel = destinations.find((d) => d.destination_code === fundingType)?.destination_name_en ?? fundingType;
 
   // Construire les params avec le type de financement sélectionné
   const queryParams = params ? `${params}&destination_code=${fundingType}` : `destination_code=${fundingType}`;
@@ -56,48 +93,48 @@ function PositioningFundingTypeChartInner({ countryCode: propCountryCode, curren
   const { data, isLoading } = useQuery({
     queryKey: ["ercPositioningFundingType", queryParams],
     queryFn: () => getData(queryParams),
-    enabled: params !== "",
+    enabled: params !== "" && fundingType !== "",
   });
 
   if (isLoading || !data) return <DefaultSkeleton />;
 
-  const processedData = processData(data, countryCode, currentLang, metric, fundingType);
+  const processedData = processData(data, countryCode, currentLang, metric, fundingType, fundingTypeLabel);
 
   // Nom du pays avec préposition
-  const fallbackName = processedData.selectedCountry
-    ? currentLang === "fr"
-      ? processedData.selectedCountry.country_name_fr
-      : processedData.selectedCountry.country_name_en
-    : "";
+  // const fallbackName = processedData.selectedCountry
+  //   ? currentLang === "fr"
+  //     ? processedData.selectedCountry.country_name_fr
+  //     : processedData.selectedCountry.country_name_en
+  //   : "";
 
-  const countryName =
-    currentLang === "fr" ? getCountryNameWithDe(countryCode, fallbackName) : getCountryNameWithArticle(countryCode, "en", fallbackName);
+  // const countryName =
+  //   currentLang === "fr" ? getCountryNameWithDe(countryCode, fallbackName) : getCountryNameWithArticle(countryCode, "en", fallbackName);
 
-  const fundingTypeLabel = FUNDING_TYPES.find((f) => f.code === fundingType)?.label[currentLang as "fr" | "en"] ?? fundingType;
-
-  const metricLabel = getI18nLabel(i18n, metric === "projects" ? "projects" : "funding", currentLang).toLowerCase();
-  const title = getI18nLabel(i18n, "main-title-with-country", currentLang)
-    .replace("{country}", countryName)
-    .replace("{metric}", metricLabel)
-    .replace("{fundingType}", fundingTypeLabel);
+  // Minuscule sur la première lettre seulement (garde "PIs" en anglais)
+  // const metricLabel = getI18nLabel(i18n, metric, currentLang);
+  // const metricLabelLower = metricLabel.charAt(0).toLowerCase() + metricLabel.slice(1);
+  // const title = getI18nLabel(i18n, "main-title-with-country", currentLang)
+  //   .replace("{country}", countryName)
+  //   .replace("{metric}", metricLabelLower)
+  //   .replace("{fundingType}", fundingTypeLabel);
 
   const options = processedData.countries.length > 0 ? Options({ processedData, currentLang }) : null;
 
-  const config = getConfig(metric);
+  const config = getConfig(metric, processedData, countryCode);
 
   return (
     <div className="positioning-funding-type-chart">
-      <h3>{title}</h3>
+      {/* <h3>{title}</h3> */}
       <div className="positioning-funding-type-chart__controls">
         <div className="select-wrapper">
           <div className="fr-select-group">
-            <label className="fr-label" htmlFor="funding-type-select">
+            <label className="fr-label fr-h3 fr-mb-1w" htmlFor="funding-type-select">
               {getI18nLabel(i18n, "select-funding-type", currentLang)}
             </label>
-            <select className="fr-select" id="funding-type-select" value={fundingType} onChange={(e) => setFundingType(e.target.value as FundingTypeCode)}>
-              {FUNDING_TYPES.map((ft) => (
-                <option key={ft.code} value={ft.code}>
-                  {ft.label[currentLang as "fr" | "en"]}
+            <select className="fr-select" id="funding-type-select" value={fundingType} onChange={(e) => setFundingType(e.target.value)}>
+              {destinations.map((destination) => (
+                <option key={destination.destination_code} value={destination.destination_code}>
+                  {destination.destination_name_en}
                 </option>
               ))}
             </select>
@@ -107,7 +144,7 @@ function PositioningFundingTypeChartInner({ countryCode: propCountryCode, curren
           <SegmentedControl className="fr-segmented--sm" name="positioning-funding-type-metric">
             <SegmentedElement checked={metric === "pi"} label={getI18nLabel(i18n, "pi", currentLang)} onClick={() => setMetric("pi")} value="pi" />
             <SegmentedElement checked={metric === "funding"} label={getI18nLabel(i18n, "funding", currentLang)} onClick={() => setMetric("funding")} value="funding" />
-            <SegmentedElement checked={metric === "projects"} label={getI18nLabel(i18n, "projects", currentLang)} onClick={() => setMetric("projects")} value="projects" />
+            {/* <SegmentedElement checked={metric === "projects"} label={getI18nLabel(i18n, "projects", currentLang)} onClick={() => setMetric("projects")} value="projects" /> */}
           </SegmentedControl>
         </div>
       </div>

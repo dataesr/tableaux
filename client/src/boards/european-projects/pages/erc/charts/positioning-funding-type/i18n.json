@@ -1,7 +1,11 @@
 {
   "main-title-with-country": {
-    "fr": "Positionnement de {country} sur les {metric} ERC – {fundingType}",
-    "en": "{country}'s positioning on ERC {metric} – {fundingType}"
+    "fr": "Positionnement {country} sur les {metric} ERC - {fundingType}",
+    "en": "{country}'s positioning on ERC {metric} - {fundingType}"
+  },
+  "pi": {
+    "fr": "Porteurs de projets",
+    "en": "Project PIs"
   },
   "projects": {
     "fr": "Projets",
@@ -11,53 +15,89 @@
     "fr": "Financements",
     "en": "Funding"
   },
-  "pi": {
-    "fr": "Porteurs de projets",
-    "en": "Project PIs"
-  },
   "select-funding-type": {
-    "fr": "Type de financement",
-    "en": "Funding type"
+    "fr": "Par type de financement",
+    "en": "By funding type"
   },
-  "chart-title-projects": {
+  "title-pi": {
+    "fr": "Principaux pays d'accueil des porteurs de projets - {metric}",
+    "en": "Top host countries of principal investigators - {metric}"
+  },
+  "title-projects": {
+    "fr": "Positionnement par type de financement - Projets",
+    "en": "Positioning by funding type - Projects"
+  },
+  "title-funding": {
+    "fr": "Financements des principaux pays d'accueil des porteurs de projets - {metric}",
+    "en": "Funding for the top host countries of principal investigators – {metric}"
+  },
+  "chart-title-pi": {
     "fr": "Classement des pays par nombre de porteurs de projets ERC lauréats",
     "en": "Country ranking by number of successful ERC project PIs"
+  },
+  "chart-title-projects": {
+    "fr": "Classement des pays par nombre de projets ERC lauréats",
+    "en": "Country ranking by number of successful ERC projects"
   },
   "chart-title-funding": {
     "fr": "Classement des pays par montant de financements ERC obtenus",
     "en": "Country ranking by ERC funding amount obtained"
   },
-  "y-axis-projects": {
+  "y-axis-pi": {
     "fr": "Nombre de porteurs de projets",
     "en": "Number of project PIs"
+  },
+  "y-axis-projects": {
+    "fr": "Nombre de projets",
+    "en": "Number of projects"
   },
   "y-axis-funding": {
     "fr": "Financements (M€)",
     "en": "Funding (M€)"
   },
-  "title-projects": {
-    "fr": "Positionnement par type de financement – Projets",
-    "en": "Positioning by funding type – Projects"
+  "rank": {
+    "fr": "Rang",
+    "en": "Rank"
   },
-  "title-funding": {
-    "fr": "Positionnement par type de financement – Financements",
-    "en": "Positioning by funding type – Funding"
+  "country": {
+    "fr": "Pays",
+    "en": "Country"
+  },
+  "comment-pi": {
+    "fr": "Ce graphique classe les pays selon le nombre de porteurs de projets (PI) ERC lauréats qu'ils accueillent pour le type de financement **{fundingType}**. Le pays sélectionné est mis en évidence ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the number of successful ERC project PIs they host for the **{fundingType}** funding type. The selected country is highlighted; if it is not in the top 10, it is added at the last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
   },
   "comment-projects": {
-    "fr": "Ce graphique présente le classement des pays par nombre de porteurs de projets ERC lauréats pour le type de financement sélectionné. Le pays sélectionné est mis en évidence en bleu foncé.",
-    "en": "This chart shows the country ranking by number of successful ERC project PIs for the selected funding type. The selected country is highlighted in dark blue."
+    "fr": "Ce graphique classe les pays selon le nombre de projets ERC lauréats dont le porteur est accueilli dans le pays, pour le type de financement **{fundingType}**. Le pays sélectionné est mis en évidence ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the number of successful ERC projects whose PI is hosted in the country, for the **{fundingType}** funding type. The selected country is highlighted; if it is not in the top 10, it is added at the last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
   },
   "comment-funding": {
-    "fr": "Ce graphique présente le classement des pays par montant de financements ERC obtenus pour le type de financement sélectionné. Le pays sélectionné est mis en évidence en bleu foncé.",
-    "en": "This chart shows the country ranking by ERC funding amount obtained for the selected funding type. The selected country is highlighted in dark blue."
+    "fr": "Ce graphique classe les pays selon le montant des financements ERC obtenus dans les projets lauréats, pour le type de financement **{fundingType}**. Le pays sélectionné est mis en évidence ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the amount of ERC funding obtained in successful projects, for the **{fundingType}** funding type. The selected country is highlighted; if it is not in the top 10, it is added at the last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
+  },
+  "reading-key-pi": {
+    "fr": "Avec **{value}** porteurs de projets ERC lauréats en {fundingType}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue} porteurs. Les 10 premiers pays accueillent en moyenne {avgTop10} porteurs.",
+    "en": "With **{value}** successful ERC project PIs in {fundingType}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue} PIs. The top 10 countries host {avgTop10} PIs on average."
+  },
+  "reading-key-pi-leader": {
+    "fr": "Avec **{value}** porteurs de projets ERC lauréats en {fundingType}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue} porteurs). Les 10 premiers pays accueillent en moyenne {avgTop10} porteurs.",
+    "en": "With **{value}** successful ERC project PIs in {fundingType}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue} PIs). The top 10 countries host {avgTop10} PIs on average."
   },
   "reading-key-projects": {
-    "fr": "Un pays bien positionné dans ce classement a un nombre élevé de porteurs de projets ERC lauréats pour ce type de financement.",
-    "en": "A well-positioned country in this ranking has a high number of successful ERC project PIs for this funding type."
+    "fr": "Avec **{value}** projets ERC lauréats en {fundingType}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue} projets. Les 10 premiers pays comptent en moyenne {avgTop10} projets.",
+    "en": "With **{value}** successful ERC projects in {fundingType}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue} projects. The top 10 countries have {avgTop10} projects on average."
+  },
+  "reading-key-projects-leader": {
+    "fr": "Avec **{value}** projets ERC lauréats en {fundingType}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue} projets). Les 10 premiers pays comptent en moyenne {avgTop10} projets.",
+    "en": "With **{value}** successful ERC projects in {fundingType}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue} projects). The top 10 countries have {avgTop10} projects on average."
   },
   "reading-key-funding": {
-    "fr": "Un pays bien positionné dans ce classement a obtenu des montants élevés de financements ERC pour ce type de financement.",
-    "en": "A well-positioned country in this ranking has obtained high amounts of ERC funding for this funding type."
+    "fr": "Avec **{value}** de financements ERC obtenus en {fundingType}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue}. Les 10 premiers pays obtiennent en moyenne {avgTop10}.",
+    "en": "With **{value}** in ERC funding obtained in {fundingType}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue}. The top 10 countries obtain {avgTop10} on average."
+  },
+  "reading-key-funding-leader": {
+    "fr": "Avec **{value}** de financements ERC obtenus en {fundingType}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue}). Les 10 premiers pays obtiennent en moyenne {avgTop10}.",
+    "en": "With **{value}** in ERC funding obtained in {fundingType}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue}). The top 10 countries obtain {avgTop10} on average."
   },
   "no-data": {
     "fr": "Aucune donnée disponible pour ce type de financement.",

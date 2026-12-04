@@ -253,4 +253,34 @@ router.route("/european-projects/erc/synthesis_indexes").get(async (req, res) =>
   }
 });
 
+
+// Liste des types de financement ERC (pour le select)
+router.route("/european-projects/erc/destinations").get(async (req, res) => {
+  const filters = {};
+
+  if (req.query.call_year) {
+    filters.call_year = { $in: req.query.call_year.split(",") };
+  }
+  if (req.query.framework) {
+    filters.framework = req.query.framework;
+  }
+  if (req.query.isEjo) {
+    filters["is_ejo"] = { $eq: req.query.isEjo === "true" ? true : false };
+  }
+
+  const data = await db
+    .collection(collection_erc_projects_synthese)
+    .aggregate([
+      { $match: { ...filters, stage: "successful" } },
+      { $group: { _id: "$destination_code", destination_name_en: { $first: "$destination_name_en" } } },
+      { $project: { _id: 0, destination_code: "$_id", destination_name_en: 1 } },
+      { $sort: { destination_code: 1 } },
+    ])
+    .toArray();
+
+  res.json(data);
+});
+
+
+
 export default router;

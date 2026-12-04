@@ -1,7 +1,7 @@
 import Highcharts from "highcharts/es-modules/masters/highcharts.src.js";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import type { ProcessedPositioningByFundingTypeData } from "./utils";
-import { getChartColors, FUNDING_TYPES } from "./utils";
+import { getChartColors } from "./utils";
 import { getI18nLabel } from "../../../../../../utils";
 import i18n from "./i18n.json";
 
@@ -13,18 +13,13 @@ interface OptionsParams {
 export default function Options({ processedData, currentLang = "fr" }: OptionsParams): Highcharts.Options | null {
   if (!processedData || processedData.countries.length === 0) return null;
 
-  const fundingTypeLabel =
-    FUNDING_TYPES.find((f) => f.code === processedData.fundingType)?.label[currentLang as "fr" | "en"] ?? processedData.fundingType;
+  const fundingTypeLabel = processedData.fundingTypeLabel;
 
-  const yAxisLabel =
-    processedData.metric === "projects" ? getI18nLabel(i18n, "y-axis-projects", currentLang) : getI18nLabel(i18n, "y-axis-funding", currentLang);
+  const yAxisLabel = getI18nLabel(i18n, `y-axis-${processedData.metric}`, currentLang);
 
-  const titleText =
-    processedData.metric === "projects"
-      ? `${getI18nLabel(i18n, "chart-title-projects", currentLang)} – ${fundingTypeLabel}`
-      : `${getI18nLabel(i18n, "chart-title-funding", currentLang)} – ${fundingTypeLabel}`;
+  const titleText = `${getI18nLabel(i18n, `chart-title-${processedData.metric}`, currentLang)} – ${fundingTypeLabel}`;
 
-  const colors = getChartColors(processedData.fundingType);
+  const colors = getChartColors();
 
   const categories = processedData.countries.map((c) => c.name);
   const dataPoints = processedData.countries.map((c) => ({
@@ -42,10 +37,6 @@ export default function Options({ processedData, currentLang = "fr" }: OptionsPa
 
   const newOptions: Highcharts.Options = {
     chart: { height: 450 },
-    title: {
-      text: titleText,
-      style: { fontSize: "14px", fontWeight: "600" },
-    },
     xAxis: {
       categories,
       title: { text: "" },
