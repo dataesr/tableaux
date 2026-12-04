@@ -13,7 +13,7 @@ interface OptionsParams {
 export default function Options({ processedData, currentLang = "fr" }: OptionsParams): Highcharts.Options | null {
   if (!processedData || processedData.countries.length === 0) return null;
 
-  const titleText = getI18nLabel(i18n, `chart-title-${processedData.metric}`, currentLang);
+  // const titleText = getI18nLabel(i18n, `chart-title-${processedData.metric}`, currentLang);
 
   const yAxisLabel = getI18nLabel(i18n, `y-axis-${processedData.metric}`, currentLang);
 
@@ -36,13 +36,6 @@ export default function Options({ processedData, currentLang = "fr" }: OptionsPa
   const newOptions: Highcharts.Options = {
     chart: {
       height: 450,
-    },
-    title: {
-      text: titleText,
-      style: {
-        fontSize: "14px",
-        fontWeight: "600",
-      },
     },
     xAxis: {
       categories,
