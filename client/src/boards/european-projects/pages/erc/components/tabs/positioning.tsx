@@ -19,7 +19,7 @@ export default function PositionnementContent() {
       </div>
 
       {/* Graphique par type de financement */}
-      <div className="fr-my-4w">
+      <div className="fr-my-8w">
         <PositioningFundingTypeChart countryCode={countryCode} currentLang={currentLang} />
       </div>
 
