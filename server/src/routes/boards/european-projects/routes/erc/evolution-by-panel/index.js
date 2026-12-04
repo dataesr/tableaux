@@ -52,7 +52,7 @@ router.route("/european-projects/erc/evolution-by-panel").get(async (req, res) =
         total_funding_entity: { $sum: "$fund_ent_erc" },
         total_involved: { $sum: "$number_involved" },
         projects: { $addToSet: "$project_id" },
-        total_pi: { $sum: { $cond: [{ $eq: ["$role", "PI"] }, "$number_involved", 0] } },
+        total_pi: { $sum: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$number_involved", 0] } },
       },
     },
     {
@@ -118,7 +118,7 @@ router.route("/european-projects/erc/evolution-by-panel_indexes").get(async (req
         calculated_fund: 1,
         fund_ent_erc: 1,
         number_involved: 1,
-        role: 1,
+        erc_role: 1,
         project_id: 1,
       },
       "idx_evolution-by-panel_covered",

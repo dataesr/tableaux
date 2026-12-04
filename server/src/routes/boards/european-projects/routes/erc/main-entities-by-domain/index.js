@@ -47,7 +47,7 @@ router.route("/european-projects/erc/main-entities-by-domain").get(async (req, r
     const data = await db
       .collection(collection_projects_entities)
       .aggregate([
-        { $match: { project_id: { $in: matchingProjectIds }, country_code: filters.country_code, thema_code: "ERC" } },
+        { $match: { project_id: { $in: matchingProjectIds }, country_code: filters.country_code, action_code: "ERC" } },
         {
           $group: {
             _id: { name: "$entities_name", acronym: "$entities_acronym" },
@@ -103,7 +103,7 @@ router.route("/european-projects/erc/main-entities-by-domain_indexes").get(async
       db.collection(collection_projects_entities),
       {
         country_code: 1,
-        thema_code: 1,
+        action_code: 1,
         project_id: 1,
         entities_name: 1,
         entities_acronym: 1,

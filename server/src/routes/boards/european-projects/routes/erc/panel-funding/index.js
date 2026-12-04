@@ -34,6 +34,10 @@ router.route("/european-projects/erc/panel-funding").get(async (req, res) => {
     filters["is_ejo"] = { $eq: req.query.isEjo === "true" ? true : false };
   }
 
+  if (!filters.destination_code) {
+  filters.destination_code = { $ne: "POC" };
+  }
+
   const data = await db
     .collection(collection_erc_projects_synthese)
     .aggregate([
@@ -49,9 +53,10 @@ router.route("/european-projects/erc/panel-funding").get(async (req, res) => {
             destination_code: "$destination_code",
             destination_name_en: "$destination_name_en",
           },
-          total_funding_entity: { $sum: "$fund_ent_erc" },
+          total_funding_project: { $sum: "$calculated_fund" },
           total_involved: { $sum: "$number_involved" },
-          total_pi: { $sum: { $cond: [{ $eq: ["$role", "PI"] }, "$number_involved", 0] } },
+          total_pi: { $sum: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$number_involved", 0] } },
+          destination_sort: { $max: "$destination_sort" },
         },
       },
       {
@@ -64,12 +69,13 @@ router.route("/european-projects/erc/panel-funding").get(async (req, res) => {
           domaine_name_scientifique: "$_id.domaine_name_scientifique",
           destination_code: "$_id.destination_code",
           destination_name_en: "$_id.destination_name_en",
-          total_funding_entity: 1,
+          destination_sort: 1,
+          total_funding_project: 1,
           total_involved: 1,
           total_pi: 1,
         },
       },
-      { $sort: { domaine_scientifique: 1, panel_id: 1, destination_code: 1 } },
+      { $sort: { domaine_scientifique: 1, panel_id: 1, destination_sort: 1 } },
     ])
     .toArray();
 
@@ -87,6 +93,7 @@ router.route("/european-projects/erc/panel-funding_indexes").get(async (req, res
         country_code: 1,
         is_ejo: 1,
         destination_code: 1,
+        destination_sort: 1,
         panel_code: 1,
         panel_regroupement_code: 1,
         call_year: 1,
@@ -94,9 +101,9 @@ router.route("/european-projects/erc/panel-funding_indexes").get(async (req, res
         panel_name: 1,
         panel_lib: 1,
         panel_regroupement_name: 1,
-        fund_ent_erc: 1,
+        calculated_fund: 1,
         number_involved: 1,
-        role: 1,
+        erc_role: 1,
       },
       "idx_panel-funding_covered",
     );

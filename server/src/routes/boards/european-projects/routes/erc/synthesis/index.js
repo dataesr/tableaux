@@ -48,12 +48,12 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
         $group: {
           _id: "$country_code",
           total_funding_project: { $sum: "$calculated_fund" },
-          total_funding_entity: { $sum: "$fund_ent_erc" },
-          total_involved: { $sum: "$number_involved" },
-          total_pi: { $sum: { $cond: [{ $eq: ["$role", "PI"] }, "$number_involved", 0] } },
+          // total_funding_entity: { $sum: "$fund_ent_erc" },
+          // total_involved: { $sum: "$number_involved" },
+          total_pi: { $sum: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$number_involved", 0] } },
           country_name_fr: { $first: "$country_name_fr" },
           country_name_en: { $first: "$country_name_en" },
-          projects: { $addToSet: "$project_id" },
+          projects: { $addToSet: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$project_id", 0] } },
         },
       },
       {
@@ -63,7 +63,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
           country_name_fr: 1,
           country_name_en: 1,
           total_funding_project: 1,
-          total_funding_entity: 1,
+          // total_funding_entity: 1,
           total_involved: 1,
           total_pi: 1,
           projects: 1,
@@ -74,7 +74,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
         $group: {
           _id: null,
           total_funding_project: { $sum: "$total_funding_project" },
-          total_funding_entity: { $sum: "$total_funding_entity" },
+          // total_funding_entity: { $sum: "$total_funding_entity" },
           total_involved: { $sum: "$total_involved" },
           total_pi: { $sum: "$total_pi" },
           projects: { $push: "$projects" },
@@ -84,7 +84,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
               country_name_fr: "$country_name_fr",
               country_name_en: "$country_name_en",
               total_funding_project: "$total_funding_project",
-              total_funding_entity: "$total_funding_entity",
+              // total_funding_entity: "$total_funding_entity",
               total_involved: "$total_involved",
               total_pi: "$total_pi",
               total_projects: "$total_projects",
@@ -96,7 +96,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
         $project: {
           _id: 0,
           total_funding_project: 1,
-          total_funding_entity: 1,
+          // total_funding_entity: 1,
           total_involved: 1,
           total_projects: {
             $size: {
@@ -123,12 +123,12 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
         $group: {
           _id: "$country_code",
           total_funding_project: { $sum: "$calculated_fund" },
-          total_funding_entity: { $sum: "$fund_ent_erc" },
+          // total_funding_entity: { $sum: "$fund_ent_erc" },
           total_involved: { $sum: "$number_involved" },
-          total_pi: { $sum: { $cond: [{ $eq: ["$role", "PI"] }, "$number_involved", 0] } },
+          total_pi: { $sum: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$number_involved", 0] } },
           country_name_fr: { $first: "$country_name_fr" },
           country_name_en: { $first: "$country_name_en" },
-          projects: { $addToSet: "$project_id" },
+          projects: { $addToSet: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$project_id", 0] } },
         },
       },
       {
@@ -138,7 +138,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
           country_name_fr: 1,
           country_name_en: 1,
           total_funding_project: 1,
-          total_funding_entity: 1,
+          // total_funding_entity: 1,
           total_involved: 1,
           total_pi: 1,
           projects: 1,
@@ -149,7 +149,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
         $group: {
           _id: null,
           total_funding_project: { $sum: "$total_funding_project" },
-          total_funding_entity: { $sum: "$total_funding_entity" },
+          // total_funding_entity: { $sum: "$total_funding_entity" },
           total_involved: { $sum: "$total_involved" },
           total_pi: { $sum: "$total_pi" },
           projects: { $push: "$projects" },
@@ -159,7 +159,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
               country_name_fr: "$country_name_fr",
               country_name_en: "$country_name_en",
               total_funding_project: "$total_funding_project",
-              total_funding_entity: "$total_funding_entity",
+              // total_funding_entity: "$total_funding_entity",
               total_involved: "$total_involved",
               total_pi: "$total_pi",
               total_projects: "$total_projects",
@@ -171,7 +171,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
         $project: {
           _id: 0,
           total_funding_project: 1,
-          total_funding_entity: 1,
+          // total_funding_entity: 1,
           total_involved: 1,
           total_pi: 1,
           total_projects: {
@@ -196,7 +196,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
       successful: dataSuccessful[0]
         ? {
             total_funding_project: dataSuccessful[0].total_funding_project,
-            total_funding_entity: dataSuccessful[0].total_funding_entity,
+            // total_funding_entity: dataSuccessful[0].total_funding_entity,
             total_involved: dataSuccessful[0].total_involved,
             total_pi: dataSuccessful[0].total_pi,
             countries: dataSuccessful[0].countries.filter((el) => el.country_code.toUpperCase() === countryCode),
@@ -206,7 +206,7 @@ router.route("/european-projects/erc/synthesis").get(async (req, res) => {
       evaluated: dataEvaluated[0]
         ? {
             total_funding_project: dataEvaluated[0].total_funding_project,
-            total_funding_entity: dataEvaluated[0].total_funding_entity,
+            // total_funding_entity: dataEvaluated[0].total_funding_entity,
             total_involved: dataEvaluated[0].total_involved,
             total_pi: dataEvaluated[0].total_pi,
             countries: dataEvaluated[0].countries.filter((el) => el.country_code.toUpperCase() === countryCode),
@@ -239,9 +239,9 @@ router.route("/european-projects/erc/synthesis_indexes").get(async (req, res) =>
         calculated_fund: 1,
         country_name_en: 1,
         country_name_fr: 1,
-        fund_ent_erc: 1,
+        // fund_ent_erc: 1,
         number_involved: 1,
-        role: 1,
+        erc_role: 1,
       },
       "idx_synthesis_covered",
     );

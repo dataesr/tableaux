@@ -19,7 +19,7 @@ router.route("/european-projects/erc/main-entities").get(async (req, res) => {
   try {
     const filters = {
       country_code: req.query.country_code.toUpperCase(),
-      thema_code: "ERC",
+      action_code: "ERC",
     };
 
     if (req.query.destination_code) {
@@ -79,13 +79,14 @@ router.route("/european-projects/erc/main-entities_indexes").get(async (req, res
       db.collection(collection_projects_entities),
       {
         country_code: 1,
-        thema_code: 1,
+        action_code: 1,
         is_ejo: 1,
         destination_code: 1,
         call_year: 1,
         entities_name: 1,
         entities_acronym: 1,
         calculated_fund: 1,
+        erc_role: 1
       },
       "idx_main-entities_covered",
     );

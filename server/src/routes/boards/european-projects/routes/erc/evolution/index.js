@@ -49,7 +49,7 @@ router.route("/european-projects/erc/evolution").get(async (req, res) => {
         total_funding_project: { $sum: "$calculated_fund" },
         total_involved: { $sum: "$number_involved" },
         projects: { $addToSet: "$project_id" },
-        total_pi: { $sum: { $cond: [{ $eq: ["$role", "PI"] }, "$number_involved", 0] } },
+        total_pi: { $sum: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$number_involved", 0] } },
       },
     },
     {
@@ -108,7 +108,7 @@ router.route("/european-projects/erc/evolution_indexes").get(async (req, res) =>
         destination_name_en: 1,
         calculated_fund: 1,
         number_involved: 1,
-        role: 1,
+        erc_role: 1,
         project_id: 1,
       },
       "idx_evolution_covered",

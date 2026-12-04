@@ -41,6 +41,10 @@ router.route("/european-projects/erc/synthesis-by-panel").get(async (req, res) =
     filters["is_ejo"] = { $eq: req.query.isEjo === "true" ? true : false };
   }
 
+  if (!filters.destination_code) {
+  filters.destination_code = { $ne: "POC" };
+  }
+
   const data = await db
     .collection(collection_erc_projects_synthese)
     .aggregate([
@@ -55,10 +59,10 @@ router.route("/european-projects/erc/synthesis-by-panel").get(async (req, res) =
             domaine_name_scientifique: "$panel_regroupement_name",
             stage: "$stage",
           },
-          total_funding_entity: { $sum: "$fund_ent_erc" },
+          total_funding_project: { $sum: "$calculated_fund" },
           total_involved: { $sum: "$number_involved" },
           projects: { $addToSet: "$project_id" },
-          total_pi: { $sum: { $cond: [{ $eq: ["$role", "PI"] }, "$number_involved", 0] } },
+          total_pi: { $sum: { $cond: [{ $eq: ["$erc_role", "PI"] }, "$number_involved", 0] } },
         },
       },
       {
@@ -70,7 +74,7 @@ router.route("/european-projects/erc/synthesis-by-panel").get(async (req, res) =
           domaine_scientifique: "$_id.domaine_scientifique",
           domaine_name_scientifique: "$_id.domaine_name_scientifique",
           stage: "$_id.stage",
-          total_funding_entity: 1,
+          total_funding_project: 1,
           total_involved: 1,
           total_projects: { $size: "$projects" },
           total_pi: 1,
@@ -95,7 +99,7 @@ router.route("/european-projects/erc/synthesis-by-panel").get(async (req, res) =
       };
     }
     panels[item.panel_id][item.stage] = {
-      total_funding_entity: item.total_funding_entity,
+      total_funding_project: item.total_funding_project,
       total_involved: item.total_involved,
       total_pi: item.total_pi,
       total_projects: item.total_projects,
@@ -122,9 +126,9 @@ router.route("/european-projects/erc/synthesis-by-panel_indexes").get(async (req
         panel_name: 1,
         panel_lib: 1,
         panel_regroupement_name: 1,
-        fund_ent_erc: 1,
+        calculated_fund: 1,
         number_involved: 1,
-        role: 1,
+        erc_role: 1,
         project_id: 1,
       },
       "idx_synthesis-by-panel_covered",
