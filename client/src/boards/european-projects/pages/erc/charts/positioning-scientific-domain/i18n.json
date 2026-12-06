@@ -1,7 +1,7 @@
 {
-  "main-title-with-country": {
-    "fr": "Positionnement de {country} sur les {metric} ERC – {domain}",
-    "en": "{country}'s positioning on ERC {metric} – {domain}"
+  "main-title": {
+    "fr": "Par panel",
+    "en": "By panel"
   },
   "pi": {
     "fr": "Porteurs de projets",
@@ -27,6 +27,30 @@
     "fr": "Cumul",
     "en": "Cumulative"
   },
+  "rank": {
+    "fr": "Rang",
+    "en": "Rank"
+  },
+  "country": {
+    "fr": "Pays",
+    "en": "Country"
+  },
+  "title-pi": {
+    "fr": "Principaux pays d'accueil des porteurs de projets - {domain}",
+    "en": "Top host countries of principal investigators - {domain}"
+  },
+  "title-pi-panel": {
+    "fr": "Principaux pays d'accueil des porteurs de projets par panel - {domain}",
+    "en": "Top host countries of principal investigators - {domain}"
+  },
+  "title-funding": {
+    "fr": "Financements des principaux pays d'accueil des porteurs de projets - {domain}",
+    "en": "Funding for the top host countries of principal investigators - {domain}"
+  },
+  "title-funding-panel": {
+    "fr": "Financements des principaux pays d'accueil des porteurs de projets par panel - {domain}",
+    "en": "Funding for the top host countries of principal investigators by panel - {domain}"
+  },
   "chart-title-pi": {
     "fr": "Classement des pays par nombre de porteurs de projets ERC lauréats",
     "en": "Country ranking by number of successful ERC project PIs"
@@ -51,53 +75,89 @@
     "fr": "Financements (M€)",
     "en": "Funding (M€)"
   },
-  "title-pi": {
-    "fr": "Positionnement par domaine scientifique – Porteurs de projets",
-    "en": "Positioning by scientific domain – Project PIs"
+  "comment-pi": {
+    "fr": "Ce graphique classe les pays selon le nombre de porteurs de projets (PI) ERC lauréats qu'ils accueillent, pour le domaine scientifique **{domain}** (tous panels confondus, hors Proof of Concept). Le pays sélectionné est mis en évidence et son nom est en gras ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the number of successful ERC project PIs they host, for the **{domain}** scientific domain (all panels combined, excluding Proof of Concept). The selected country is highlighted and its name is in bold; if it is not in the top 10, it is added at the last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
   },
-  "title-pi-panel": {
-    "fr": "Positionnement par panel – Porteurs de projets",
-    "en": "Positioning by panel – Project PIs"
-  },
-  "title-projects": {
-    "fr": "Positionnement par domaine scientifique – Projets",
-    "en": "Positioning by scientific domain – Projects"
-  },
-  "title-funding": {
-    "fr": "Positionnement par domaine scientifique – Financements",
-    "en": "Positioning by scientific domain – Funding"
-  },
-  "title-projects-panel": {
-    "fr": "Positionnement par panel – Projets",
-    "en": "Positioning by panel – Projects"
-  },
-  "title-funding-panel": {
-    "fr": "Positionnement par panel – Financements",
-    "en": "Positioning by panel – Funding"
+  "comment-pi-panel": {
+    "fr": "Ce graphique compare, pour les panels sélectionnés du domaine **{domain}** ({panels}, hors Proof of Concept), le nombre de porteurs de projets (PI) ERC lauréats qu'ils accueillent. Les 10 pays retenus sont ceux qui cumulent le plus de porteurs de projets sur ces panels ; chaque couleur correspond à un panel. Le pays sélectionné est encadré et son nom est en gras ; s'il ne figure pas dans le top 10, il est ajouté en dernière position.",
+    "en": "This chart compares, for the selected panels of the **{domain}** domain ({panels}, excluding Proof of Concept), the number of successful ERC project PIs they host. The 10 countries shown are those with the highest cumulative project PIs across these panels; each colour stands for a panel. The selected country is outlined and its name is in bold; if it is not in the top 10, it is added at the last position."
   },
   "comment-projects": {
-    "fr": "Ce graphique présente le classement des pays par nombre de porteurs de projets ERC lauréats pour le domaine scientifique sélectionné. Le pays sélectionné est mis en évidence.",
-    "en": "This chart shows the country ranking by number of successful ERC project PIs for the selected scientific domain. The selected country is highlighted."
+    "fr": "Ce graphique classe les pays selon le nombre de projets ERC lauréats dont le porteur est accueilli dans le pays, pour le domaine scientifique **{domain}** (tous panels confondus, hors Proof of Concept). Le pays sélectionné est mis en évidence et son nom est en gras ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the number of successful ERC projects whose PI is hosted in the country, for the **{domain}** scientific domain (all panels combined, excluding Proof of Concept). The selected country is highlighted and its name is in bold; if it is not in the top 10, it is added at the last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
   },
-  "comment-pi": {
-    "fr": "Ce graphique présente le classement des pays par nombre de porteurs de projets ERC lauréats pour le domaine scientifique sélectionné. Le pays sélectionné est mis en évidence.",
-    "en": "This chart shows the country ranking by number of successful ERC project PIs for the selected scientific domain. The selected country is highlighted."
+  "comment-projects-panel": {
+    "fr": "Ce graphique compare, pour les panels sélectionnés du domaine **{domain}** ({panels}, hors Proof of Concept), le nombre de projets ERC lauréats dont le porteur est accueilli dans le pays. Les 10 pays retenus sont ceux qui cumulent le plus de projets sur ces panels ; chaque couleur correspond à un panel. Le pays sélectionné est encadré et son nom est en gras ; s'il ne figure pas dans le top 10, il est ajouté en dernière position.",
+    "en": "This chart compares, for the selected panels of the **{domain}** domain ({panels}, excluding Proof of Concept), the number of successful ERC projects whose PI is hosted in the country. The 10 countries shown are those with the highest cumulative projects across these panels; each colour stands for a panel. The selected country is outlined and its name is in bold; if it is not in the top 10, it is added at the last position."
   },
   "comment-funding": {
-    "fr": "Ce graphique présente le classement des pays par montant de financements ERC obtenus pour le domaine scientifique sélectionné. Le pays sélectionné est mis en évidence.",
-    "en": "This chart shows the country ranking by ERC funding amount obtained for the selected scientific domain. The selected country is highlighted."
+    "fr": "Ce graphique classe les pays selon le montant des financements ERC obtenus dans les projets lauréats, pour le domaine scientifique **{domain}** (tous panels confondus, hors Proof of Concept). Le pays sélectionné est mis en évidence et son nom est en gras ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the amount of ERC funding obtained in successful projects, for the **{domain}** scientific domain (all panels combined, excluding Proof of Concept). The selected country is highlighted and its name is in bold; if it is not in the top 10, it is added at the last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
   },
-  "reading-key-projects": {
-    "fr": "Un pays bien positionné dans ce classement a un nombre élevé de porteurs de projets ERC lauréats dans ce domaine scientifique.",
-    "en": "A well-positioned country in this ranking has a high number of successful ERC project PIs in this scientific domain."
+  "comment-funding-panel": {
+    "fr": "Ce graphique compare, pour les panels sélectionnés du domaine **{domain}** ({panels}, hors Proof of Concept), le montant des financements ERC obtenus dans les projets lauréats. Les 10 pays retenus sont ceux qui cumulent le plus de financements sur ces panels ; chaque couleur correspond à un panel. Le pays sélectionné est encadré et son nom est en gras ; s'il ne figure pas dans le top 10, il est ajouté en dernière position.",
+    "en": "This chart compares, for the selected panels of the **{domain}** domain ({panels}, excluding Proof of Concept), the amount of ERC funding obtained in successful projects. The 10 countries shown are those with the highest cumulative funding across these panels; each colour stands for a panel. The selected country is outlined and its name is in bold; if it is not in the top 10, it is added at the last position."
   },
   "reading-key-pi": {
-    "fr": "Un pays bien positionné dans ce classement a un nombre élevé de porteurs de projets ERC lauréats dans ce domaine scientifique.",
-    "en": "A well-positioned country in this ranking has a high number of successful ERC project PIs in this scientific domain."
+    "fr": "Avec **{value}** porteurs de projets ERC lauréats en {domain}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue} porteurs. Les 10 premiers pays accueillent en moyenne {avgTop10} porteurs.",
+    "en": "With **{value}** successful ERC project PIs in {domain}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue} PIs. The top 10 countries host {avgTop10} PIs on average."
+  },
+  "reading-key-pi-leader": {
+    "fr": "Avec **{value}** porteurs de projets ERC lauréats en {domain}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue} porteurs). Les 10 premiers pays accueillent en moyenne {avgTop10} porteurs.",
+    "en": "With **{value}** successful ERC project PIs in {domain}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue} PIs). The top 10 countries host {avgTop10} PIs on average."
+  },
+  "reading-key-pi-panel": {
+    "fr": "Sur les panels sélectionnés ({panels}), {country} compte **{value}** porteurs de projets ERC lauréats et occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue} porteurs.",
+    "en": "Across the selected panels ({panels}), {country} has **{value}** successful ERC project PIs and ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue} PIs."
+  },
+  "reading-key-pi-panel-leader": {
+    "fr": "Sur les panels sélectionnés ({panels}), {country} compte **{value}** porteurs de projets ERC lauréats et occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue} porteurs).",
+    "en": "Across the selected panels ({panels}), {country} has **{value}** successful ERC project PIs and ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue} PIs)."
+  },
+  "reading-key-pi-best-panel": {
+    "fr": "Son panel le plus représenté est **{bestPanel}** ({bestValue} porteurs).",
+    "en": "Its strongest panel is **{bestPanel}** ({bestValue} PIs)."
+  },
+  "reading-key-projects": {
+    "fr": "Avec **{value}** projets ERC lauréats en {domain}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue} projets. Les 10 premiers pays comptent en moyenne {avgTop10} projets.",
+    "en": "With **{value}** successful ERC projects in {domain}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue} projects. The top 10 countries have {avgTop10} projects on average."
+  },
+  "reading-key-projects-leader": {
+    "fr": "Avec **{value}** projets ERC lauréats en {domain}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue} projets). Les 10 premiers pays comptent en moyenne {avgTop10} projets.",
+    "en": "With **{value}** successful ERC projects in {domain}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue} projects). The top 10 countries have {avgTop10} projects on average."
+  },
+  "reading-key-projects-panel": {
+    "fr": "Sur les panels sélectionnés ({panels}), {country} compte **{value}** projets ERC lauréats et occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue} projets.",
+    "en": "Across the selected panels ({panels}), {country} has **{value}** successful ERC projects and ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue} projects."
+  },
+  "reading-key-projects-panel-leader": {
+    "fr": "Sur les panels sélectionnés ({panels}), {country} compte **{value}** projets ERC lauréats et occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue} projets).",
+    "en": "Across the selected panels ({panels}), {country} has **{value}** successful ERC projects and ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue} projects)."
+  },
+  "reading-key-projects-best-panel": {
+    "fr": "Son panel le plus représenté est **{bestPanel}** ({bestValue} projets).",
+    "en": "Its strongest panel is **{bestPanel}** ({bestValue} projects)."
   },
   "reading-key-funding": {
-    "fr": "Un pays bien positionné dans ce classement a obtenu des montants élevés de financements ERC dans ce domaine scientifique.",
-    "en": "A well-positioned country in this ranking has obtained high amounts of ERC funding in this scientific domain."
+    "fr": "Avec **{value}** de financements ERC obtenus en {domain}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue}. Les 10 premiers pays obtiennent en moyenne {avgTop10}.",
+    "en": "With **{value}** in ERC funding obtained in {domain}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue}. The top 10 countries obtain {avgTop10} on average."
+  },
+  "reading-key-funding-leader": {
+    "fr": "Avec **{value}** de financements ERC obtenus en {domain}, soit **{share}** du total, {country} occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue}). Les 10 premiers pays obtiennent en moyenne {avgTop10}.",
+    "en": "With **{value}** in ERC funding obtained in {domain}, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue}). The top 10 countries obtain {avgTop10} on average."
+  },
+  "reading-key-funding-panel": {
+    "fr": "Sur les panels sélectionnés ({panels}), {country} obtient **{value}** de financements ERC et occupe le **{rank}** rang sur {nbCountries} pays ; {first} arrive en tête avec {firstValue}.",
+    "en": "Across the selected panels ({panels}), {country} obtains **{value}** in ERC funding and ranks **{rank}** out of {nbCountries} countries; {first} leads with {firstValue}."
+  },
+  "reading-key-funding-panel-leader": {
+    "fr": "Sur les panels sélectionnés ({panels}), {country} obtient **{value}** de financements ERC et occupe le **{rank}** rang sur {nbCountries} pays, devant {second} ({secondValue}).",
+    "en": "Across the selected panels ({panels}), {country} obtains **{value}** in ERC funding and ranks **{rank}** out of {nbCountries} countries, ahead of {second} ({secondValue})."
+  },
+  "reading-key-funding-best-panel": {
+    "fr": "Son panel le mieux financé est **{bestPanel}** ({bestValue}).",
+    "en": "Its best-funded panel is **{bestPanel}** ({bestValue})."
   },
   "no-data": {
     "fr": "Aucune donnée disponible pour ce domaine scientifique.",
@@ -110,5 +170,14 @@
   "avg-all": {
     "fr": "Moyenne tous pays",
     "en": "All countries average"
+  },
+  "share": {
+    "fr": "Part %",
+    "en": "Share %"
+  },
+  "all_countries": {
+    "fr": "Total pays",
+    "en": "All countries"
   }
+
 }

@@ -169,18 +169,24 @@ export function getTextVars(processedData: ProcessedPositioningByFundingTypeData
   };
 }
 
+// Valeur du tableau : M€ pour les financements, effectif sinon
+const formatCell = (v: number, metric: MetricType) => (metric === "funding" ? `${(v / 1_000_000).toFixed(1)} M€` : String(v));
+// Part en % du total
+const formatShare = (v: number, total: number, lang: string) => formatToPercentLang(total > 0 ? (v / total) * 100 : 0, lang as Lang);
+
 export function renderDataTable(processedData: ProcessedPositioningByFundingTypeData, currentLang: string = "fr"): React.JSX.Element {
-  const headers = [getI18nLabel(i18n, "rank", currentLang), getI18nLabel(i18n, "country", currentLang), getI18nLabel(i18n, `y-axis-${processedData.metric}`, currentLang)];
+  const { metric, total } = processedData;
+  const headers = [getI18nLabel(i18n, "rank", currentLang), getI18nLabel(i18n, "country", currentLang), getI18nLabel(i18n, `y-axis-${metric}`, currentLang), getI18nLabel(i18n, "share", currentLang)];
 
   const rows = processedData.countries.map((c, i) => [
     String(c.isSelected ? processedData.selectedRank : i + 1),
     c.name,
-    processedData.metric === "funding" ? `${(c.value / 1_000_000).toFixed(1)} M€` : String(c.value),
+    formatCell(c.value, metric),
+    formatShare(c.value, total, currentLang),
   ]);
 
   return (
     <table className="fr-table">
-      <caption>{`${getI18nLabel(i18n, `chart-title-${processedData.metric}`, currentLang)} – ${processedData.fundingTypeLabel}`}</caption>
       <thead>
         <tr>
           {headers.map((h) => (
@@ -197,6 +203,14 @@ export function renderDataTable(processedData: ProcessedPositioningByFundingType
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr style={{ fontWeight: "bold" }}>
+          <td />
+          <td>{getI18nLabel(i18n, "all_countries", currentLang)}</td>
+          <td>{formatCell(total, metric)}</td>
+          <td>{formatShare(total, total, currentLang)}</td>
+        </tr>
+      </tfoot>
     </table>
   );
 }

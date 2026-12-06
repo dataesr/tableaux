@@ -5,7 +5,7 @@ export interface CountryData {
   country_name_fr: string;
   country_name_en: string;
   total_funding_project: number;
-  total_funding_entity: number;
+  // total_funding_entity: number;
   total_involved: number;
   total_pi: number;
   total_projects: number;
@@ -13,7 +13,7 @@ export interface CountryData {
 
 export interface SynthesisData {
   total_funding_project: number;
-  total_funding_entity: number;
+  // total_funding_entity: number;
   total_involved: number;
   total_pi: number;
   total_projects: number;
@@ -30,6 +30,7 @@ export interface PanelInfo {
   panel_name: string;
   panel_lib: string;
   domaine_scientifique: string;
+  domaine_name_scientifique: string;
 }
 
 export async function getData(params: string): Promise<PositioningByDomainData> {
@@ -72,7 +73,7 @@ export async function getPanelsList(params: string): Promise<PanelInfo[]> {
     ? `${VITE_APP_SERVER_URL}/european-projects/erc/synthesis-by-panel?${baseParams}`
     : `${VITE_APP_SERVER_URL}/european-projects/erc/synthesis-by-panel`;
 
-  const data: Array<{ panel_id: string; panel_name: string; panel_lib: string; domaine_scientifique: string }> = await fetch(url).then((r) =>
+  const data: Array<{ panel_id: string; panel_name: string; panel_lib: string; domaine_scientifique: string; domaine_name_scientifique: string }> = await fetch(url).then((r) =>
     r.json(),
   );
 
@@ -81,5 +82,6 @@ export async function getPanelsList(params: string): Promise<PanelInfo[]> {
     panel_name: item.panel_name,
     panel_lib: item.panel_lib,
     domaine_scientifique: item.domaine_scientifique,
+    domaine_name_scientifique: item.domaine_name_scientifique,
   }));
 }

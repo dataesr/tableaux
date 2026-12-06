@@ -1,7 +1,7 @@
 import Highcharts from "highcharts/es-modules/masters/highcharts.src.js";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import type { ProcessedPositioningByDomainData, ProcessedPositioningMultiPanelData } from "./utils";
-import { getChartColors, SCIENTIFIC_DOMAINS } from "./utils";
+import { getChartColors } from "./utils";
 import { getI18nLabel } from "../../../../../../utils";
 import i18n from "./i18n.json";
 
@@ -13,17 +13,7 @@ interface OptionsParams {
 export default function Options({ processedData, currentLang = "fr" }: OptionsParams): Highcharts.Options | null {
   if (!processedData || processedData.countries.length === 0) return null;
 
-  const domainLabel =
-    SCIENTIFIC_DOMAINS.find((d) => d.code === processedData.domainCode)?.label[currentLang as "fr" | "en"] ?? processedData.domainCode;
-
-  const yAxisLabel = processedData.metric === "projects" ? getI18nLabel(i18n, "y-axis-projects", currentLang) : processedData.metric === "pi" ? getI18nLabel(i18n, "y-axis-pi", currentLang) : getI18nLabel(i18n, "y-axis-funding", currentLang);
-
-  const titleText =
-    processedData.metric === "projects"
-      ? `${getI18nLabel(i18n, "chart-title-projects", currentLang)} – ${domainLabel}`
-      : processedData.metric === "pi"
-        ? `${getI18nLabel(i18n, "chart-title-pi", currentLang)} – ${domainLabel}`
-        : `${getI18nLabel(i18n, "chart-title-funding", currentLang)} – ${domainLabel}`;
+  const yAxisLabel = getI18nLabel(i18n, `y-axis-${processedData.metric}`, currentLang);
 
   const colors = getChartColors(processedData.domainCode);
 
@@ -43,14 +33,20 @@ export default function Options({ processedData, currentLang = "fr" }: OptionsPa
 
   const newOptions: Highcharts.Options = {
     chart: { height: 450 },
-    title: {
-      text: titleText,
-      style: { fontSize: "14px", fontWeight: "600" },
-    },
     xAxis: {
       categories,
       title: { text: "" },
-      labels: { style: { fontSize: "12px" } },
+      labels: {
+        style: { fontSize: "12px" },
+        // Nom du pays sélectionné en gras (repère en plus de la couleur)
+        // HTML pour que la couleur suive le thème DSFR (clair / sombre)
+        useHTML: true,
+        formatter: function (this: Highcharts.AxisLabelsFormatterContextObject) {
+          const country = processedData.countries[this.pos];
+          const label = country?.isSelected ? `<b>${this.value}</b>` : `${this.value}`;
+          return `<span style="color: var(--text-default-grey)">${label}</span>`;
+        },
+      },
     },
     yAxis: {
       title: { text: yAxisLabel },
@@ -153,19 +149,12 @@ export interface MultiPanelOptionsParams {
 export function OptionsMultiPanel({ multiPanelData, currentLang = "fr" }: MultiPanelOptionsParams): Highcharts.Options | null {
   if (!multiPanelData || multiPanelData.countries.length === 0 || multiPanelData.panels.length === 0) return null;
 
-  const yAxisLabel = multiPanelData.metric === "projects" ? getI18nLabel(i18n, "y-axis-projects", currentLang) : multiPanelData.metric === "pi" ? getI18nLabel(i18n, "y-axis-pi", currentLang) : getI18nLabel(i18n, "y-axis-funding", currentLang);
-
-  const domainLabel =
-    SCIENTIFIC_DOMAINS.find((d) => d.code === multiPanelData.domainCode)?.label[currentLang as "fr" | "en"] ?? multiPanelData.domainCode;
-
-  const titleText =
-    multiPanelData.metric === "projects"
-      ? `${getI18nLabel(i18n, "chart-title-projects", currentLang)} – ${domainLabel}`
-      : multiPanelData.metric === "pi"
-        ? `${getI18nLabel(i18n, "chart-title-pi", currentLang)} – ${domainLabel}`
-        : `${getI18nLabel(i18n, "chart-title-funding", currentLang)} – ${domainLabel}`;
+  const yAxisLabel = getI18nLabel(i18n, `y-axis-${multiPanelData.metric}`, currentLang);
 
   const categories = multiPanelData.countries.map((c) => c.name);
+
+  // Contour du pays sélectionné : couleur de texte DSFR (foncée en thème clair, claire en thème sombre)
+  const selectedBorderColor = getComputedStyle(document.documentElement).getPropertyValue("--text-default-grey").trim() || "#161616";
 
   // Hauteur dynamique selon le nombre de pays × panels
   const chartHeight = Math.max(450, multiPanelData.countries.length * multiPanelData.panels.length * 22 + 120);
@@ -179,8 +168,9 @@ export function OptionsMultiPanel({ multiPanelData, currentLang = "fr" }: MultiP
       const isSelected = multiPanelData.countries[ci]?.isSelected;
       return {
         y: val,
-        borderWidth: isSelected ? 1 : 0,
-        borderColor: isSelected ? "#161616" : undefined,
+        // Pays sélectionné encadré (le gras de l'axe complète le repère)
+        borderWidth: isSelected ? 2 : 0,
+        borderColor: isSelected ? selectedBorderColor : undefined,
 
         name: categories[ci],
       };
@@ -189,14 +179,20 @@ export function OptionsMultiPanel({ multiPanelData, currentLang = "fr" }: MultiP
 
   const newOptions: Highcharts.Options = {
     chart: { height: chartHeight },
-    title: {
-      text: titleText,
-      style: { fontSize: "14px", fontWeight: "600" },
-    },
     xAxis: {
       categories,
       title: { text: "" },
-      labels: { style: { fontSize: "12px" } },
+      labels: {
+        style: { fontSize: "12px" },
+        // Nom du pays sélectionné en gras
+        // HTML pour que la couleur suive le thème DSFR (clair / sombre)
+        useHTML: true,
+        formatter: function (this: Highcharts.AxisLabelsFormatterContextObject) {
+          const country = multiPanelData.countries[this.pos];
+          const label = country?.isSelected ? `<b>${this.value}</b>` : `${this.value}`;
+          return `<span style="color: var(--text-default-grey)">${label}</span>`;
+        },
+      },
     },
     yAxis: {
       title: { text: yAxisLabel },

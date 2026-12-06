@@ -10,63 +10,109 @@ import {
   processDataMultiPanel,
   renderDataTable,
   renderDataTableMultiPanel,
-  SCIENTIFIC_DOMAINS,
-  type ScientificDomainCode,
+  getTextVars,
+  getMultiPanelTextVars,
+  type ProcessedPositioningByDomainData,
+  type ProcessedPositioningMultiPanelData,
 } from "./utils";
 import i18n from "./i18n.json";
 import { getI18nLabel } from "../../../../../../utils";
-import { getCountryNameWithDe, getCountryNameWithArticle } from "../../../../utils/country-mapping";
+import { fillPlaceholders, renderBold } from "../../../../utils/levelsGet";
 
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
 import "./styles.scss";
 
 type MetricType = "pi" | "projects" | "funding";
+type Lang = "fr" | "en";
 
 interface PositioningScientificDomainChartProps {
   countryCode?: string;
   currentLang?: string;
 }
 
-const getConfig = (metric: MetricType, isPanelMode: boolean) => {
+// Données du graph : mode cumul (domaine entier) ou multi-panel
+type ChartData = { mode: "all"; data: ProcessedPositioningByDomainData } | { mode: "panel"; data: ProcessedPositioningMultiPanelData };
+
+const getConfig = (metric: MetricType, chartData: ChartData, countryCode: string) => {
+  const isPanelMode = chartData.mode === "panel";
   const suffix = isPanelMode ? "-panel" : "";
-  const titleKey = `title-${metric}${suffix}` as const;
-  const commentKey = `comment-${metric}`;
-  const readingKeyKey = `reading-key-${metric}`;
   const idMetricPart = metric === "pi" ? "Pi" : metric === "projects" ? "Projects" : "Funding";
-  
+
+  const getVars = (lang: Lang) =>
+    chartData.mode === "panel" ? getMultiPanelTextVars(chartData.data, countryCode, lang) : getTextVars(chartData.data, countryCode, lang);
+  const vars = { fr: getVars("fr"), en: getVars("en") };
+
+  // Remplace les {placeholders} et met en gras les **xxx**
+  const text = (key: string, lang: Lang) => renderBold(fillPlaceholders(getI18nLabel(i18n, key, lang), vars[lang]));
+
+  // Clé de lecture : variante "-leader" quand le pays est premier (comparaison avec le deuxième)
+  // En multi-panel (2 panels ou plus), ajout du panel le plus fort du pays
+  const { selectedRank } = chartData.data;
+  const hasSelected = chartData.mode === "panel" ? selectedRank > 0 && chartData.data.selectedValue > 0 : !!chartData.data.selectedCountry;
+  const readingKeyName = `reading-key-${metric}${suffix}${selectedRank === 1 ? "-leader" : ""}`;
+  const showBestPanel = chartData.mode === "panel" && chartData.data.panels.length > 1;
+  const readingKey = (lang: Lang) =>
+    hasSelected ? (
+      <>
+        {text(readingKeyName, lang)}
+        {showBestPanel && <> {text(`reading-key-${metric}-best-panel`, lang)}</>}
+      </>
+    ) : (
+      <></>
+    );
+
   return {
     id: `ercPositioningScientificDomain${idMetricPart}${suffix}`,
     idQuery: "ercPositioningScientificDomain",
     title: {
-      en: getI18nLabel(i18n, titleKey, "en"),
-      fr: getI18nLabel(i18n, titleKey, "fr"),
+      en: fillPlaceholders(getI18nLabel(i18n, `title-${metric}${suffix}`, "en"), vars.en),
+      fr: fillPlaceholders(getI18nLabel(i18n, `title-${metric}${suffix}`, "fr"), vars.fr),
       className: "fr-mt-2w fr-ml-1w",
     },
     comment: {
-      fr: <>{getI18nLabel(i18n, commentKey, "fr")}</>,
-      en: <>{getI18nLabel(i18n, commentKey, "en")}</>,
+      fr: text(`comment-${metric}${suffix}`, "fr"),
+      en: text(`comment-${metric}${suffix}`, "en"),
     },
     readingKey: {
-      fr: <>{getI18nLabel(i18n, readingKeyKey, "fr")}</>,
-      en: <>{getI18nLabel(i18n, readingKeyKey, "en")}</>,
+      fr: readingKey("fr"),
+      en: readingKey("en"),
     },
-    integrationURL: metric === "pi" 
-      ? "/european-projects/components/pages/erc/charts/positioning-scientific-domain" 
-      : metric === "projects" 
-        ? "/european-projects/components/pages/erc/charts/positioning-scientific-domain" 
-        : "/european-projects/components/pages/erc/charts/positioning-scientific-domain-funding",
+    integrationURL: metric === "funding" ? "/european-projects/components/pages/erc/charts/positioning-scientific-domain-funding" : "/european-projects/components/pages/erc/charts/positioning-scientific-domain",
   };
 };
 
 function PositioningScientificDomainChartInner({ countryCode: propCountryCode, currentLang: propLang }: PositioningScientificDomainChartProps) {
   const [metric, setMetric] = useState<MetricType>("pi");
-  const [domainCode, setDomainCode] = useState<ScientificDomainCode>(SCIENTIFIC_DOMAINS[0].code);
+  const [selectedDomain, setDomainCode] = useState<string>("");
   const [selectedPanels, setSelectedPanels] = useState<"all" | string[]>("all");
 
   const { params, currentLang: urlLang, countryCode: urlCountryCode } = useGetParams();
   const currentLang = propLang || urlLang;
   const countryCode = propCountryCode || urlCountryCode;
+
+  // Récupération de la liste des panels (et des domaines scientifiques)
+  const { data: allPanelsData } = useQuery({
+    queryKey: ["ercPanelsList", params],
+    queryFn: () => getPanelsList(params),
+    enabled: params !== "",
+  });
+
+  // Domaines scientifiques issus des données (domaine_scientifique / domaine_name_scientifique, non traduits)
+  // Uniquement les panels rattachés à un domaine ; on garde le premier libellé non vide du domaine
+  const domainLabels = new Map<string, string>();
+  (allPanelsData || [])
+    .filter((p) => p.domaine_scientifique)
+    .forEach((p) => {
+      if (!domainLabels.get(p.domaine_scientifique)) domainLabels.set(p.domaine_scientifique, p.domaine_name_scientifique || "");
+    });
+  const domains = [...domainLabels.entries()]
+    .map(([code, label]) => ({ code, label: label || code }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+
+  // Premier domaine de la liste par défaut
+  const domainCode = selectedDomain || domains[0]?.code || "";
+  const domainLabel = domains.find((d) => d.code === domainCode)?.label ?? domainCode;
 
   // Réinitialise la sélection de panels quand le domaine change
   useEffect(() => {
@@ -78,13 +124,6 @@ function PositioningScientificDomainChartInner({ countryCode: propCountryCode, c
 
   // Params pour le mode "cumul" (domaine entier)
   const allModeParams = params ? `${params}&domaine_scientifique=${domainCode}` : `domaine_scientifique=${domainCode}`;
-
-  // Récupération de la liste des panels du domaine
-  const { data: allPanelsData } = useQuery({
-    queryKey: ["ercPanelsList", params],
-    queryFn: () => getPanelsList(params),
-    enabled: params !== "",
-  });
 
   const domainPanels = (allPanelsData || []).filter((p) => p.domaine_scientifique === domainCode).sort((a, b) => a.panel_id.localeCompare(b.panel_id, undefined, { numeric: true }));
 
@@ -107,7 +146,7 @@ function PositioningScientificDomainChartInner({ countryCode: propCountryCode, c
   const { data: mainData, isLoading: mainLoading } = useQuery({
     queryKey: ["ercPositioningScientificDomain", allModeParams],
     queryFn: () => getData(allModeParams),
-    enabled: params !== "" && isCumul,
+    enabled: params !== "" && domainCode !== "" && isCumul,
   });
 
   // Requêtes par panel (mode multi-panel)
@@ -122,38 +161,18 @@ function PositioningScientificDomainChartInner({ countryCode: propCountryCode, c
   const isPanelLoading = isPanelMode && panelQueryResults.some((q) => q.isLoading);
   const isChartLoading = isCumul ? mainLoading || !mainData : isPanelLoading || !panelQueryResults.every((q) => !!q.data);
 
-  // Valeurs d'affichage disponibles sans attendre les données
-  const domainLabel = SCIENTIFIC_DOMAINS.find((d) => d.code === domainCode)?.label[currentLang as "fr" | "en"] ?? domainCode;
-  const metricLabel = getI18nLabel(i18n, metric === "pi" ? "pi" : metric === "projects" ? "projects" : "funding", currentLang).toLowerCase();
-
-  // Nom du pays (la préposition ne requiert pas les données API)
-  let fallbackName = "";
-  if (!isChartLoading) {
-    if (isCumul && mainData?.successful?.countries) {
-      const found = mainData.successful.countries.find((c) => c.country_code === countryCode);
-      fallbackName = found ? (currentLang === "fr" ? found.country_name_fr : found.country_name_en) : "";
-    } else if (isPanelMode && panelQueryResults[0]?.data?.successful?.countries) {
-      const found = panelQueryResults[0].data.successful.countries.find((c) => c.country_code === countryCode);
-      fallbackName = found ? (currentLang === "fr" ? found.country_name_fr : found.country_name_en) : "";
-    }
-  }
-
-  const countryName = currentLang === "fr" ? getCountryNameWithDe(countryCode, fallbackName) : getCountryNameWithArticle(countryCode, "en", fallbackName);
-
-  const title = getI18nLabel(i18n, "main-title-with-country", currentLang).replace("{country}", countryName).replace("{metric}", metricLabel).replace("{domain}", domainLabel);
-
-  const config = getConfig(metric, isPanelMode);
-
   // --- Calcul des données et options du graphique (uniquement si chargé) ---
   let chartOptions: ReturnType<typeof Options> = null;
   let renderDataFn: () => React.JSX.Element | null = () => null;
   let hasNoData = false;
+  let chartData: ChartData | null = null;
 
   if (!isChartLoading) {
     if (isCumul) {
-      const processedData = processData(mainData!, countryCode, currentLang, metric, domainCode);
+      const processedData = processData(mainData!, countryCode, currentLang, metric, domainCode, domainLabel);
       hasNoData = processedData.countries.length === 0;
       if (!hasNoData) {
+        chartData = { mode: "all", data: processedData };
         chartOptions = Options({ processedData, currentLang });
         renderDataFn = () => renderDataTable(processedData, currentLang);
       }
@@ -167,28 +186,31 @@ function PositioningScientificDomainChartInner({ countryCode: propCountryCode, c
         };
       });
 
-      const multiPanelData = processDataMultiPanel(panelDataArray, countryCode, currentLang, metric, domainCode);
+      const multiPanelData = processDataMultiPanel(panelDataArray, countryCode, currentLang, metric, domainCode, domainLabel);
       hasNoData = multiPanelData.countries.length === 0;
       if (!hasNoData) {
+        chartData = { mode: "panel", data: multiPanelData };
         chartOptions = OptionsMultiPanel({ multiPanelData, currentLang });
         renderDataFn = () => renderDataTableMultiPanel(multiPanelData, currentLang);
       }
     }
   }
 
+  const config = chartData ? getConfig(metric, chartData, countryCode) : null;
+
   return (
     <div className="positioning-scientific-domain-chart">
-      <h3>{title}</h3>
+      <h3>{getI18nLabel(i18n, "main-title", currentLang)}</h3>
       <div className="positioning-scientific-domain-chart__controls">
         <div className="select-wrapper">
           <div className="fr-select-group">
             <label className="fr-label" htmlFor="domain-select">
               {getI18nLabel(i18n, "select-domain", currentLang)}
             </label>
-            <select className="fr-select" id="domain-select" value={domainCode} onChange={(e) => setDomainCode(e.target.value as ScientificDomainCode)}>
-              {SCIENTIFIC_DOMAINS.map((d) => (
+            <select className="fr-select" id="domain-select" value={domainCode} onChange={(e) => setDomainCode(e.target.value)}>
+              {domains.map((d) => (
                 <option key={d.code} value={d.code}>
-                  {d.label[currentLang as "fr" | "en"]}
+                  {d.label}
                 </option>
               ))}
             </select>
@@ -198,7 +220,7 @@ function PositioningScientificDomainChartInner({ countryCode: propCountryCode, c
           <SegmentedControl className="fr-segmented--sm" name="positioning-scientific-domain-metric">
             <SegmentedElement checked={metric === "pi"} label={getI18nLabel(i18n, "pi", currentLang)} onClick={() => setMetric("pi")} value="pi" />
             <SegmentedElement checked={metric === "funding"} label={getI18nLabel(i18n, "funding", currentLang)} onClick={() => setMetric("funding")} value="funding" />
-            <SegmentedElement checked={metric === "projects"} label={getI18nLabel(i18n, "projects", currentLang)} onClick={() => setMetric("projects")} value="projects" />
+            {/* <SegmentedElement checked={metric === "projects"} label={getI18nLabel(i18n, "projects", currentLang)} onClick={() => setMetric("projects")} value="projects" /> */}
           </SegmentedControl>
         </div>
       </div>
@@ -227,7 +249,7 @@ function PositioningScientificDomainChartInner({ countryCode: propCountryCode, c
         <div className="fr-alert fr-alert--info">
           <p>{getI18nLabel(i18n, "no-data", currentLang)}</p>
         </div>
-      ) : isChartLoading ? (
+      ) : isChartLoading || !config ? (
         <DefaultSkeleton />
       ) : (
         <div className="chart-container chart-container--default">

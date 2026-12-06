@@ -29,7 +29,7 @@
   },
   "title-funding": {
     "fr": "Financements des principaux pays d'accueil des porteurs de projets - {metric}",
-    "en": "Funding for the top host countries of principal investigators – {metric}"
+    "en": "Funding for the top host countries of principal investigators - {metric}"
   },
   "chart-title-pi": {
     "fr": "Classement des pays par nombre de porteurs de projets ERC lauréats",
@@ -110,5 +110,13 @@
   "avg-all": {
     "fr": "Moyenne tous pays",
     "en": "All countries average"
+  },
+  "share": {
+    "fr": "Part %",
+    "en": "Share %"
+  },
+  "all_countries": {
+    "fr": "Total pays",
+    "en": "All countries"
   }
 }

@@ -110,5 +110,13 @@
   "avg-all": {
     "fr": "Moyenne tous pays",
     "en": "All countries average"
+  },
+  "share": {
+    "fr": "Part %",
+    "en": "Share %"
+  },
+  "all_countries": {
+    "fr": "Total pays",
+    "en": "All countries"
   }
 }

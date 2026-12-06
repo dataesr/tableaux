@@ -179,15 +179,20 @@ export function getTextVars(processedData: ProcessedPositioningData, countryCode
   };
 }
 
+// Valeur du tableau : M€ pour les financements, effectif sinon
+const formatCell = (v: number, metric: MetricType) => (metric === "funding" ? `${(v / 1_000_000).toFixed(1)} M€` : String(v));
+// Part en % du total
+const formatShare = (v: number, total: number, lang: string) => formatToPercentLang(total > 0 ? (v / total) * 100 : 0, lang as Lang);
+
 /**
  * Génère le tableau de données pour l'accessibilité
  */
 export function renderDataTable(processedData: ProcessedPositioningData, currentLang: string = "fr"): React.JSX.Element {
-  const headers = [getI18nLabel(i18n, "rank", currentLang), getI18nLabel(i18n, "country", currentLang), getI18nLabel(i18n, `y-axis-${processedData.metric}`, currentLang)];
+  const { metric, total } = processedData;
+  const headers = [getI18nLabel(i18n, "rank", currentLang), getI18nLabel(i18n, "country", currentLang), getI18nLabel(i18n, `y-axis-${metric}`, currentLang), getI18nLabel(i18n, "share", currentLang)];
 
   return (
     <table className="fr-table">
-      <caption>{getI18nLabel(i18n, `chart-title-${processedData.metric}`, currentLang)}</caption>
       <thead>
         <tr>
           {headers.map((header, i) => (
@@ -202,10 +207,19 @@ export function renderDataTable(processedData: ProcessedPositioningData, current
           <tr key={country.code} style={country.isSelected ? { fontWeight: "bold" } : {}}>
             <td>{country.isSelected ? processedData.selectedRank : index + 1}</td>
             <td>{country.name}</td>
-            <td>{processedData.metric === "funding" ? (country.value / 1_000_000).toFixed(1) : country.value}</td>
+            <td>{formatCell(country.value, metric)}</td>
+            <td>{formatShare(country.value, total, currentLang)}</td>
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr style={{ fontWeight: "bold" }}>
+          <td />
+          <td>{getI18nLabel(i18n, "all_countries", currentLang)}</td>
+          <td>{formatCell(total, metric)}</td>
+          <td>{formatShare(total, total, currentLang)}</td>
+        </tr>
+      </tfoot>
     </table>
   );
 }
