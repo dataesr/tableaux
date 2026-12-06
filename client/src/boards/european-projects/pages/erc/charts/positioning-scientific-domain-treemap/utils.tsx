@@ -1,10 +1,21 @@
 import { useSearchParams } from "react-router-dom";
 import { isEjoParam } from "../../../../utils/params";
 import { rangeOfYearsToApiFormat } from "../../url-utils";
-import { SCIENTIFIC_DOMAINS, type ScientificDomainCode } from "../positioning-scientific-domain/utils";
+// import { SCIENTIFIC_DOMAINS, type ScientificDomainCode } from "../positioning-scientific-domain/utils";
 import type { PositioningByDomainData, CountryData } from "./query";
 
-export { SCIENTIFIC_DOMAINS, type ScientificDomainCode };
+
+
+export const SCIENTIFIC_DOMAINS = [
+  { code: "LS", label: { fr: "Sciences de la vie", en: "Life Sciences" } },
+  { code: "PE", label: { fr: "Sciences physiques et ingénierie", en: "Physical Sciences & Engineering" } },
+  { code: "SH", label: { fr: "Sciences sociales et humaines", en: "Social Sciences & Humanities" } },
+] as const;
+
+export type ScientificDomainCode = (typeof SCIENTIFIC_DOMAINS)[number]["code"];
+
+
+
 
 // Liste des codes pays considérés comme "européens" (ERC + associés)
 export const EUROPEAN_COUNTRY_CODES = new Set([
@@ -181,7 +192,7 @@ export function renderDataTable(processedData: ProcessedTreemapData, currentLang
 
   return (
     <table className="fr-table">
-      <caption>{currentLang === "fr" ? "Répartition par pays – Treemap ERC" : "Country distribution – ERC Treemap"}</caption>
+      <caption>{currentLang === "fr" ? "Répartition par pays - Treemap ERC" : "Country distribution - ERC Treemap"}</caption>
       <thead>
         <tr>
           {headers.map((h) => (

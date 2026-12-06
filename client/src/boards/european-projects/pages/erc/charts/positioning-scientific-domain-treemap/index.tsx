@@ -5,7 +5,7 @@ import { SegmentedControl, SegmentedElement, Title } from "@dataesr/dsfr-plus";
 
 import { getData } from "./query";
 import Options from "./options";
-import { useGetParams, processTreemapData, renderDataTable, SCIENTIFIC_DOMAINS, type ScientificDomainCode } from "./utils";
+import { useGetParams, processTreemapData, renderDataTable } from "./utils";
 import i18n from "./i18n.json";
 import { getI18nLabel } from "../../../../../../utils";
 import { getCountryNameWithDe, getCountryNameWithArticle } from "../../../../utils/country-mapping";
@@ -20,6 +20,17 @@ interface PositioningScientificDomainTreemapProps {
   countryCode?: string;
   currentLang?: string;
 }
+
+
+export const SCIENTIFIC_DOMAINS = [
+  { code: "LS", label: { fr: "Sciences de la vie", en: "Life Sciences" } },
+  { code: "PE", label: { fr: "Sciences physiques et ingénierie", en: "Physical Sciences & Engineering" } },
+  { code: "SH", label: { fr: "Sciences sociales et humaines", en: "Social Sciences & Humanities" } },
+] as const;
+
+export type ScientificDomainCode = (typeof SCIENTIFIC_DOMAINS)[number]["code"];
+
+
 
 const getConfig = (metric: MetricType, domainCode: ScientificDomainCode, domainLabel) => {
   const idMetricPart = metric === "pi" ? "Pi" : metric === "projects" ? "Projects" : "Funding";
