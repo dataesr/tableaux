@@ -1,3 +1,4 @@
+import { Alert } from "@dataesr/dsfr-plus";
 import { useSearchParams } from "react-router-dom";
 
 import CallsContent from "./tabs/calls";
@@ -14,6 +15,8 @@ export default function TabsContent() {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentLang = searchParams.get("language") || "fr";
   const activeTab = searchParams.get("section") || "synthesis";
+  // Données H2020 (avant 2021) pas encore disponibles pour les établissements
+  const hasH2020 = (searchParams.get("range_of_years") || "").split("|").some((year) => Number(year) < 2021);
 
   // Fonction pour changer d'onglet
   const handleTabChange = (newTab: "synthesis" | "positioning" | "evolution" | "entities" | "pi" | "calls") => {
@@ -24,6 +27,7 @@ export default function TabsContent() {
 
   return (
     <div>
+      {(activeTab === "entities" && hasH2020) && <Alert variant="info" description={getI18nLabel(i18n, "erc-entities-h2020-soon", currentLang)} />}
       <nav className="fr-nav" aria-label="Menu principal de sélection des sous-parties">
         <ul className="fr-nav__list">
           <li className="fr-nav__item">
