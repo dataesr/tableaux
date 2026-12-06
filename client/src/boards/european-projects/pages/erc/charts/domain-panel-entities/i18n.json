@@ -1,0 +1,59 @@
+{
+  "title-top-funding": {
+    "fr": "Financements obtenus {scope} par les {limit} principaux établissements d'accueil {adj}",
+    "en": "Funding secured {scope} by the top {limit} {adj} host institutions of principal investigators"
+  },
+  "title-all-funding": {
+    "fr": "Financements obtenus par les établissements d'accueil {adj} accueillant des porteurs de projets{scope}",
+    "en": "Funding secured by all {adj} host institutions of principal investigators{scope}"
+  },
+  "title-top-pi": {
+    "fr": "Les {limit} principaux établissements d'accueil {adj} des porteurs de projets{scope}",
+    "en": "Top {limit} {adj} host institutions of principal investigators{scope}"
+  },
+  "title-all-pi": {
+    "fr": "Les établissements d'accueil {adj} des porteurs de projets{scope}",
+    "en": "{adj} host institutions of principal investigators{scope}"
+  },
+  "comment-funding": {
+    "fr": "Les {limit} principaux établissements d'accueil {adj} ayant obtenu le plus de financements ERC{scope}, classés par financements obtenus. Les filtres permettent de restreindre le classement à un domaine scientifique ou à un panel.",
+    "en": "The {limit} {adj} host institutions that received the most ERC funding{scope}, ranked by secured funding. The filters restrict the ranking to a scientific domain or a panel."
+  },
+  "comment-pi": {
+    "fr": "Nombre de porteurs de projets ERC{scope} accueillis par les {limit} principaux établissements d'accueil {adj}. Les filtres permettent de restreindre le classement à un domaine scientifique ou à un panel.",
+    "en": "Number of ERC principal investigators{scope} hosted by the top {limit} {adj} host institutions. The filters restrict the ranking to a scientific domain or a panel."
+  },
+  "readingKey-funding": {
+    "fr": "Avec **{value}** de financements ERC obtenus{scope}, soit **{share}** du total, **{name}** est le premier établissement d'accueil {adjSing}.",
+    "en": "With **{value}** in ERC funding secured{scope}, i.e. **{share}** of the total, **{name}** is the leading {adjSing} host institution."
+  },
+  "readingKey-pi": {
+    "fr": "**{name}**, premier établissement d'accueil {adjSing} en financements ERC{scope}, accueille **{value}** porteurs de projets, soit **{share}** du total.",
+    "en": "**{name}**, the leading {adjSing} host institution in terms of ERC funding{scope}, hosts **{value}** principal investigators, i.e. **{share}** of the total."
+  },
+  "scope-in": { "fr": "en", "en": "in" },
+  "scientific-domain": { "fr": "Domaine scientifique", "en": "Scientific domain" },
+  "domain-ALL": { "fr": "Tous les domaines", "en": "All domains" },
+  "domain-LS": { "fr": "Sciences de la vie (LS)", "en": "Life Sciences (LS)" },
+  "domain-PE": { "fr": "Sciences physiques et ingénierie (PE)", "en": "Physical Sciences & Engineering (PE)" },
+  "domain-SH": { "fr": "Sciences sociales et humaines (SH)", "en": "Social Sciences & Humanities (SH)" },
+  "panel": { "fr": "Panel", "en": "Panel" },
+  "all-panels": { "fr": "Tous les panels", "en": "All panels" },
+  "top-10": { "fr": "Top 10", "en": "Top 10" },
+  "plus-5": { "fr": "+ 5", "en": "+ 5" },
+  "show-all": { "fr": "Tout voir ({count})", "en": "Show all ({count})" },
+  "pi": { "fr": "Porteurs de projets", "en": "Project PIs" },
+  "funding": { "fr": "Financements", "en": "Funding" },
+  "projects": { "fr": "Projets", "en": "Projects" },
+  "series-pi": { "fr": "Porteurs de projets", "en": "Project PIs" },
+  "series-funding": { "fr": "Financements obtenus (M€)", "en": "Secured funding (€M)" },
+  "series-projects": { "fr": "Projets", "en": "Projects" },
+  "tooltip-pi": { "fr": "Porteurs de projets", "en": "Project PIs" },
+  "tooltip-funding": { "fr": "Financements obtenus", "en": "Secured funding" },
+  "tooltip-projects": { "fr": "Projets", "en": "Projects" },
+  "rank": { "fr": "Rang", "en": "Rank" },
+  "institution": { "fr": "Établissement d'accueil", "en": "Host institution" },
+  "share": { "fr": "Part %", "en": "Share %" },
+  "all-institutions": { "fr": "Ensemble des établissements ({count})", "en": "All institutions ({count})" },
+  "no-data": { "fr": "Aucune donnée disponible.", "en": "No data available." }
+}

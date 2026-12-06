@@ -8,13 +8,11 @@ import OptionsEvolution, { processPanelDetailData } from "./options";
 import { EvolutionIndicator, evolutionConfig, useEvolutionMetric } from "../evolution-indicator";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
+import { getCountryAdjectives } from "../../../../../../components/country-selector/utils";
+import { getI18nLabel } from "../../../../../../utils";
+import { fillPlaceholders } from "../../../../utils/levelsGet";
 
-// Labels des domaines scientifiques
-export const DOMAIN_LABELS: Record<string, { fr: string; en: string }> = {
-  LS: { fr: "Sciences de la vie", en: "Life Sciences" },
-  PE: { fr: "Sciences physiques et ingénierie", en: "Physical Sciences & Engineering" },
-  SH: { fr: "Sciences sociales et humaines", en: "Social Sciences & Humanities" },
-};
+import i18n from "../i18n-evolution.json";
 
 // Variables CSS pour les couleurs de domaine
 export const DOMAIN_CSS_VARS: Record<string, string> = {
@@ -36,7 +34,7 @@ function useGetParams() {
 
   const currentLang = searchParams.get("language") || "fr";
 
-  return { params: params.join("&"), currentLang };
+  return { params: params.join("&"), currentLang, countryCode };
 }
 
 interface EvolutionPanelDetailProps {
@@ -56,9 +54,10 @@ const configSuccessRate = {
   integrationURL: "/european-projects/components/pages/erc/charts/evolution-panel-detail-success-rate",
 };
 
-export default function EvolutionPanelDetail({ currentLang: propLang }: EvolutionPanelDetailProps) {
-  const { params, currentLang: urlLang } = useGetParams();
+export default function EvolutionPanelDetail({ countryCode: propCountryCode, currentLang: propLang }: EvolutionPanelDetailProps) {
+  const { params, currentLang: urlLang, countryCode: urlCountryCode } = useGetParams();
   const currentLang = propLang || urlLang;
+  const countryCode = propCountryCode || urlCountryCode;
   const [selectedDomain, setSelectedDomain] = useState(DOMAIN_ORDER[0]);
   const { metric, setMetric } = useEvolutionMetric("erc_panel_evolution_metric");
 
@@ -73,21 +72,32 @@ export default function EvolutionPanelDetail({ currentLang: propLang }: Evolutio
   );
   const effectiveDomain = availableDomains.includes(selectedDomain) ? selectedDomain : availableDomains[0];
   const processedData = useMemo(() => (data && effectiveDomain ? processPanelDetailData(data, effectiveDomain, metric) : null), [data, effectiveDomain, metric]);
+  // Libellés des domaines depuis la source (panel_regroupement_name)
+  const domainNames = useMemo(() => {
+    const names = new Map<string, string>();
+    if (data) [...data.country.successful, ...data.country.evaluated].forEach((item) => {
+      if (!names.get(item.domaine_scientifique) && item.domaine_name_scientifique) names.set(item.domaine_scientifique, item.domaine_name_scientifique);
+    });
+    return names;
+  }, [data]);
 
   if (isLoading || !data) return <DefaultSkeleton />;
 
   if (!processedData) return null;
 
+  const lang = currentLang === "en" ? "en" : "fr";
+  const dimension = { fr: getI18nLabel(i18n, "dimension-panel", "fr"), en: getI18nLabel(i18n, "dimension-panel", "en") };
+
   return (
     <div className="evolution-panel-detail">
-      <Title as="h3">{currentLang === "fr" ? "Évolution par panel ERC" : "Evolution by ERC panel"}</Title>
+      <Title as="h3">{fillPlaceholders(getI18nLabel(i18n, "section-title-panel", currentLang), { adj: getCountryAdjectives(countryCode, lang).f })}</Title>
 
       <Row gutters>
         <Col xs={12} lg={7}>
-          <SegmentedControl className="fr-segmented--sm fr-mb-2w" name="evolution-panel-detail-domain" label={currentLang === "en" ? "Scientific domain" : "Domaine scientifique"}>
+          <SegmentedControl className="fr-segmented--sm fr-mb-2w" name="evolution-panel-detail-domain" label={getI18nLabel(i18n, "scientific-domain", currentLang)}>
             {availableDomains.map((domain) => {
               const domainColor = DOMAIN_CSS_VARS[domain];
-              const label = DOMAIN_LABELS[domain]?.[currentLang as "fr" | "en"] || domain;
+              const label = domainNames.get(domain) || domain;
               return (
                 <SegmentedElement
                   key={domain}
@@ -109,7 +119,7 @@ export default function EvolutionPanelDetail({ currentLang: propLang }: Evolutio
       {/* Graphique 1: Poids des projets par panel */}
       <div className="fr-mb-1w chart-container chart-container--default">
         <ChartWrapper
-          config={evolutionConfig(configWeight, "weight", metric, { fr: "panel", en: "panel" }, processedData.years, processedData.weightSeries)}
+          config={evolutionConfig(configWeight, "weight", metric, dimension, processedData.years, processedData.weightSeries, countryCode)}
           options={OptionsEvolution({
             years: processedData.years,
             series: processedData.weightSeries,
@@ -122,7 +132,7 @@ export default function EvolutionPanelDetail({ currentLang: propLang }: Evolutio
       {/* Graphique 2: Taux de succès par panel */}
       <div className="fr-mb-4w chart-container chart-container--default">
         <ChartWrapper
-          config={evolutionConfig(configSuccessRate, "successRate", metric, { fr: "panel", en: "panel" }, processedData.years, processedData.successRateSeries)}
+          config={evolutionConfig(configSuccessRate, "successRate", metric, dimension, processedData.years, processedData.successRateSeries, countryCode)}
           options={OptionsEvolution({
             years: processedData.years,
             series: processedData.successRateSeries,

@@ -16,12 +16,12 @@
     "en": "This chart cross-references, by ERC scientific domain and grant type (excl. POC), the funding and the number of principal investigators hosted by an institution in the selected country. Each point corresponds to a scientific domain for a funding type."
   },
   "readingKey-successful": {
-    "fr": "Le croisement le plus financé est {domain} – {destination} : **{pi}** porteurs de projets lauréats accueillis dans un établissement {adj} y ont obtenu **{funding}**. Les lignes pointillées représentent les valeurs moyennes.",
-    "en": "The most funded combination is {domain} – {destination}: **{pi}** successful principal investigators hosted by a {adj} institution secured **{funding}**. Dashed lines represent average values."
+    "fr": "Le croisement le plus financé est {domain} - {destination} : **{pi}** porteurs de projets lauréats accueillis dans un établissement {adj} y ont obtenu **{funding}**. Les lignes pointillées représentent les valeurs moyennes.",
+    "en": "The most funded combination is {domain} - {destination}: **{pi}** successful principal investigators hosted by a {adj} institution secured **{funding}**. Dashed lines represent average values."
   },
   "readingKey-evaluated": {
-    "fr": "Le croisement le plus financé est {domain} – {destination} : **{pi}** porteurs de projets évalués accueillis dans un établissement {adj} y ont demandé **{funding}**. Les lignes pointillées représentent les valeurs moyennes.",
-    "en": "The most funded combination is {domain} – {destination}: **{pi}** evaluated principal investigators hosted by a {adj} institution requested **{funding}**. Dashed lines represent average values."
+    "fr": "Le croisement le plus financé est {domain} - {destination} : **{pi}** porteurs de projets évalués accueillis dans un établissement {adj} y ont demandé **{funding}**. Les lignes pointillées représentent les valeurs moyennes.",
+    "en": "The most funded combination is {domain} - {destination}: **{pi}** evaluated principal investigators hosted by a {adj} institution requested **{funding}**. Dashed lines represent average values."
   },
   "project-status": {
     "fr": "Statut des projets",

@@ -15,19 +15,12 @@ export function useGetParams() {
 
   const currentLang = searchParams.get("language") || "fr";
 
-   if (searchParams.has("isEjo")) {
-     params.push(isEjoParam());
-   } 
+  if (searchParams.has("isEjo")) {
+    params.push(isEjoParam());
+  }
 
-  return { params: params.join("&"), currentLang };
+  return { params: params.join("&"), currentLang, countryCode };
 }
-
-// Labels des domaines scientifiques
-export const DOMAIN_LABELS: Record<string, { fr: string; en: string }> = {
-  LS: { fr: "Sciences de la vie", en: "Life Sciences" },
-  PE: { fr: "Sciences physiques et ingénierie", en: "Physical Sciences & Engineering" },
-  SH: { fr: "Sciences sociales et humaines", en: "Social Sciences & Humanities" },
-};
 
 // Variables CSS pour les couleurs des domaines
 export const DOMAIN_CSS_VARS: Record<string, string> = {
@@ -59,7 +52,7 @@ export interface ProcessedEvolutionPanelData {
 /**
  * Calcule le poids des projets et le taux de succès par domaine scientifique
  */
-export function processEvolutionPanelData(data: EvolutionPanelData, currentLang: string, metric: EvolutionMetric): ProcessedEvolutionPanelData {
+export function processEvolutionPanelData(data: EvolutionPanelData, metric: EvolutionMetric): ProcessedEvolutionPanelData {
   if (!data || !data.country || !data.total) {
     return { years: [], weightSeries: [], successRateSeries: [] };
   }
@@ -71,16 +64,16 @@ export function processEvolutionPanelData(data: EvolutionPanelData, currentLang:
   });
   const years = Array.from(allYears).sort();
 
-  // Récupérer tous les domaines scientifiques (LS, PE, SH)
-  const domains = new Set<string>();
+  // Récupérer tous les domaines scientifiques (LS, PE, SH) et leur libellé (panel_regroupement_name)
+  const domains = new Map<string, string>();
   data.country.successful.forEach((item) => {
-    if (DOMAIN_ORDER.includes(item.domaine_scientifique)) {
-      domains.add(item.domaine_scientifique);
+    if (DOMAIN_ORDER.includes(item.domaine_scientifique) && !domains.get(item.domaine_scientifique)) {
+      domains.set(item.domaine_scientifique, item.domaine_name_scientifique);
     }
   });
   data.total.successful.forEach((item) => {
-    if (DOMAIN_ORDER.includes(item.domaine_scientifique)) {
-      domains.add(item.domaine_scientifique);
+    if (DOMAIN_ORDER.includes(item.domaine_scientifique) && !domains.get(item.domaine_scientifique)) {
+      domains.set(item.domaine_scientifique, item.domaine_name_scientifique);
     }
   });
 
@@ -107,11 +100,13 @@ export function processEvolutionPanelData(data: EvolutionPanelData, currentLang:
     });
 
     return {
-      name: DOMAIN_LABELS[domainCode]?.[currentLang as "fr" | "en"] || domainCode,
+      name: domains.get(domainCode) || domainCode,
       color: getDomainColor(domainCode),
       data: seriesData,
     };
-  });
+  })
+    // Retirer les domaines sans aucune valeur pour le pays
+    .filter((serie) => serie.data.some((point) => point));
 
   // Créer les séries pour le taux de succès
   const successRateSeries = DOMAIN_ORDER.filter((domainCode) => domains.has(domainCode)).map((domainCode) => {
@@ -123,11 +118,13 @@ export function processEvolutionPanelData(data: EvolutionPanelData, currentLang:
     });
 
     return {
-      name: DOMAIN_LABELS[domainCode]?.[currentLang as "fr" | "en"] || domainCode,
+      name: domains.get(domainCode) || domainCode,
       color: getDomainColor(domainCode),
       data: seriesData,
     };
-  });
+  })
+    // Retirer les domaines sans aucune valeur pour le pays
+    .filter((serie) => serie.data.some((point) => point));
 
   return { years, weightSeries, successRateSeries };
 }

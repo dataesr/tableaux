@@ -1,11 +1,15 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 import { CreateChartOptions } from "../../../../components/chart-ep";
-import { formatCurrency, formatToMillions } from "../../../../../../utils/format";
+import { formatCurrencyLang, formatToMillionsLang } from "../../../../../../utils/format";
 import { getCssColor } from "../../../../../../utils/colors";
+import { getI18nLabel } from "../../../../../../utils";
 import type { ErcDomainPanelEntitiesData } from "./query";
+import i18n from "./i18n.json";
 
 export default function Options(data: ErcDomainPanelEntitiesData, currentLang: string, metric: string): HighchartsInstance.Options | null {
   if (!data?.list?.length) return null;
+
+  const lang: "fr" | "en" = currentLang === "en" ? "en" : "fr";
 
   const getMetricValue = (item: any) => {
     switch (metric) {
@@ -26,7 +30,7 @@ export default function Options(data: ErcDomainPanelEntitiesData, currentLang: s
         return String(Math.round(value));
       case "funding":
       default:
-        return formatToMillions(value);
+        return formatToMillionsLang(value, lang);
     }
   };
 
@@ -37,11 +41,24 @@ export default function Options(data: ErcDomainPanelEntitiesData, currentLang: s
     legend: { enabled: true },
     xAxis: {
       type: "category",
+      labels: {
+        // HTML pour que la couleur suive le thème DSFR (clair / sombre)
+        useHTML: true,
+        formatter: function () {
+          return `<span style="color: var(--text-default-grey)">${this.value}</span>`;
+        },
+      },
     },
     yAxis: {
       min: 0,
       title: {
         text: undefined,
+      },
+      labels: {
+        useHTML: true,
+        formatter: function () {
+          return `<span style="color: var(--text-default-grey)">${this.value}</span>`;
+        },
       },
       gridLineColor: "var(--background-default-grey-hover)",
       gridLineWidth: 0.5,
@@ -52,16 +69,17 @@ export default function Options(data: ErcDomainPanelEntitiesData, currentLang: s
     tooltip: {
       formatter: function () {
         const ctx = this as unknown as { point: { name: string }; y: number };
-        const label = metric === "pi" ? (currentLang === "fr" ? "Porteurs de projets" : "Project PIs") : metric === "projects" ? (currentLang === "fr" ? "Projets" : "Projects") : (currentLang === "fr" ? "Financements obtenus" : "Secured funding");
-        const value = metric === "funding" ? formatCurrency(this.y ?? 0) : String(Math.round(this.y ?? 0));
+        const label = getI18nLabel(i18n, `tooltip-${metric}`, currentLang);
+        const value = metric === "funding" ? formatCurrencyLang(this.y ?? 0, lang) : String(Math.round(this.y ?? 0));
         return `<b>${ctx.point.name}</b><br/>${label} : <b>${value}</b>`;
       },
     },
     series: [
       {
         type: "bar",
-        name: metric === "pi" ? (currentLang === "fr" ? "Porteurs de projets" : "Project PIs") : metric === "projects" ? (currentLang === "fr" ? "Projets" : "Projects") : metric === "funding" ? (currentLang === "fr" ? "Financements obtenus (M€)" : "Secured funding (€M)") : "",
-        color: getCssColor("main-partner"),
+        name: getI18nLabel(i18n, `series-${metric}`, currentLang),
+        // Financements : couleur des lauréats ; porteurs : bleu voisin
+        color: metric === "funding" ? getCssColor("successful-project") : getCssColor("erc-pi-color"),
         groupPadding: 0,
         data: data.list.map((item) => [item.acronym || item.name, getMetricValue(item)]),
       },

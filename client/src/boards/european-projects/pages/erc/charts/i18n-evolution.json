@@ -1,0 +1,130 @@
+{
+    "indicator": {
+        "fr": "Choix de l'indicateur",
+        "en": "Indicator"
+    },
+    "metric-pi": {
+        "fr": "Porteurs de projets",
+        "en": "Project PIs"
+    },
+    "metric-funding": {
+        "fr": "Financements",
+        "en": "Funding"
+    },
+    "metric-projects": {
+        "fr": "Projets",
+        "en": "Projects"
+    },
+    "metric-pi-text": {
+        "fr": "porteurs de projets",
+        "en": "project PIs"
+    },
+    "metric-funding-text": {
+        "fr": "financements",
+        "en": "funding"
+    },
+    "metric-projects-text": {
+        "fr": "projets",
+        "en": "projects"
+    },
+    "metric-pi-share": {
+        "fr": "porteurs de projets lauréats",
+        "en": "successful project PIs"
+    },
+    "metric-funding-share": {
+        "fr": "financements obtenus",
+        "en": "funding secured"
+    },
+    "metric-projects-share": {
+        "fr": "projets lauréats",
+        "en": "successful projects"
+    },
+    "title-weight-pi": {
+        "fr": "Evolution de la part des porteurs de projets lauréats accueillis dans les établissements {adj}",
+        "en": "Trends in the share of successful principal investigators hosted by {adj} institutions"
+    },
+    "title-weight-funding": {
+        "fr": "Evolution de la part des financements obtenus par les établissements d'acceuil {adj}",
+        "en": "Trend of share of funding secured by {adj} host institutions"
+    },
+    "title-successRate-pi": {
+        "fr": "Evolution du taux de succès des porteurs de projets accueillis dans les établissements {adj}",
+        "en": "Trends in the success rate of principal investigators hosted by {adj} institutions"
+    },
+    "title-successRate-funding": {
+        "fr": "Evolution du taux de succès des financements des établissements d'acceuil {adj}",
+        "en": "Trends in the funding success rate of {adj} host institutions"
+    },
+    "title-successRate-projects": {
+        "fr": "Taux de succès des projets {adj}",
+        "en": "Success rate of {adj} projects"
+    },
+    "comment-weight": {
+        "fr": "Part des {metric} associés aux projets lauréats {adj} dans le total européen des projets lauréats, par {dimension}.",
+        "en": "Share of {metric} associated with successful {adj} projects in the European total of successful projects, by {dimension}."
+    },
+    "comment-successRate": {
+        "fr": "Rapport entre les {metric} associés aux projets {adj} lauréats et ceux associés aux projets {adj} évalués, par {dimension}.",
+        "en": "Ratio of {metric} associated with successful {adj} projects to those associated with evaluated {adj} projects, by {dimension}."
+    },
+    "readingKey-weight-evolution": {
+        "fr": "Pour les **{destination}**, la part des {metricShare} revenant aux projets {adj} passe de **{valueStart}** en {yearStart} à **{value}** en {year}, {trend}.",
+        "en": "For **{destination}**, the share of {metricShare} going to {adj} projects goes from **{valueStart}** in {yearStart} to **{value}** in {year}, {trend}."
+    },
+    "readingKey-successRate-evolution": {
+        "fr": "Pour les **{destination}**, le taux de succès {adjSing} en {metric} passe de **{valueStart}** en {yearStart} à **{value}** en {year}, {trend}.",
+        "en": "For **{destination}**, the {adjSing} success rate in terms of {metric} goes from **{valueStart}** in {yearStart} to **{value}** in {year}, {trend}."
+    },
+    "trend-up": {
+        "fr": "soit une hausse de **{diff} points**",
+        "en": "an increase of **{diff} percentage points**"
+    },
+    "trend-down": {
+        "fr": "soit une baisse de **{diff} points**",
+        "en": "a decrease of **{diff} percentage points**"
+    },
+    "trend-stable": {
+        "fr": "soit un niveau stable",
+        "en": "a stable level"
+    },
+    "readingKey-weight": {
+        "fr": "En {year}, les projets lauréats {adj} en **{destination}** représentent **{value}** des {metric} des projets lauréats européens.",
+        "en": "In {year}, successful {adj} projects in **{destination}** account for **{value}** of the {metric} of all successful European projects."
+    },
+    "readingKey-successRate": {
+        "fr": "En {year}, en **{destination}**, le taux de succès {adjSing} en {metric} est de **{value}**.",
+        "en": "In {year}, for **{destination}**, the {adjSing} success rate in terms of {metric} is **{value}**."
+    },
+    "dimension-destination": {
+        "fr": "type de financement ERC",
+        "en": "ERC funding type"
+    },
+    "dimension-domain": {
+        "fr": "domaine scientifique",
+        "en": "scientific domain"
+    },
+    "by-dimension": {
+        "fr": "par {dimension}",
+        "en": "by {dimension}"
+    },
+    "section-title-domain": {
+        "fr": "Évolution par domaine scientifique",
+        "en": "Trends by scientific domain"
+    },
+    "year": {
+        "fr": "Année",
+        "en": "Year"
+    },
+    "dimension-panel": {
+        "fr": "panel ERC",
+        "en": "ERC panel"
+    },
+    "section-title-panel": {
+        "fr": "Évolution par panel ERC",
+        "en": "Trends by ERC panel"
+    },
+    "scientific-domain": {
+        "fr": "Domaine scientifique",
+        "en": "Scientific domain"
+    }
+}

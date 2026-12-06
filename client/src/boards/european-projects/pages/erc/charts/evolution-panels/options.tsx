@@ -3,6 +3,7 @@ import { CreateChartOptions } from "../../../../components/chart-ep";
 import type { ProcessedEvolutionPanelData } from "./utils";
 import type { EvolutionMetric } from "../evolution-global/query";
 import { formatRatio } from "../evolution-global/utils";
+import { formatToPercentLang } from "../../../../../../utils/format";
 
 interface OptionsParams {
   processedData: ProcessedEvolutionPanelData;
@@ -15,21 +16,22 @@ export default function Options({ processedData, chartType, metric, currentLang 
   if (!processedData || processedData.years.length === 0) return null;
 
   const series = chartType === "weight" ? processedData.weightSeries : processedData.successRateSeries;
-
-  const yAxisLabel = "%";
+  const lang = currentLang === "en" ? "en" : "fr";
 
   const highchartsSeries: HighchartsInstance.SeriesOptionsType[] = series.map((s) => ({
     type: "line" as const,
     name: s.name,
     color: s.color,
-    data: s.data.map((point) => point ? { y: point.value, custom: { ratio: formatRatio(point, metric, currentLang) } } : null),
+    data: s.data.map((point) => point ? { y: point.value, custom: { ratio: formatRatio(point, metric, lang) } } : null),
     marker: {
       enabled: true,
       radius: 4,
     },
     dataLabels: {
       enabled: true,
-      format: "{y}%",
+      formatter: function () {
+        return formatToPercentLang(this.y ?? 0, lang);
+      },
       style: {
         fontSize: "10px",
         fontWeight: "normal",
@@ -56,7 +58,9 @@ export default function Options({ processedData, chartType, metric, currentLang 
         text: "",
       },
       labels: {
-        format: `{value}${yAxisLabel}`,
+        formatter: function () {
+          return formatToPercentLang(Number(this.value), lang);
+        },
         style: {
           fontSize: "12px",
         },
@@ -69,7 +73,7 @@ export default function Options({ processedData, chartType, metric, currentLang 
       shared: true,
       useHTML: true,
       headerFormat: "<b>{point.key}</b><br/>",
-      pointFormat: '<span style="color:{series.color}">\u25CF</span> {series.name}: <b>{point.custom.ratio}</b><br/>',
+      pointFormat: '<span style="color:{series.color}">●</span> {series.name}: <b>{point.custom.ratio}</b><br/>',
     },
     legend: {
       enabled: true,

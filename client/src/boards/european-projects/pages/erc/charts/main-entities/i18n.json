@@ -1,0 +1,130 @@
+{
+  "title-top-funding": {
+    "fr": "Financements{destination} obtenus par les principaux établissements d'accueil {adj}",
+    "en": "Funding secured by the top {limit} {adj} host institutions{destination} principal investigators"
+  },
+  "title-all-funding": {
+    "fr": "Financements obtenus par les établissements d'accueil {adj} accueillant des porteurs de projets{destination}",
+    "en": "Funding secured by all {adj} host institutions{destination} principal investigators"
+  },
+  "title-top-pi": {
+    "fr": "Les {limit} principaux établissements d'accueil {adj} des porteurs de projets{destination}",
+    "en": "Top {limit} {adj} host institutions of{destination} principal investigators"
+  },
+  "title-all-pi": {
+    "fr": "Les établissements d'accueil {adj} des porteurs de projets{destination}",
+    "en": "{adj} host institutions of{destination} principal investigators"
+  },
+  "comment-funding": {
+    "fr": "Les {limit} principaux établissements d'accueil {adj} financés par les bourses ERC{destination}.",
+    "en": "The top {limit} {adj} host institutions funded by ERC{destination}."
+  },
+  "comment-pi": {
+    "fr": "Nombre de porteurs de projets {destination} accueillis par les {limit} principaux établissements d'accueil {adj}.",
+    "en": "Number of {destination} principal investigators hosted by the top {limit} {adj} host institutions."
+  },
+  "readingKey-funding": {
+    "fr": "Avec **{value}** de financements obtenus ERC{destination}, soit **{share}** du total, **{name}** est le premier établissement d'accueil {adjSing}.",
+    "en": "With **{value}** in ERC{destination} funding secured, i.e. **{share}** of the total, **{name}** is the leading {adjSing} host institution."
+  },
+  "readingKey-pi": {
+    "fr": "**{name}**, premier établissement d'accueil {adjSing}, accueille **{value}** porteurs de projets, soit **{share}** du total.",
+    "en": "**{name}**, the leading {adjSing} host institution, hosts **{value}** principal investigators, i.e. **{share}** of the total."
+  },
+  "funding-type": {
+    "fr": "Type de financement",
+    "en": "Funding type"
+  },
+  "destination-ALL": {
+    "fr": "Tous types de financement",
+    "en": "All funding types"
+  },
+  "destination-STG": {
+    "fr": "Starting grants (STG)",
+    "en": "Starting grants (STG)"
+  },
+  "destination-COG": {
+    "fr": "Consolidator grants (COG)",
+    "en": "Consolidator grants (COG)"
+  },
+  "destination-ADG": {
+    "fr": "Advanced grants (ADG)",
+    "en": "Advanced grants (ADG)"
+  },
+  "destination-POC": {
+    "fr": "Proof of Concept (POC)",
+    "en": "Proof of Concept (POC)"
+  },
+  "destination-SyG": {
+    "fr": "Synergy grants (SyG)",
+    "en": "Synergy grants (SyG)"
+  },
+  "top-10": {
+    "fr": "Top 10",
+    "en": "Top 10"
+  },
+  "plus-5": {
+    "fr": "+ 5",
+    "en": "+ 5"
+  },
+  "show-all": {
+    "fr": "Tout voir ({count})",
+    "en": "Show all ({count})"
+  },
+  "pi": {
+    "fr": "Porteurs de projets",
+    "en": "Project PIs"
+  },
+  "funding": {
+    "fr": "Financements",
+    "en": "Funding"
+  },
+  "projects": {
+    "fr": "Projets",
+    "en": "Projects"
+  },
+  "series-pi": {
+    "fr": "Porteurs de projets",
+    "en": "Project PIs"
+  },
+  "series-funding": {
+    "fr": "Financements obtenus (M€)",
+    "en": "Secured funding (€M)"
+  },
+  "series-projects": {
+    "fr": "Projets",
+    "en": "Projects"
+  },
+  "tooltip-pi": {
+    "fr": "Porteurs de projets",
+    "en": "Project PIs"
+  },
+  "tooltip-funding": {
+    "fr": "Financements obtenus",
+    "en": "Secured funding"
+  },
+  "tooltip-projects": {
+    "fr": "Projets",
+    "en": "Projects"
+  },
+  "rank": {
+    "fr": "Rang",
+    "en": "Rank"
+  },
+  "institution": {
+    "fr": "Établissement d'accueil",
+    "en": "Host institution"
+  },
+  "share": {
+    "fr": "Part %",
+    "en": "Share %"
+  },
+  "all-institutions": {
+    "fr": "Ensemble des établissements ({count})",
+    "en": "All institutions ({count})"
+  },
+  "no-data": {
+    "fr": "Aucune donnée disponible.",
+    "en": "No data available."
+  }
+}

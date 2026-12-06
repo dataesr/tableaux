@@ -8,7 +8,7 @@ export interface EvolutionPanelDetailItem {
   domaine_scientifique: string;
   domaine_name_scientifique: string;
   total_funding_project: number;
-  total_funding_entity: number;
+  // total_funding_entity: number;
   total_involved: number;
   total_pi: number;
   total_projects: number;

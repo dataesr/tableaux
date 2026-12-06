@@ -5,30 +5,27 @@ import { SegmentedControl, SegmentedElement, Title } from "@dataesr/dsfr-plus";
 
 import { getData, type EvolutionMetric } from "./query";
 import { getI18nLabel } from "../../../../../../utils";
-import { useGetParams, formatRatio } from "./utils";
+import { getCountryAdjectives } from "../../../../../../components/country-selector/utils";
+import { EPChartsSources } from "../../../../config";
+import { fillPlaceholders, renderBold } from "../../../../utils/levelsGet";
+import { useGetParams } from "./utils";
+import { formatNumberLang, formatToPercentLang } from "../../../../../../utils/format";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
 import Options, { processEvolutionData } from "./options";
 
-import i18n from "../../i18n.json";
+import i18nErc from "../../i18n.json";
+import i18n from "../i18n-evolution.json";
 
 interface EvolutionChartsProps {
   countryAdjective?: string;
   currentLang?: string;
 }
 
-const metricLabels = {
-  funding: { fr: "Financements", en: "Funding" },
-  pi: { fr: "Porteurs de projets", en: "Project PIs" },
-  projects: { fr: "Projets", en: "Projects" },
-};
-
 const configWeight = {
   id: "ercEvolutionWeight",
   idQuery: "ercEvolution",
   title: {
-    en: "Share of successful projects",
-    fr: "Poids des projets lauréats",
     className: "fr-my-1w fr-ml-1w",
   },
   integrationURL: "/european-projects/components/pages/erc/charts/evolution-weight",
@@ -38,74 +35,98 @@ const configSuccessRate = {
   id: "ercEvolutionSuccessRate",
   idQuery: "ercEvolution",
   title: {
-    en: "Success rate",
-    fr: "Taux de succès",
     className: "fr-my-1w fr-ml-1w",
   },
   integrationURL: "/european-projects/components/pages/erc/charts/evolution-success-rate",
 };
 
-export default function EvolutionGlobalCharts({ countryAdjective = "français", currentLang: propLang }: EvolutionChartsProps) {
-  const { params, currentLang: urlLang } = useGetParams();
+export default function EvolutionGlobalCharts({ countryAdjective = "française", currentLang: propLang }: EvolutionChartsProps) {
+  const { params, currentLang: urlLang, countryCode } = useGetParams();
   const currentLang = propLang || urlLang;
   const [searchParams, setSearchParams] = useSearchParams();
   const metricParam = searchParams.get("erc_evolution_metric");
-  const metric: EvolutionMetric = metricParam === "funding" || metricParam === "projects" ? metricParam : "pi";
+  // Projets désactivé
+  // const metric: EvolutionMetric = metricParam === "funding" || metricParam === "projects" ? metricParam : "pi";
+  const metric: EvolutionMetric = metricParam === "funding" ? metricParam : "pi";
 
   const { data, isLoading } = useQuery({
     queryKey: ["ercEvolution", params],
     queryFn: () => getData(params),
     enabled: params !== "",
   });
-  const processedData = useMemo(() => (data ? processEvolutionData(data, currentLang, metric) : null), [data, currentLang, metric]);
+  const processedData = useMemo(() => (data ? processEvolutionData(data, metric) : null), [data, metric]);
 
   if (isLoading || !processedData) return <DefaultSkeleton />;
 
   const selectedMetric = metric;
   const getConfig = (type: "weight" | "successRate") => {
     const series = type === "weight" ? processedData.weightSeries : processedData.successRateSeries;
-    const example = series.flatMap((item) => item.data.map((point, index) => ({ point, year: processedData.years[index], name: item.name }))).find((item) => item.point);
-    const label = metricLabels[selectedMetric];
+    // Dernière année exclue de la clé de lecture (souvent incomplète)
+    const lastYear = processedData.years[processedData.years.length - 1];
+    // Première et dernière année renseignées par type de financement
+    const examples = series
+      .map((item) => {
+        const points = item.data.map((point, index) => ({ point, year: processedData.years[index] })).filter((p) => p.point && p.year !== lastYear);
+        return { name: item.name, start: points[0], end: points[points.length - 1] };
+      })
+      .filter((item) => item.start);
+    // Premier type avec au moins deux années, pour montrer l'évolution
+    const example = examples.find((item) => item.start.year !== item.end.year) ?? examples[0];
+    const isEvolution = !!example && example.start.year !== example.end.year;
+    const diff = example ? Math.round((example.end.point!.value - example.start.point!.value) * 10) / 10 : 0;
+
+    // Placeholders des textes du JSON
+    const getVars = (lang: "fr" | "en") => {
+      const adjM = getCountryAdjectives(countryCode, lang).m;
+      return {
+        metric: getI18nLabel(i18n, `metric-${selectedMetric}-text`, lang),
+        metricShare: getI18nLabel(i18n, `metric-${selectedMetric}-share`, lang),
+        dimension: getI18nLabel(i18n, "dimension-destination", lang),
+        // pluriel en français (« projets lauréats allemands »), invariable en anglais
+        adj: lang === "fr" && !adjM.endsWith("s") ? `${adjM}s` : adjM,
+        adjSing: adjM,
+        destination: example?.name ?? "",
+        yearStart: example?.start.year ?? "",
+        valueStart: example ? formatToPercentLang(example.start.point!.value, lang) : "",
+        year: example?.end.year ?? "",
+        value: example ? formatToPercentLang(example.end.point!.value, lang) : "",
+        // Hausse / baisse en points de pourcentage
+        trend: fillPlaceholders(getI18nLabel(i18n, diff > 0 ? "trend-up" : diff < 0 ? "trend-down" : "trend-stable", lang), {
+          diff: formatNumberLang(Math.abs(diff), lang),
+        }),
+      };
+    };
+
+    // Remplace les {placeholders} et met en gras les **xxx**
+    const text = (key: string, lang: "fr" | "en") => renderBold(fillPlaceholders(getI18nLabel(i18n, key, lang), getVars(lang)));
+
     return {
       ...(type === "weight" ? configWeight : configSuccessRate),
       title: {
         ...(type === "weight" ? configWeight.title : configSuccessRate.title),
-        fr: `${type === "weight" ? "Poids" : "Taux de succès"} : ${label.fr.toLowerCase()}`,
-        en: `${type === "weight" ? "Share" : "Success rate"}: ${label.en.toLowerCase()}`,
+        fr: fillPlaceholders(getI18nLabel(i18n, `title-${type}-${selectedMetric}`, "fr"), getVars("fr")),
+        en: fillPlaceholders(getI18nLabel(i18n, `title-${type}-${selectedMetric}`, "en"), getVars("en")),
       },
-      comment:
-        type === "weight"
-          ? {
-              fr: <>Part des {label.fr.toLowerCase()} associés aux projets lauréats du pays sélectionné dans le total européen, par type de financement ERC.</>,
-              en: <>Share of {label.en.toLowerCase()} associated with successful projects in the selected country compared with the European total, by ERC funding type.</>,
-            }
-          : {
-              fr: <>Rapport entre les {label.fr.toLowerCase()} associés aux projets lauréats et aux projets évalués du pays sélectionné, par type de financement ERC.</>,
-              en: <>Ratio of {label.en.toLowerCase()} associated with successful projects to those associated with evaluated projects in the selected country, by ERC funding type.</>,
-            },
-      ...(example?.point
+      comment: {
+        fr: text(`comment-${type}`, "fr"),
+        en: text(`comment-${type}`, "en"),
+      },
+      ...(example
         ? {
             readingKey: {
-              fr: (
-                <>
-                  En {example.year}, pour {example.name} : {formatRatio(example.point, selectedMetric, "fr")}.
-                </>
-              ),
-              en: (
-                <>
-                  In {example.year}, for {example.name}: {formatRatio(example.point, selectedMetric, "en")}.
-                </>
-              ),
+              fr: text(isEvolution ? `readingKey-${type}-evolution` : `readingKey-${type}`, "fr"),
+              en: text(isEvolution ? `readingKey-${type}-evolution` : `readingKey-${type}`, "en"),
             },
           }
         : {}),
+      sources: EPChartsSources,
     };
   };
 
   if (processedData.years.length === 0) {
     return (
       <div className="fr-alert fr-alert--info">
-        <p>{getI18nLabel(i18n, "evolution.noDataAvailable", currentLang)}</p>
+        <p>{getI18nLabel(i18nErc, "evolution.noDataAvailable", currentLang)}</p>
       </div>
     );
   }
@@ -113,13 +134,13 @@ export default function EvolutionGlobalCharts({ countryAdjective = "français", 
   return (
     <div className="evolution-charts">
       <Title as="h3">
-        {getI18nLabel(i18n, "evolution.sectionTitle", currentLang)} {countryAdjective}
+        {getI18nLabel(i18nErc, "evolution.sectionTitle", currentLang)} {countryAdjective}
       </Title>
 
       <SegmentedControl
         className="fr-segmented--sm fr-mb-2w"
         name="metrics"
-        label={currentLang === "en" ? "Indicator" : "Choix de l'indicateur"}
+        label={getI18nLabel(i18n, "indicator", currentLang)}
         onChangeValue={(value) => {
           const nextUrl = new URLSearchParams(searchParams);
           if (value === "pi") nextUrl.delete("erc_evolution_metric");
@@ -127,9 +148,10 @@ export default function EvolutionGlobalCharts({ countryAdjective = "français", 
           setSearchParams(nextUrl, { replace: true });
         }}
       >
-        <SegmentedElement checked={metric === "pi"} label={metricLabels["pi"][currentLang === "en" ? "en" : "fr"]} value={"pi"} />
-        <SegmentedElement checked={metric === "funding"} label={metricLabels["funding"][currentLang === "en" ? "en" : "fr"]} value={"funding"} />
-        <SegmentedElement checked={metric === "projects"} label={metricLabels["projects"][currentLang === "en" ? "en" : "fr"]} value={"projects"} />
+        <SegmentedElement checked={metric === "pi"} label={getI18nLabel(i18n, "metric-pi", currentLang)} value={"pi"} />
+        <SegmentedElement checked={metric === "funding"} label={getI18nLabel(i18n, "metric-funding", currentLang)} value={"funding"} />
+        {/* Projets désactivé */}
+        {/* <SegmentedElement checked={metric === "projects"} label={getI18nLabel(i18n, "metric-projects", currentLang)} value={"projects"} /> */}
       </SegmentedControl>
 
       <div className="fr-mb-1w chart-container chart-container--default">

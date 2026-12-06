@@ -1,8 +1,9 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 import { CreateChartOptions } from "../../../../components/chart-ep";
-import { DESTINATION_LABELS, formatRatio } from "./utils";
+import { formatRatio } from "./utils";
 import type { EvolutionData, EvolutionItem, EvolutionMetric, EvolutionRatio } from "./query";
 import { getCssColor } from "../../../../../../utils/colors";
+import { formatToPercentLang } from "../../../../../../utils/format";
 
 interface ProcessedEvolutionData {
   years: string[];
@@ -10,11 +11,21 @@ interface ProcessedEvolutionData {
   successRateSeries: { name: string; color: string; data: (EvolutionRatio | null)[] }[];
 }
 
-export function processEvolutionData(data: EvolutionData, currentLang: string, metric: EvolutionMetric): ProcessedEvolutionData {
+export function processEvolutionData(data: EvolutionData, metric: EvolutionMetric): ProcessedEvolutionData {
   const field = { funding: "total_funding_project", pi: "total_pi", projects: "total_projects" } as const;
   const successful = [...data.country.successful, ...data.total.successful];
   const years = [...new Set(successful.map((item) => item.call_year))].sort();
-  const destinations = [...new Set(successful.map((item) => item.destination_code))].sort();
+  // Libellé et tri de chaque type de financement (premier destination_sort renseigné)
+  const destinationMap = new Map<string, { name: string; sort: string | null }>();
+  successful.forEach((item) => {
+    const existing = destinationMap.get(item.destination_code);
+    if (!existing) destinationMap.set(item.destination_code, { name: item.destination_name_en || item.destination_code, sort: item.destination_sort });
+    else if (!existing.sort && item.destination_sort) existing.sort = item.destination_sort;
+  });
+  // destination_sort est une string, les types sans tri passent à la fin
+  const destinations = [...destinationMap.keys()].sort((a, b) =>
+    String(destinationMap.get(a)?.sort ?? "~").localeCompare(String(destinationMap.get(b)?.sort ?? "~"), undefined, { numeric: true }),
+  );
   const key = (item: EvolutionItem) => `${item.call_year}-${item.destination_code}`;
   const toMap = (items: EvolutionItem[]) => new Map(items.map((item) => [key(item), item]));
   const country = toMap(data.country.successful);
@@ -28,13 +39,15 @@ export function processEvolutionData(data: EvolutionData, currentLang: string, m
     return { value: Math.round((n / d) * 1000) / 10, numerator: n, denominator: d };
   };
   const mapSeries = (denominator: Map<string, EvolutionItem>) => destinations.map((destination) => ({
-    name: DESTINATION_LABELS[destination]?.[currentLang] || destination,
+    name: destinationMap.get(destination)?.name || destination,
     color: getCssColor(`erc-destination-${destination.toLowerCase()}-color`),
     data: years.map((year) => {
       const itemKey = `${year}-${destination}`;
       return ratio(country.get(itemKey), denominator.get(itemKey));
     }),
-  }));
+  }))
+    // Retirer les types de financement sans aucune valeur pour le pays
+    .filter((serie) => serie.data.some((point) => point));
   return { years, weightSeries: mapSeries(total), successRateSeries: mapSeries(evaluated) };
 }
 
@@ -49,21 +62,22 @@ export default function Options({ processedData, chartType, metric, currentLang 
   if (!processedData || processedData.years.length === 0) return null;
 
   const series = chartType === "weight" ? processedData.weightSeries : processedData.successRateSeries;
-
-  const yAxisLabel = chartType === "weight" ? "%" : "%";
+  const lang = currentLang === "en" ? "en" : "fr";
 
   const highchartsSeries: HighchartsInstance.SeriesOptionsType[] = series.map((s) => ({
     type: "line" as const,
     name: s.name,
     color: s.color,
-    data: s.data.map((point) => point ? { y: point.value, custom: { ratio: formatRatio(point, metric, currentLang) } } : null),
+    data: s.data.map((point) => point ? { y: point.value, custom: { ratio: formatRatio(point, metric, lang) } } : null),
     marker: {
       enabled: true,
       radius: 4,
     },
     dataLabels: {
       enabled: true,
-      format: "{y}%",
+      formatter: function () {
+        return formatToPercentLang(this.y ?? 0, lang);
+      },
       style: {
         fontSize: "10px",
         fontWeight: "normal",
@@ -90,7 +104,9 @@ export default function Options({ processedData, chartType, metric, currentLang 
         text: "",
       },
       labels: {
-        format: `{value}${yAxisLabel}`,
+        formatter: function () {
+          return formatToPercentLang(Number(this.value), lang);
+        },
         style: {
           fontSize: "12px",
         },

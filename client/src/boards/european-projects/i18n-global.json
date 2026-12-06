@@ -454,5 +454,9 @@
   "year": {
     "en": "Year",
     "fr": "Année"
+  },
+  "erc-entities-h2020-soon": {
+    "fr": "Bientôt disponible : les données Horizon 2020 des établissements d'accueil arrivent prochainement. Seules les années Horizon Europe sont prises en compte.",
+    "en": "Coming soon: Horizon 2020 data for host institutions will be available shortly. Only Horizon Europe years are taken into account."
   }
 }

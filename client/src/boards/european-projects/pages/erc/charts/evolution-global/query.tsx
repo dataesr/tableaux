@@ -4,6 +4,7 @@ export interface EvolutionItem {
   call_year: string;
   destination_code: string;
   destination_name_en: string;
+  destination_sort: string | null;
   total_funding_project: number;
   total_involved: number;
   total_pi: number;

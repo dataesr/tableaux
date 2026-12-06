@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { isEjoParam } from "../../../../utils/params";
+import { formatNumberLang, formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import type { EvolutionMetric, EvolutionRatio } from "./query";
 
 export function useGetParams() {
@@ -17,22 +18,14 @@ export function useGetParams() {
     params.push(isEjoParam());
   }
 
-  return { params: params.join("&"), currentLang };
+  return { params: params.join("&"), currentLang, countryCode };
 }
 
-// Labels des types de financement
-export const DESTINATION_LABELS: Record<string, { fr: string; en: string }> = {
-  ADG: { fr: "Advanced grants", en: "Advanced grants" },
-  COG: { fr: "Consolidator grants", en: "Consolidator grants" },
-  STG: { fr: "Starting grants", en: "Starting grants" },
-  SYG: { fr: "Synergy grants", en: "Synergy grants" },
-  POC: { fr: "Proof of concept grants", en: "Proof of concept grants" },
-};
+// M€ pour les financements, effectif sinon
+export function formatMetricValue(value: number, metric: EvolutionMetric, lang: "fr" | "en") {
+  return metric === "funding" ? formatToMillionsLang(value, lang) : formatNumberLang(value, lang);
+}
 
-
-export function formatRatio(ratio: EvolutionRatio, metric: EvolutionMetric, lang: string) {
-  const format = new Intl.NumberFormat(lang === "en" ? "en" : "fr", metric === "funding"
-    ? { style: "currency", currency: "EUR", maximumFractionDigits: 2 }
-    : { maximumFractionDigits: 0 });
-  return `${ratio.value}% (${format.format(ratio.numerator)} / ${format.format(ratio.denominator)})`;
+export function formatRatio(ratio: EvolutionRatio, metric: EvolutionMetric, lang: "fr" | "en") {
+  return `${formatToPercentLang(ratio.value, lang)} (${formatMetricValue(ratio.numerator, metric, lang)} / ${formatMetricValue(ratio.denominator, metric, lang)})`;
 }

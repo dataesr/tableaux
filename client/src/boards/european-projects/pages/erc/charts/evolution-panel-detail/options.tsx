@@ -4,6 +4,7 @@ import type { EvolutionPanelDetailData, EvolutionPanelDetailItem } from "./query
 import type { EvolutionMetric, EvolutionRatio } from "../evolution-global/query";
 import { formatRatio } from "../evolution-global/utils";
 import { calculateRatio, metricFields } from "../evolution-indicator";
+import { formatToPercentLang } from "../../../../../../utils/format";
 
 // Fonction de tri naturel pour les panel_id (ex: PE1, PE2, PE10 au lieu de PE1, PE10, PE2)
 function naturalSortPanelId(a: string, b: string): number {
@@ -73,7 +74,9 @@ export function processPanelDetailData(data: EvolutionPanelDetailData, domain: s
       name: panelNamesMap.get(panelId) || panelId,
       data: seriesData,
     };
-  });
+  })
+    // Retirer les panels sans aucune valeur pour le pays
+    .filter((serie) => serie.data.some((point) => point));
   return { years, weightSeries: mapSeries("weight"), successRateSeries: mapSeries("successRate") };
 }
 
@@ -86,6 +89,7 @@ interface OptionsEvolutionProps {
 
 export default function OptionsEvolution({ years, series, metric, currentLang }: OptionsEvolutionProps): HighchartsInstance.Options | null {
   if (years.length === 0 || series.length === 0) return null;
+  const lang = currentLang === "en" ? "en" : "fr";
 
   const newOptions: HighchartsInstance.Options = {
     xAxis: {
@@ -104,7 +108,9 @@ export default function OptionsEvolution({ years, series, metric, currentLang }:
         text: "",
       },
       labels: {
-        format: "{value}%",
+        formatter: function () {
+          return formatToPercentLang(Number(this.value), lang);
+        },
         style: {
           fontSize: "12px",
         },
@@ -133,7 +139,9 @@ export default function OptionsEvolution({ years, series, metric, currentLang }:
         lineWidth: 2,
         dataLabels: {
           enabled: true,
-          format: "{y}%",
+          formatter: function () {
+            return formatToPercentLang(this.y ?? 0, lang);
+          },
           style: {
             fontSize: "10px",
             fontWeight: "normal",
@@ -154,7 +162,7 @@ export default function OptionsEvolution({ years, series, metric, currentLang }:
     series: series.map((s) => ({
       type: "line" as const,
       name: s.name,
-      data: s.data.map((point) => point ? { y: point.value, custom: { ratio: formatRatio(point, metric, currentLang) } } : null),
+      data: s.data.map((point) => point ? { y: point.value, custom: { ratio: formatRatio(point, metric, lang) } } : null),
       connectNulls: false,
     })),
   };
