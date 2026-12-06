@@ -46,6 +46,7 @@ router.route("/european-projects/erc/evolution").get(async (req, res) => {
           destination_code: "$destination_code",
           destination_name_en: "$destination_name_en",
         },
+        destination_sort: { $max: "$destination_sort" },
         total_funding_project: { $sum: "$calculated_fund" },
         total_involved: { $sum: "$number_involved" },
         projects: { $addToSet: "$project_id" },
@@ -58,13 +59,14 @@ router.route("/european-projects/erc/evolution").get(async (req, res) => {
         call_year: "$_id.call_year",
         destination_code: "$_id.destination_code",
         destination_name_en: "$_id.destination_name_en",
+        destination_sort: 1,
         total_funding_project: 1,
         total_involved: 1,
         total_projects: { $size: "$projects" },
         total_pi: 1,
       },
     },
-    { $sort: { call_year: 1, destination_code: 1 } },
+    { $sort: { call_year: 1, destination_sort: 1 } },
   ];
 
   // Données pour le pays sélectionné
@@ -102,6 +104,7 @@ router.route("/european-projects/erc/evolution_indexes").get(async (req, res) =>
         country_code: 1,
         is_ejo: 1,
         destination_code: 1,
+        destination_sort: 1,
         panel_code: 1,
         panel_regroupement_code: 1,
         call_year: 1,
