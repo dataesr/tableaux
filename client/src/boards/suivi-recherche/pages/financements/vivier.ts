@@ -51,9 +51,15 @@ export function getTexteVivierFixe({ appels, periode_vivier: periode, vivier, vi
     + (provisoire ? " Chercheurs top 10 % provisoires : le top 10 % des articles récents n'est pas définitif." : "");
 }
 
-// Définition du taux pour un ensemble d'entités (« chaque pays », « chaque établissement »), vivier fixe, appels provisoires
-export function getCommentaireVivier(contexte: VivierContexte, entites: string): string {
-  return `Candidatures ERC déposées dans ${entites} (bourses Starting, Consolidator, Advanced) sur les appels ${formatPeriode(contexte.appels)}, `
-    + `par an, rapportées à ses chercheurs du vivier dans les mêmes disciplines, pour 1\u00a0000 chercheurs. ${getTexteVivierFixe(contexte)}`
-    + (contexte.appels_provisoires.length > 0 ? ` Appels ${contexte.appels_provisoires.join(", ")} provisoires : tous les résultats ne sont pas publiés.` : "");
+// Définition du taux pour un ensemble d'entités (« chaque pays », « chaque établissement »), vivier fixe, appels provisoires :
+// une ligne du commentaire chacun
+export function getCommentaireVivier(contexte: VivierContexte, entites: string): string[] {
+  return [
+    `Candidatures ERC déposées dans ${entites} (bourses Starting, Consolidator, Advanced) sur les appels ${formatPeriode(contexte.appels)}, `
+      + "par an, rapportées à ses chercheurs du vivier dans les mêmes disciplines, pour 1\u00a0000 chercheurs.",
+    getTexteVivierFixe(contexte),
+    ...(contexte.appels_provisoires.length > 0
+      ? [`Appels ${contexte.appels_provisoires.join(", ")} provisoires : tous les résultats ne sont pas publiés.`]
+      : []),
+  ];
 }

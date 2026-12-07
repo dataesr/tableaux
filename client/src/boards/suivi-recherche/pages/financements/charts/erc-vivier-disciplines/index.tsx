@@ -7,6 +7,7 @@ import { useErcDisciplines } from "../../../../api/erc.ts";
 import type { ErcDisciplinePoint, ErcMeta, ErcOptions, VivierIndisponible } from "../../../../api/erc.ts";
 import type { Selection } from "../../../../api";
 import ChartBusy from "../../../../components/chart-busy/index.tsx";
+import Lignes from "../../../../components/lignes.tsx";
 import LegendeTailles from "../../../../components/matrice/legende-tailles.tsx";
 import { LegendeDomaines } from "../../../../components/matrice/legendes.tsx";
 import { Pastille } from "../../../../components/matrice/libelles.tsx";
@@ -77,17 +78,20 @@ function NuageDisciplines({ data, entiteNom, meta }: { data: Nuage; entiteNom: s
           title: { fr: titre, look: "h5" as const },
           comment: {
             fr: (
-              <>
-                {`Chaque bulle est une discipline (panel ERC) de ${entiteNom}, comparée à la même discipline en Europe : les écarts propres à une discipline (habitude de candidater, couverture du vivier par OpenAlex, plus faible en sciences humaines et sociales) s'annulent ainsi en grande partie. `}
-                {`Horizontal : indice de candidature, taux de candidature au vivier de la discipline ÷ celui de ${references.candidature} dans la même discipline (candidatures et chercheurs additionnés avant de diviser). ${getCommentaireVivier(data, "chaque discipline")} Échelle logarithmique. `}
-                {`Vertical : indice de succès, taux de succès de la discipline (${textes.unites.laureats} / ${textes.unites.candidatures}) ÷ celui de ${references.succes} de la même discipline, mêmes appels et mêmes panels. `}
-                {"Lignes : 1, la moyenne européenne de la discipline. "}
-                {`${entiteNom}, toutes disciplines : ${formatValeurVivier(entite.candidature.valeur)} candidatures par an pour 1 000 chercheurs, taux de succès ${formatPart(entite.succes.valeur)} (${textes.calculSucces(entite.succes)}). `}
-                {horsCadre.length > 0 && `Posées sur le bord du cadre, avec un triangle : indices de succès peu fiables et très éloignés des autres, ${horsCadre.map((p) => `${p.discipline_code} (${formatIndice(p.indice.succes)})`).join(", ")}. `}
-                {`Taille : ${textes.unites.laureats}. Bulles vides : ${textes.peuFiable}, position peu fiable. `}
-                {"Les taux bruts et leurs calculs sont dans l'infobulle et la vue tableau."}
-                {data.exclus.length > 0 && ` Disciplines non représentées (aucune candidature ou aucun chercheur dans le vivier) : ${data.exclus.join(", ")}.`}
-              </>
+              <Lignes
+                lignes={[
+                  `Chaque bulle est une discipline (panel ERC) de ${entiteNom}, comparée à la même discipline en Europe : les écarts propres à une discipline (habitude de candidater, couverture du vivier par OpenAlex, plus faible en sciences humaines et sociales) s'annulent ainsi en grande partie.`,
+                  `Horizontal : indice de candidature, taux de candidature au vivier de la discipline ÷ celui de l'ensemble formé par ${references.candidature}, dans la même discipline (total de leurs candidatures ÷ total de leurs chercheurs, et non moyenne des taux de chaque pays). Échelle logarithmique.`,
+                  ...getCommentaireVivier(data, "chaque discipline"),
+                  `Vertical : indice de succès, taux de succès de la discipline (${textes.unites.laureats} / ${textes.unites.candidatures}) ÷ celui de ${references.succes} de la même discipline, mêmes appels et mêmes panels.`,
+                  "Lignes : 1, la moyenne européenne de la discipline.",
+                  `${entiteNom}, toutes disciplines : ${formatValeurVivier(entite.candidature.valeur)} candidatures par an pour 1 000 chercheurs, taux de succès ${formatPart(entite.succes.valeur)} (${textes.calculSucces(entite.succes)}).`,
+                  horsCadre.length > 0 && `Posées sur le bord du cadre, avec un triangle : indices de succès peu fiables et très éloignés des autres, ${horsCadre.map((p) => `${p.discipline_code} (${formatIndice(p.indice.succes)})`).join(", ")}.`,
+                  `Taille : ${textes.unites.laureats}. Bulles vides : ${textes.peuFiable}, position peu fiable.`,
+                  "Les taux bruts et leurs calculs sont dans l'infobulle et la vue tableau.",
+                  data.exclus.length > 0 && `Disciplines non représentées (aucune candidature ou aucun chercheur dans le vivier) : ${data.exclus.join(", ")}.`,
+                ]}
+              />
             ),
           },
           readingKey: { fr: <>{axes.lecture(pointLu, `${entiteNom}, ${nom(pointLu)}`)}</> },

@@ -5,6 +5,7 @@ import ChartWrapper from "../../../../../../components/chart-wrapper/index.tsx";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default.tsx";
 import type { ErcComparaison, ErcMeta, ErcVivierRubans, IndicateurPays, RatioFiable, TauxVivier } from "../../../../api/erc.ts";
 import ChartBusy from "../../../../components/chart-busy/index.tsx";
+import Lignes from "../../../../components/lignes.tsx";
 import getRubansOptions from "../../../../components/rubans/options.tsx";
 import { getContinent, getLectureRubans, LegendeRubans, TableRubans } from "../../../../components/rubans/utils.tsx";
 import { getChartSources } from "../../../../components/sources.tsx";
@@ -44,22 +45,30 @@ export function getPeuFiable(seuil: number, unites: Unites): string {
   return `moins de ${seuil} ${unites.candidatures}`;
 }
 
-function getCommentaire(indicateur: IndicateurRubans, unites: Unites, vivier: ErcVivierRubans | null): string {
+// Une ligne du commentaire par idée : définition de l'indicateur, puis ses réserves
+function getCommentaire(indicateur: IndicateurRubans, unites: Unites, vivier: ErcVivierRubans | null): string[] {
   if (indicateur === "part_laureats") {
-    return `Part de chaque pays dans l'ensemble des ${unites.laureats} ERC (structure de signature) : les pays se partagent l'ensemble.`;
+    return [`Part de chaque pays dans l'ensemble des ${unites.laureats} ERC (structure de signature) : les pays se partagent l'ensemble.`];
   }
   if (indicateur === "part_candidatures") {
-    return `Part de chaque pays dans l'ensemble des ${unites.candidatures} ERC (structure de dépôt) : les pays se partagent l'ensemble, `
-      + "un grand pays a donc une grande part. Pour comparer à taille égale, voir « Candidatures pour 1\u00a0000 chercheurs ».";
+    return [
+      `Part de chaque pays dans l'ensemble des ${unites.candidatures} ERC (structure de dépôt) : les pays se partagent l'ensemble, `
+        + "un grand pays a donc une grande part.",
+      "Pour comparer à taille égale, voir « Candidatures pour 1\u00a0000 chercheurs ».",
+    ];
   }
   if (indicateur === "taux_succes") {
-    return `Taux de succès : ${unites.laureats} (structure de signature) / ${unites.candidatures} (structure de dépôt). `
-      + "La Suisse et le Royaume-Uni, exclus de certains appels, ont des taux faussés vers le bas.";
+    return [
+      `Taux de succès : ${unites.laureats} (structure de signature) / ${unites.candidatures} (structure de dépôt).`,
+      "La Suisse et le Royaume-Uni, exclus de certains appels, ont des taux faussés vers le bas.",
+    ];
   }
-  if (!vivier) return "";
-  return `${getCommentaireVivier(vivier, "chaque pays (structure de dépôt)")} `
-    + "À la différence de la part dans les candidatures, ce taux compare les pays à nombre de chercheurs égal. "
-    + "Pays comparés présents dans le vivier. La Suisse et le Royaume-Uni, exclus de certains appels, ont des taux faussés vers le bas.";
+  if (!vivier) return [];
+  return [
+    ...getCommentaireVivier(vivier, "chaque pays (structure de dépôt)"),
+    "À la différence de la part dans les candidatures, ce taux compare les pays à nombre de chercheurs égal.",
+    "Pays comparés présents dans le vivier. La Suisse et le Royaume-Uni, exclus de certains appels, ont des taux faussés vers le bas.",
+  ];
 }
 
 // Ce que les rubans affichent pour un indicateur : années, pays et géométrie (ceux du vivier pour le taux de candidature
@@ -159,11 +168,13 @@ export default function ErcRubans({ data, disciplineLabel, isError, isLoading, i
     title: { fr: titre, look: "h5" as const },
     comment: {
       fr: (
-        <>
-          {"Chaque ruban est un pays, classé chaque année d'appel de la plus forte à la plus faible valeur ; son épaisseur suit la valeur. "}
-          {getCommentaire(applied.indicateur, unites, vue.vivier)}
-          {vue.provisoires.length > 0 && ` * Appels ${vue.provisoires.join(", ")} provisoires : tous les résultats ne sont pas publiés.`}
-        </>
+        <Lignes
+          lignes={[
+            "Chaque ruban est un pays, classé chaque année d'appel de la plus forte à la plus faible valeur ; son épaisseur suit la valeur.",
+            ...getCommentaire(applied.indicateur, unites, vue.vivier),
+            vue.provisoires.length > 0 && `* Appels ${vue.provisoires.join(", ")} provisoires : tous les résultats ne sont pas publiés.`,
+          ]}
+        />
       ),
     },
     ...(lecture && { readingKey: { fr: <>{lecture}</> } }),

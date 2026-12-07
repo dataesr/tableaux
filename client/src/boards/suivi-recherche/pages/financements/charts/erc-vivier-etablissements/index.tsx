@@ -4,6 +4,7 @@ import ChartWrapper from "../../../../../../components/chart-wrapper/index.tsx";
 import type { ErcMeta, ErcVivierNuage, ErcVivierPoint } from "../../../../api/erc.ts";
 import LegendeTailles from "../../../../components/matrice/legende-tailles.tsx";
 import { LegendeEtablissements } from "../../../../components/matrice/legendes.tsx";
+import Lignes from "../../../../components/lignes.tsx";
 import { LibelleEtablissement } from "../../../../components/matrice/libelles.tsx";
 import { getNomCourt, getTexteComposantes } from "../../../../components/matrice/utils.tsx";
 import { getChartSources } from "../../../../components/sources.tsx";
@@ -60,6 +61,8 @@ export default function ErcVivierEtablissements({ data, disciplineLabel, entiteN
   const horsCadre = data.points.filter((p) => p.hors_cadre);
   const pointLu = data.points.find((p) => p.focus) ?? data.points[0];
   const { france } = data;
+  // Définition du taux sur la ligne de l'axe horizontal, vivier fixe et appels provisoires sur les lignes suivantes
+  const [definitionVivier, ...precisionsVivier] = getCommentaireVivier(data, "chaque établissement");
 
   const legend = (
     <div className="sr-matrice-legende">
@@ -76,18 +79,21 @@ export default function ErcVivierEtablissements({ data, disciplineLabel, entiteN
           title: { fr: titre, look: "h5" as const },
           comment: {
             fr: (
-              <>
-                {`Horizontal : ${getCommentaireVivier(data, "chaque établissement")} Échelle logarithmique. `}
-                {`Vertical : taux de succès, ${textes.unites.laureats} (structure de signature) / ${textes.unites.candidatures} (structure de dépôt), mêmes appels et mêmes panels. `}
-                {`Ligne verticale en tirets : médiane du groupe, ${formatValeurVivier(candidature.valeur)}${medianeX ? `, celle de ${nom(medianeX)}` : ""}. `}
-                {`Ligne horizontale : médiane du groupe, ${formatPart(succes.valeur)}${medianeY ? `, celle de ${nom(medianeY)} (${textes.calculSucces(medianeY.succes)})` : ""}. `}
-                {`France entière : ${formatValeurVivier(france.candidature.valeur)} candidatures par an pour 1\u00a0000 chercheurs, taux de succès ${formatPart(france.succes.valeur)} (${textes.calculSucces(france.succes)}). `}
-                {horsCadre.length > 0 && `Posés sur le bord du cadre, avec un triangle : taux de succès peu fiables et très éloignés des autres, ${horsCadre.map((p) => `${nom(p)} (${formatPart(p.succes.valeur)})`).join(", ")}. `}
-                {`Taille : ${textes.unites.laureats}. Bulles vides : ${textes.peuFiable}, position peu fiable. `}
-                {"Un chercheur ou une bourse comptent pour plusieurs établissements (UMR et tutelles) : les taux ne s'additionnent pas. "}
-                {getTexteComposantes(data.points, nom)}
-                {data.exclus.length > 0 && `${data.exclus.length} établissement(s) non représenté(s) : aucune candidature ou aucun chercheur dans le vivier.`}
-              </>
+              <Lignes
+                lignes={[
+                  `Horizontal : ${definitionVivier} Échelle logarithmique.`,
+                  ...precisionsVivier,
+                  `Vertical : taux de succès, ${textes.unites.laureats} (structure de signature) / ${textes.unites.candidatures} (structure de dépôt), mêmes appels et mêmes panels.`,
+                  `Ligne verticale en tirets : médiane du groupe, ${formatValeurVivier(candidature.valeur)}${medianeX ? `, celle de ${nom(medianeX)}` : ""}.`,
+                  `Ligne horizontale : médiane du groupe, ${formatPart(succes.valeur)}${medianeY ? `, celle de ${nom(medianeY)} (${textes.calculSucces(medianeY.succes)})` : ""}.`,
+                  `France entière : ${formatValeurVivier(france.candidature.valeur)} candidatures par an pour 1\u00a0000 chercheurs, taux de succès ${formatPart(france.succes.valeur)} (${textes.calculSucces(france.succes)}).`,
+                  horsCadre.length > 0 && `Posés sur le bord du cadre, avec un triangle : taux de succès peu fiables et très éloignés des autres, ${horsCadre.map((p) => `${nom(p)} (${formatPart(p.succes.valeur)})`).join(", ")}.`,
+                  `Taille : ${textes.unites.laureats}. Bulles vides : ${textes.peuFiable}, position peu fiable.`,
+                  "Un chercheur ou une bourse comptent pour plusieurs établissements (UMR et tutelles) : les taux ne s'additionnent pas.",
+                  getTexteComposantes(data.points, nom),
+                  data.exclus.length > 0 && `${data.exclus.length} établissement(s) non représenté(s) : aucune candidature ou aucun chercheur dans le vivier.`,
+                ]}
+              />
             ),
           },
           readingKey: { fr: <>{axes.lecture(pointLu, pointLu.nom)}</> },

@@ -44,7 +44,10 @@ function getSeries(annees: Annee[], etablissement: boolean): HighchartsInstance.
   ];
 }
 
-// Projets par année d'appel, ou part du total France de l'établissement (avec son calcul dans l'infobulle)
+// Projets par année d'appel, ou part du total France de l'établissement (avec son calcul dans l'infobulle).
+// Changer de vue met à jour le graphique sans le recréer : Highcharts garde toute option que la nouvelle vue ne redonne
+// pas. Les deux vues fixent donc les mêmes options d'axe et d'infobulle (graduations, décimales, infobulle partagée) :
+// sinon l'axe des projets reste en % après la vue part, et l'axe de la part n'a que 0 % et 100 %.
 function getOptions(annees: Annee[], vue: Vue, entiteNom: string, etablissement: boolean) {
   const xAxis = { categories: annees.map(categorie), title: { text: "Année de l'appel" } };
   const options: HighchartsInstance.Options = vue === "nombre"
@@ -52,7 +55,13 @@ function getOptions(annees: Annee[], vue: Vue, entiteNom: string, etablissement:
       chart: { height: 400 },
       legend: { enabled: etablissement },
       xAxis,
-      yAxis: { min: 0, allowDecimals: false, title: { text: "Projets financés" }, stackLabels: { enabled: false } },
+      yAxis: {
+        min: 0,
+        allowDecimals: false,
+        title: { text: "Projets financés" },
+        labels: { formatter: function () { return formatNombre(Number(this.value)); } },
+        stackLabels: { enabled: false },
+      },
       plotOptions: { column: { stacking: "normal" } },
       tooltip: {
         shared: true,
@@ -73,8 +82,14 @@ function getOptions(annees: Annee[], vue: Vue, entiteNom: string, etablissement:
       chart: { height: 400 },
       legend: { enabled: false },
       xAxis,
-      yAxis: { min: 0, title: { text: "Part des projets français" }, labels: { formatter: function () { return formatPart(Number(this.value)); } } },
+      yAxis: {
+        min: 0,
+        allowDecimals: true,
+        title: { text: "Part des projets français" },
+        labels: { formatter: function () { return formatPart(Number(this.value)); } },
+      },
       tooltip: {
+        shared: false,
         formatter: function () {
           const { texte } = (this as unknown as HighchartsInstance.Point).options.custom ?? {};
           return `<b>${this.key}</b><br/>${entiteNom} : <b>${texte}</b>`;

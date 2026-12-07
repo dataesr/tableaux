@@ -7,6 +7,7 @@ import { useErcEvolution } from "../../../../api/erc.ts";
 import type { ErcEvolution, ErcMeta, ErcOptions, VivierContexte } from "../../../../api/erc.ts";
 import type { Selection } from "../../../../api";
 import ChartBusy from "../../../../components/chart-busy/index.tsx";
+import Lignes from "../../../../components/lignes.tsx";
 import { getChartSources } from "../../../../components/sources.tsx";
 import { useRenderTransition } from "../../../../hooks/use-render-transition";
 import { UNITES } from "../../comptage.ts";
@@ -16,20 +17,28 @@ import getOptions from "./options.tsx";
 import { getIndicateurs, getLecture, getVue, renderDataTable } from "./utils.tsx";
 import type { IndicateurEvolution } from "./utils.tsx";
 
-function getCommentaire(indicateur: IndicateurEvolution, data: ErcEvolution, { candidatures, laureats }: Unites) {
+// Une ligne du commentaire par idée : ce que montre le graphique, ses références, ses réserves
+function getCommentaire(indicateur: IndicateurEvolution, data: ErcEvolution, { candidatures, laureats }: Unites): string[] {
   if (indicateur === "candidatures" || indicateur === "laureats") {
     const unite = indicateur === "candidatures" ? candidatures : laureats;
     const ensemble = data.ensemble === "france" ? `les ${unite} de la France` : `l'ensemble des ${unite} ERC`;
-    return `Nombre de ${unite} ERC de l'entité par année d'appel (axe de gauche, trait plein) et leur part dans ${ensemble} `
-      + "(axe de droite, tirets longs). Une part qui monte quand le nombre baisse signifie que l'entité recule moins que son ensemble.";
+    return [
+      `Nombre de ${unite} ERC de l'entité par année d'appel (axe de gauche, trait plein) et leur part dans ${ensemble} `
+        + "(axe de droite, tirets longs).",
+      "Une part qui monte quand le nombre baisse signifie que l'entité recule moins que son ensemble.",
+    ];
   }
   if (indicateur === "vivier") {
-    return `Candidatures ERC de l'année (bourses Starting, Consolidator, Advanced) pour 1 000 chercheurs du vivier, `
-      + `dans les mêmes disciplines. Références : la France (pour un établissement) et l'ensemble des pays comparés. `
-      + getTexteVivierFixe(data.vivier as VivierContexte);
+    return [
+      "Candidatures ERC de l'année (bourses Starting, Consolidator, Advanced) pour 1 000 chercheurs du vivier, dans les mêmes disciplines.",
+      "Références : la France (pour un établissement) et l'ensemble des pays comparés.",
+      getTexteVivierFixe(data.vivier as VivierContexte),
+    ];
   }
-  return `Taux de succès : ${laureats} (structure de signature) ÷ ${candidatures} (structure de dépôt), pour la même entité et les mêmes années. `
-    + `Références : ensemble des ${candidatures} ERC et, pour un établissement, la France.`;
+  return [
+    `Taux de succès : ${laureats} (structure de signature) ÷ ${candidatures} (structure de dépôt), pour la même entité et les mêmes années.`,
+    `Références : ensemble des ${candidatures} ERC et, pour un établissement, la France.`,
+  ];
 }
 
 type ErcEvolutionProps = {
@@ -73,11 +82,13 @@ export default function ErcEvolutionChart({ entiteNom, meta, options, selection,
     title: { fr: titre, look: "h5" as const },
     comment: {
       fr: (
-        <>
-          {getCommentaire(applied.indicateur, applied.data, unites)}
-          {vue.series.some(({ points }) => points.some(({ fiable }) => !fiable)) && ` Marqueurs évidés : ${vue.peuFiable}, valeur peu fiable.`}
-          {provisoires.length > 0 && ` Appels ${provisoires.join(", ")} provisoires (tirets) : tous les résultats ne sont pas publiés.`}
-        </>
+        <Lignes
+          lignes={[
+            ...getCommentaire(applied.indicateur, applied.data, unites),
+            vue.series.some(({ points }) => points.some(({ fiable }) => !fiable)) && `Marqueurs évidés : ${vue.peuFiable}, valeur peu fiable.`,
+            provisoires.length > 0 && `Appels ${provisoires.join(", ")} provisoires (tirets) : tous les résultats ne sont pas publiés.`,
+          ]}
+        />
       ),
     },
     ...(lecture && { readingKey: { fr: <>{lecture}</> } }),
