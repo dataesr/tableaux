@@ -4,7 +4,6 @@ import { mock, test } from "node:test";
 const annees = [2019, 2020, 2021, 2022];
 const meta = {
   source_scanr: { date_extraction: "2026-01-02" },
-  openalex: { snapshot: "2026-01-01" },
   controles: { familles_france_avec_date: 100 },
   methode: ["Les indicateurs sont provisoires."],
 };
@@ -17,42 +16,14 @@ const scienceRows = [
   { entite_id: "012345678", annee: 2020, cpc_code: "A61K", perimetre: "sous_classe_cpc", nb_familles: 30, nb_familles_avec_science: 9, nb_dois: 12, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
   { entite_id: "012345678", annee: 2021, cpc_code: "A61K", perimetre: "sous_classe_cpc", nb_familles: 10, nb_familles_avec_science: 1, nb_dois: 2, nb_familles_reference: 200, nb_familles_avec_science_reference: 40 },
 ];
-const details = [
-  ...[2019, 2020, 2021, 2022].map((annee) => ({
-    entite_id: "012345678",
-    annee,
-    annee_publication: annee,
-    discipline_code: "LS1",
-    nb_dois: 30,
-    nb_dois_oa: annee === 2020 ? 6 : 12,
-    reference_nb_total: 100,
-    reference_nb_oa: 40,
-  })),
-  {
-    entite_id: "012345678",
-    annee: 2020,
-    annee_publication: 2020,
-    discipline_code: "PE1",
-    nb_dois: 10,
-    nb_dois_oa: 8,
-    reference_nb_total: 100,
-    reference_nb_oa: 50,
-  },
-];
 const scienceQueries = [];
-const detailQueries = [];
 
 function matchesId(row, selector) {
   return typeof selector === "string" ? row.entite_id === selector : selector.$in.includes(row.entite_id);
 }
 
-function matchesDiscipline(row, selector) {
-  if (!selector) return true;
-  return typeof selector === "string" ? row.discipline_code === selector : selector.$regex.test(row.discipline_code);
-}
-
 function rowsFor(collection, filter) {
-  const rows = collection === "brevets_science" ? scienceRows : details;
+  const rows = scienceRows;
   const matchesEntity = (row, match) => matchesId(row, match.entite_id)
     && (typeof match.entite_type === "string"
       ? row.entite_type === match.entite_type
@@ -61,8 +32,7 @@ function rowsFor(collection, filter) {
     (filter.$or ? filter.$or.some((match) => matchesEntity(row, match)) : matchesEntity(row, filter))
     && (!filter.perimetre || row.perimetre === filter.perimetre)
     && (!filter.cpc_code || filter.cpc_code.$ne === null && row.cpc_code !== null)
-    && (!filter.annee || row.annee >= filter.annee.$gte && row.annee <= filter.annee.$lte)
-    && matchesDiscipline(row, filter.discipline_code));
+    && (!filter.annee || row.annee >= filter.annee.$gte && row.annee <= filter.annee.$lte));
 }
 
 const entiteRows = [
@@ -81,24 +51,6 @@ mock.module(new URL("../collections.js", import.meta.url), {
             scienceQueries.push({ ...filter, projection: options.projection });
             return { toArray: async () => rowsFor(name, filter) };
           },
-        };
-      }
-      if (name === "brevets_oa_detail") {
-        return {
-          find: (filter, options) => {
-            detailQueries.push({ ...filter, projection: options.projection });
-            return { toArray: async () => rowsFor(name, filter) };
-          },
-        };
-      }
-      if (name === "biblio_disciplines") {
-        return {
-          find: () => ({
-            toArray: async () => [
-              { discipline_code: "LS1", discipline_nom: "LS1 label", domaine_code: "LS", domaine_nom: "Sciences de la vie" },
-              { discipline_code: "PE1", discipline_nom: "PE1 label", domaine_code: "PE", domaine_nom: "Sciences physiques" },
-            ],
-          }),
         };
       }
       assert.equal(name, "entites");
@@ -127,7 +79,7 @@ test("les métadonnées dérivent les années provisoires et exposent seuils, m�
   const result = await request("/suivi-recherche/innovation/brevets/meta");
   assert.deepEqual(result.data.annees, annees);
   assert.deepEqual(result.data.annees_provisoires, [2021, 2022]);
-  assert.deepEqual(result.data.seuils, { familles: 20, dois: 20 });
+  assert.deepEqual(result.data.seuils, { familles: 20 });
   assert.equal(result.data.sources[0].libelle, "scanR — brevets (export dénormalisé)");
 });
 
@@ -138,19 +90,11 @@ test("les filtres de période invalides sont rejetés", async () => {
   );
 });
 
-test("le NOAI de la carte utilise la dernière année consolidée sans moyenner les années", async () => {
+test("les indicateurs agrègent les métriques science-brevet", async () => {
   const result = await request("/suivi-recherche/innovation/brevets/indicateurs", {
     ror_id: "012345678", year_min: "2019", year_max: "2022",
   });
-  assert.equal(result.data.annee_noai, 2020);
   assert.equal(result.data.disponible, true);
-  assert.equal(result.data.provisoire_noai, false);
-  assert.equal(result.data.noai.valeur, 0.8235294117647058);
-  assert.equal(result.data.noai.numerateur, 0.35);
-  assert.equal(result.data.noai.denominateur, 0.425);
-  assert.equal(result.data.taux_oa_noai.valeur, 0.35);
-  assert.equal(result.data.taux_oa_noai.numerateur, 14);
-  assert.equal(result.data.taux_oa_noai.denominateur, 40);
   assert.deepEqual(result.data.taux_science, { valeur: 0.3333333333333333, numerateur: 30, denominateur: 90 });
 });
 
@@ -171,19 +115,6 @@ test("les indicateurs distinguent une sélection sans données de brevet d'un z�
   }
 });
 
-test("le filtre discipline s'applique au NOAI et pas aux indicateurs de familles", async () => {
-  detailQueries.length = 0;
-  const result = await request("/suivi-recherche/innovation/brevets/indicateurs", {
-    ror_id: "012345678", year_min: "2020", year_max: "2020", discipline: "LS1",
-  });
-  assert.equal(detailQueries[0].discipline_code, "LS1");
-  assert.equal(result.data.filtre_discipline_applique, true);
-  assert.equal(result.data.nb_familles, 40);
-  assert.equal(result.data.taux_oa_noai.denominateur, 30);
-  assert.equal(result.data.noai.valeur, 0.5);
-  assert.equal(result.data.noai.denominateur, 0.4);
-});
-
 test("le profil CPC agrège les effectifs avant de calculer les taux et le RSI", async () => {
   const result = await request("/suivi-recherche/innovation/brevets/profil", {
     ror_id: "012345678", year_min: "2020", year_max: "2021",
@@ -191,8 +122,8 @@ test("le profil CPC agrège les effectifs avant de calculer les taux et le RSI",
   assert.equal(result.data.cpc[0].cpc_code, "A61K");
   assert.deepEqual(result.data.cpc[0].taux_science, { valeur: 0.25, numerateur: 10, denominateur: 40 });
   assert.equal(result.data.cpc[0].rsi.valeur, 1.25);
-  assert.equal(result.data.disciplines.length, 2);
-  assert.equal(result.data.domaines.length, 2);
+  assert.equal(result.data.disciplines, undefined);
+  assert.equal(result.data.domaines, undefined);
 });
 
 test("la matrice établissements conserve les identifiants pour calculer chaque point", async () => {
@@ -204,16 +135,16 @@ test("la matrice établissements conserve les identifiants pour calculer chaque 
   ]);
   assert.deepEqual(scienceQueries.at(-1).entite_id, { $in: ["012345678", "023456789"] });
   assert.equal(scienceQueries.at(-1).projection.entite_id, 1);
-  assert.equal(detailQueries.at(-1).projection.entite_id, 1);
+  await assert.rejects(
+    () => request("/suivi-recherche/innovation/brevets/etablissements", { indicateur: "obsolete" }),
+    /unsupported parameter/,
+  );
 });
 
 test("les vues de brevets sélectionnent les séries consolidées sans les additionner", async () => {
   const consolidatedScience = scienceRows.filter((row) => row.entite_id === "012345678")
     .map((row) => ({ ...row, entite_type: "etablissement_avec_composantes", nb_familles: row.nb_familles * 2 }));
-  const consolidatedDetails = details.filter((row) => row.entite_id === "012345678")
-    .map((row) => ({ ...row, entite_type: "etablissement_avec_composantes", nb_dois: row.nb_dois * 2, nb_dois_oa: row.nb_dois_oa * 2 }));
   scienceRows.push(...consolidatedScience);
-  details.push(...consolidatedDetails);
   try {
     const query = { ror_id: "012345678", year_min: "2020", year_max: "2021" };
     const base = "/suivi-recherche/innovation/brevets";
@@ -225,13 +156,11 @@ test("les vues de brevets sélectionnent les séries consolidées sans les addit
     assert.equal(evolution.data.annees[0].nb_familles, 80);
     const profil = await request(`${base}/profil`, { ...query, include_components: "true" });
     assert.equal(profil.data.cpc[0].nb_familles, 80);
-    assert.equal(profil.data.disciplines.find(({ discipline_code }) => discipline_code === "LS1").nb_dois, 120);
     const matrice = await request(`${base}/etablissements`, { ...query, include_components: "true" });
     assert.equal(matrice.data.points[0].avec_composantes, true);
     assert.equal(matrice.data.points[0].taille, 100);
     await assert.rejects(() => request(`${base}/indicateurs`, { include_components: "oui" }), /include_components/);
   } finally {
     scienceRows.splice(-consolidatedScience.length);
-    details.splice(-consolidatedDetails.length);
   }
 });

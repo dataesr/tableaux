@@ -13,9 +13,8 @@ export default function MethodeBrevets({ meta }: { meta: BrevetsMeta }) {
         {meta.methode.map((texte) => <li key={texte}>{texte}</li>)}
       </ul>
       <p>
-        Les seuils de fiabilité sont de {meta.seuils.familles} familles pour les indicateurs science–brevet
-        et de {meta.seuils.dois} DOI pour le NOAI. Les années provisoires sont les {meta.annees_provisoires.length}
-        {" "}années les plus récentes ; elles sont signalées dans les graphiques.
+        Le seuil de fiabilité est de {meta.seuils.familles} familles. Les années provisoires sont les
+        {" "}{meta.annees_provisoires.length} années les plus récentes ; elles sont signalées dans les graphiques.
       </p>
       {controles.length > 0 && (
         <>

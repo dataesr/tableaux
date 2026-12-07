@@ -68,11 +68,10 @@ export function getSourcesStartupsBpi(meta) {
   ];
 }
 
-// Brevets : export dénormalisé scanR, liens science et référence OA OpenAlex, rattachement Paysage / ROR
-export function getSourcesBrevets(meta) {
+// Brevets : export dénormalisé scanR, liens science et rattachement Paysage / ROR
+export function getSourcesBrevets() {
   return [
     { libelle: "scanR — brevets (export dénormalisé)", url: "https://scanr.enseignementsup-recherche.gouv.fr", date: null },
-    { libelle: "OpenAlex", url: "https://openalex.org", date: meta?.openalex?.snapshot ?? null },
     PAYSAGE,
     { libelle: "ROR", url: "https://ror.org", date: null },
   ];

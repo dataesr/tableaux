@@ -1,7 +1,6 @@
 import { Alert } from "@dataesr/dsfr-plus";
 
 import BrevetsCpcChart from "./charts/brevets-cpc/index.tsx";
-import BrevetsDisciplinesChart from "./charts/brevets-disciplines/index.tsx";
 import BrevetsEvolutionChart from "./charts/brevets-evolution/index.tsx";
 import BrevetsChiffresCles from "./components/brevets-chiffres-cles/index.tsx";
 import MethodeBrevets from "./components/methode-brevets/index.tsx";
@@ -17,13 +16,12 @@ export default function BrevetsProfil() {
     <>
       {(selection.disciplineCode || selection.domaineCode) && (
         <p className="fr-text--sm fr-text-mention--grey">
-          Le filtre ERC s’applique aux publications citées et au NOAI. Les familles et les sous-classes CPC de ce bloc sont calculées toutes disciplines.
+          Le filtre disciplinaire ne s’applique pas aux brevets. Les familles et les sous-classes CPC de ce bloc couvrent toutes les disciplines.
         </p>
       )}
       <BrevetsChiffresCles />
       <BrevetsEvolutionChart />
       <BrevetsCpcChart />
-      <BrevetsDisciplinesChart />
       <MethodeBrevets meta={brevetsMeta} />
     </>
   );

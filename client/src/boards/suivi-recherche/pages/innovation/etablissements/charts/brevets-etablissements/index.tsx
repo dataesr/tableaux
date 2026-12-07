@@ -1,6 +1,6 @@
-import { Alert, SegmentedControl, SegmentedElement, Select, SelectOption } from "@dataesr/dsfr-plus";
+import { Alert, Select, SelectOption } from "@dataesr/dsfr-plus";
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { createChartOptions } from "../../../../../../../components/chart-wrapper/default-options.ts";
 import ChartWrapper from "../../../../../../../components/chart-wrapper/index.tsx";
@@ -15,7 +15,6 @@ import { useRenderTransition } from "../../../../../hooks/use-render-transition"
 import { formatNombre, formatPart } from "../../../../../utils";
 import { useInnovation } from "../../../context.ts";
 
-type Indicateur = "taux_science" | "noai";
 type Point = NonNullable<ReturnType<typeof useBrevetsEtablissements>["data"]>["points"][number];
 type ExclusDetail = NonNullable<ReturnType<typeof useBrevetsEtablissements>["data"]>["exclus_details"][number];
 
@@ -27,7 +26,7 @@ function getOptions(data: NonNullable<ReturnType<typeof useBrevetsEtablissements
       type: "logarithmic",
       min: data.bornes.x[0] ?? 0.1,
       max: data.bornes.x[1] ?? undefined,
-      title: { text: data.indicateur === "noai" ? "NOAI, période d’arrivée" : "Taux de lien scientifique, période d’arrivée" },
+      title: { text: "Taux de lien scientifique, période d’arrivée" },
       plotLines: data.references.niveau.valeur === null
         ? []
         : [{ value: data.references.niveau.valeur, color: getCssColor("border-default-grey"), width: 2, zIndex: 3 }],
@@ -44,14 +43,8 @@ function getOptions(data: NonNullable<ReturnType<typeof useBrevetsEtablissements
       formatter: function () {
         const row = points.find(({ nom }) => nom === String(this.key));
         if (!row) return false;
-        const value = row.niveau.valeur === null
-          ? "indisponible"
-          : data.indicateur === "noai"
-            ? new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(row.niveau.valeur)
-            : formatPart(row.niveau.valeur);
-        const detail = data.indicateur === "noai"
-          ? `taux observé ${formatPart(row.niveau.numerateur)} / taux de référence ${formatPart(row.niveau.denominateur)}`
-          : `${formatNombre(row.niveau.numerateur)} familles avec lien / ${formatNombre(row.niveau.denominateur)} familles`;
+        const value = row.niveau.valeur === null ? "indisponible" : formatPart(row.niveau.valeur);
+        const detail = `${formatNombre(row.niveau.numerateur)} familles avec lien / ${formatNombre(row.niveau.denominateur)} familles`;
         return `<b>${row.nom}</b><br/>${row.avec_composantes ? "Avec ses établissements composantes · " : ""}${row.focus ? "Établissement sélectionné · " : ""}Niveau : ${value} (${detail})<br/>Évolution : ${row.dynamique === null ? "indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(row.dynamique)} %`}<br/>Effectif : ${formatNombre(row.taille)}<br/>${row.fiable ? "Fiable" : "Peu fiable : effectif inférieur au seuil."}`;
       },
     },
@@ -80,15 +73,12 @@ function getTexteExclus(exclus: ExclusDetail[]) {
   ].filter(Boolean).join(" ");
 }
 
-function formatNiveau(point: Point, indicateur: Indicateur) {
+function formatNiveau(point: Point) {
   if (point.niveau.valeur === null) return "Indisponible";
-  if (indicateur === "noai") {
-    return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(point.niveau.valeur)} (taux OA ${formatPart(point.niveau.numerateur)} / référence ${formatPart(point.niveau.denominateur)})`;
-  }
   return `${formatPart(point.niveau.valeur)} (${formatNombre(point.niveau.numerateur)} familles avec lien / ${formatNombre(point.niveau.denominateur)} familles)`;
 }
 
-function renderTable(points: Point[], caption: string, indicateur: Indicateur) {
+function renderTable(points: Point[], caption: string) {
   return (
     <TableauDonnees caption={caption}>
       <thead>
@@ -104,7 +94,7 @@ function renderTable(points: Point[], caption: string, indicateur: Indicateur) {
         {points.map((point) => (
           <tr key={point.entite_id}>
             <th scope="row">{point.nom}{point.avec_composantes ? " · avec ses établissements composantes" : ""}{point.focus ? " · sélection" : ""}</th>
-            <td>{formatNiveau(point, indicateur)}</td>
+            <td>{formatNiveau(point)}</td>
             <td>{point.dynamique === null ? "Indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(point.dynamique)} %`}</td>
             <td>{formatNombre(point.taille)}</td>
             <td>{point.fiable ? "Fiable" : "Peu fiable : effectif sous le seuil"}</td>
@@ -117,13 +107,11 @@ function renderTable(points: Point[], caption: string, indicateur: Indicateur) {
 
 export default function BrevetsEtablissementsChart() {
   const { entiteNom, selection } = useInnovation();
-  const [indicateur, setIndicateur] = useState<Indicateur>("taux_science");
   const [groupe, setGroupe] = useState<string>();
-  const controlId = useId();
-  const query = useBrevetsEtablissements(selection, indicateur, groupe);
+  const query = useBrevetsEtablissements(selection, groupe);
   const demande = useMemo(
-    () => (query.data ? { data: query.data, entiteNom, indicateur } : null),
-    [entiteNom, indicateur, query.data],
+    () => (query.data ? { data: query.data, entiteNom } : null),
+    [entiteNom, query.data],
   );
   const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
@@ -138,20 +126,14 @@ export default function BrevetsEtablissementsChart() {
   if (!applied.data.periodes) return <p>Choisissez une période couvrant au moins deux années pour comparer les établissements.</p>;
   if (!options) return <p>Aucun établissement avec des données comparables pour cette sélection.</p>;
 
-  const titre = `${applied.indicateur === "noai" ? "NOAI" : "Taux de lien scientifique"} par établissement · ${applied.data.groupe}`;
+  const titre = `Taux de lien scientifique par établissement · ${applied.data.groupe}`;
   const pointSelectionne = applied.data.points.find(({ focus }) => focus);
   const readingKey = pointSelectionne
-    ? `${pointSelectionne.nom}${pointSelectionne.avec_composantes ? " (avec ses établissements composantes)" : ""} : ${formatNiveau(pointSelectionne, applied.indicateur)}, évolution ${pointSelectionne.dynamique === null ? "indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(pointSelectionne.dynamique)} %`}.`
+    ? `${pointSelectionne.nom}${pointSelectionne.avec_composantes ? " (avec ses établissements composantes)" : ""} : ${formatNiveau(pointSelectionne)}, évolution ${pointSelectionne.dynamique === null ? "indisponible" : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(pointSelectionne.dynamique)} %`}.`
     : undefined;
 
   return (
     <ChartBusy busy={query.isPlaceholderData || busy}>
-      <div className="fr-mb-2w">
-        <SegmentedControl label="Indicateur comparé" name={controlId}>
-          <SegmentedElement checked={applied.indicateur === "taux_science"} label="Taux de lien scientifique" onClick={() => setIndicateur("taux_science")} value="taux_science" />
-          <SegmentedElement checked={applied.indicateur === "noai"} label="NOAI" onClick={() => setIndicateur("noai")} value="noai" />
-        </SegmentedControl>
-      </div>
       {applied.data.groupes.length > 0 && (
         <div className="fr-mb-2w">
           <Select label="Groupe d’établissements" onChange={(value) => setGroupe(String(value))} value={applied.data.groupe}>
@@ -172,7 +154,7 @@ export default function BrevetsEtablissementsChart() {
           sources: getChartSources(applied.data.sources),
         }}
         options={options}
-        renderData={() => renderTable(applied.data.points, titre, applied.indicateur)}
+        renderData={() => renderTable(applied.data.points, titre)}
       />
     </ChartBusy>
   );

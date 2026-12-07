@@ -8,16 +8,14 @@ const BASE_URL = `${VITE_APP_SERVER_URL}/suivi-recherche/innovation/brevets`;
 
 type Provenance = {
   source_scanr: string | null;
-  snapshot_openalex: string | null;
 };
 type Envelope<T> = { data: T; provenance: Provenance };
 export type BrevetsRatio = { denominateur: number; numerateur: number; valeur: number | null };
-export type BrevetsNoai = { denominateur: number; numerateur: number; valeur: number };
 
 export type BrevetsMeta = {
   annees: number[];
   annees_provisoires: number[];
-  seuils: { familles: number; dois: number };
+  seuils: { familles: number };
   controles: Record<string, number>;
   methode: string[];
   sources: SourceDonnees[];
@@ -37,12 +35,6 @@ export type BrevetsIndicateurs = {
   intensite_npr: BrevetsRatio;
   rsi: BrevetsRatio;
   fiable: boolean;
-  noai: BrevetsNoai | null;
-  annee_noai: number | null;
-  provisoire_noai: boolean;
-  fiable_noai: boolean;
-  taux_oa_noai: BrevetsRatio;
-  filtre_discipline_applique: boolean;
 };
 
 export type BrevetsEvolution = {
@@ -53,12 +45,8 @@ export type BrevetsEvolution = {
     nb_familles: number | null;
     nb_familles_avec_science: number | null;
     taux_science: BrevetsRatio | null;
-    noai: BrevetsNoai | null;
-    taux_oa: BrevetsRatio | null;
-    nb_dois: number;
     provisoire: boolean;
   }[];
-  filtre_discipline_applique: boolean;
   sources: SourceDonnees[];
 };
 
@@ -72,37 +60,10 @@ export type BrevetsCpc = {
   fiable: boolean;
 };
 
-export type BrevetsDiscipline = {
-  discipline_code: string;
-  discipline_nom: string;
-  domaine_code: string;
-  domaine_nom: string;
-  nb_dois: number;
-  nb_dois_oa: number;
-  noai: BrevetsNoai | null;
-  taux_oa: BrevetsRatio;
-  taux_reference: number | null;
-  fiable: boolean;
-};
-
-export type BrevetsDomaine = {
-  domaine_code: string;
-  domaine_nom: string;
-  nb_dois: number;
-  nb_dois_oa: number;
-  noai: BrevetsNoai | null;
-  taux_oa: BrevetsRatio;
-  taux_reference: number | null;
-  fiable: boolean;
-};
-
 export type BrevetsProfil = {
   entite_id: string;
   periode: [number, number] | null;
   cpc: BrevetsCpc[];
-  disciplines: BrevetsDiscipline[];
-  domaines: BrevetsDomaine[];
-  filtre_discipline_applique: boolean;
   sources: SourceDonnees[];
 };
 
@@ -112,7 +73,6 @@ export type BrevetsEtablissements = {
   groupe: string;
   groupe_selection: string | null;
   groupes: GroupeEtablissement[];
-  indicateur: "taux_science" | "noai";
   periode: [number, number] | null;
   periodes: { depart: [number, number]; arrivee: [number, number] } | null;
   points: {
@@ -170,8 +130,6 @@ function getParams(selection: Selection | null) {
   params.set("year_max", String(selection.anneeFin));
   if (selection.entiteId !== ENTITE_NATIONALE) params.set("ror_id", selection.entiteId);
   if (selection.avecComposantes) params.set("include_components", "true");
-  if (selection.disciplineCode) params.set("discipline", selection.disciplineCode);
-  if (selection.domaineCode) params.set("domaine", selection.domaineCode);
   return params;
 }
 
@@ -181,8 +139,6 @@ function getSelectionKey(selection: Selection | null) {
     selection?.avecComposantes ?? false,
     selection?.anneeDebut ?? null,
     selection?.anneeFin ?? null,
-    selection?.disciplineCode ?? null,
-    selection?.domaineCode ?? null,
   ];
 }
 
@@ -210,17 +166,12 @@ export const useBrevetsProfil = (selection: Selection | null) =>
     placeholderData: keepPreviousData,
   });
 
-export const useBrevetsEtablissements = (
-  selection: Selection | null,
-  indicateur: "taux_science" | "noai",
-  groupe?: string,
-) => {
+export const useBrevetsEtablissements = (selection: Selection | null, groupe?: string) => {
   const params = getParams(selection);
-  params.set("indicateur", indicateur);
   if (groupe) params.set("groupe", groupe);
   return useQuery({
     enabled: Boolean(selection),
-    queryKey: ["suivi-recherche", "innovation", "brevets", "etablissements", indicateur, groupe ?? null, ...getSelectionKey(selection)],
+    queryKey: ["suivi-recherche", "innovation", "brevets", "etablissements", groupe ?? null, ...getSelectionKey(selection)],
     queryFn: () => fetchData<BrevetsEtablissements>(`${BASE_URL}/etablissements?${params}`),
     placeholderData: keepPreviousData,
   });
