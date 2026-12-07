@@ -8,20 +8,28 @@
     "fr": "Positionnement global - Financements"
   },
   "comment-projects": {
-    "fr": "Ce graphique présente le positionnement {country} par rapport aux autres pays selon le nombre de participants. Seuls les 10 pays comptant le plus de participants dans les projets lauréats sont affichés ; si le pays sélectionné n'en fait pas partie, il est ajouté à la suite du classement.",
-    "en": "This chart shows the position of {country} relative to the other countries by number of participants. Only the 10 countries with the most participants in successful projects are displayed; if the selected country is not among them, it is added after the ranking."
+    "fr": "Ce graphique classe les pays selon le nombre de participants aux projets MSCA lauréats. Le pays sélectionné ({countryName}) est mis en évidence ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the number of participants in successful MSCA projects. The selected country ({countryName}) is highlighted; if it is not in the top 10, it is added in last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
   },
   "comment-funding": {
-    "fr": "Ce graphique présente le positionnement {country} par rapport aux autres pays en fonction des financements obtenus. Seuls les 10 premiers bénéficiaires sont affichés, le pays sélectionné étant ajouté en 10ème position s'il n'en fait pas partie.",
-    "en": "This chart shows the position of {country} relative to the other countries based on funding secured. Only the top 10 beneficiaries are displayed, with the selected country added in 10th position if it is not among them."
+    "fr": "Ce graphique classe les pays selon le montant des financements MSCA obtenus par les projets lauréats. Le pays sélectionné ({countryName}) est mis en évidence ; s'il ne figure pas dans le top 10, il est ajouté en dernière position. Les lignes indiquent la moyenne des 10 premiers pays et celle des {nbCountries} pays représentés.",
+    "en": "This chart ranks countries by the amount of MSCA funding secured by successful projects. The selected country ({countryName}) is highlighted; if it is not in the top 10, it is added in last position. The lines show the average of the top 10 countries and the average of all {nbCountries} countries represented."
   },
   "reading-key-projects": {
-    "fr": "Avec {firstValue} participants aux projets MSCA, {firstCountry} se place en première position des pays du classement, suivi par {secondCountry} avec {secondValue} participants.",
-    "en": "With {firstValue} participants in MSCA projects, {firstCountry} ranks first among the countries shown, followed by {secondCountry} with {secondValue} participants."
+    "fr": "Avec **{value}** participants aux projets MSCA lauréats, soit **{share}** du total, {country} se classe **{rank}** sur {nbCountries} pays.",
+    "en": "With **{value}** participants in successful MSCA projects, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries."
   },
   "reading-key-funding": {
-    "fr": "Avec {firstValue} de financements obtenus, {firstCountry} se place en première position des pays financés, suivi par {secondCountry} avec {secondValue}.",
-    "en": "With {firstValue} in funding secured, {firstCountry} ranks first among the funded countries, followed by {secondCountry} with {secondValue}."
+    "fr": "Avec **{value}** de financements MSCA obtenus, soit **{share}** du total, {country} se classe **{rank}** sur {nbCountries} pays.",
+    "en": "With **{value}** in MSCA funding secured, i.e. **{share}** of the total, {country} ranks **{rank}** out of {nbCountries} countries."
+  },
+  "reading-key-gap": {
+    "fr": "Le premier pays, {first}, atteint {firstValue} et la moyenne du top 10 s'établit à {avgTop10}.",
+    "en": "The leading country, {first}, reaches {firstValue} and the top 10 average stands at {avgTop10}."
+  },
+  "reading-key-leader": {
+    "fr": "Le deuxième pays, {second}, atteint {secondValue} et la moyenne du top 10 s'établit à {avgTop10}.",
+    "en": "The runner-up, {second}, reaches {secondValue} and the top 10 average stands at {avgTop10}."
   },
   "no-data": {
     "fr": "Aucune donnée disponible.",
@@ -40,8 +48,8 @@
     "en": "Country global positioning"
   },
   "main-title-with-country": {
-    "fr": "Place {country} dans les financements MSCA",
-    "en": "{country}'s position in MSCA funding"
+    "fr": "Positionnement global {country} sur les {metric} MSCA",
+    "en": "{country}'s global positioning on MSCA {metric}"
   },
   "projects": {
     "fr": "Participants",
@@ -57,7 +65,15 @@
   },
   "y-axis-funding": {
     "fr": "Financements (M€)",
-    "en": "Funding (M€)"
+    "en": "Funding (€M)"
+  },
+  "rank": {
+    "fr": "Rang",
+    "en": "Rank"
+  },
+  "country": {
+    "fr": "Pays",
+    "en": "Country"
   },
   "avg-top10": {
     "fr": "Moyenne top 10",

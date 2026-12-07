@@ -4,10 +4,14 @@ export interface EvolutionItem {
   call_year: string;
   destination_code: string;
   destination_name_en: string;
+  destination_sort?: string | number | null;
   total_funding_project: number;
   total_involved: number;
   // total_pi: number;
 }
+
+export type EvolutionMetric = "funding" | "participants";
+export type EvolutionRatio = { value: number; numerator: number; denominator: number };
 
 export interface EvolutionData {
   country: {

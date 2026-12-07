@@ -5,11 +5,14 @@ import { useSearchParams } from "react-router-dom";
 
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
-import { formatCurrency, formatNumber, formatToRates } from "../../../../../../utils/format";
+import { getI18nLabel } from "../../../../../../utils";
+import { formatNumberLang, formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import OptionsProjects from "./options";
 import OptionsFunding from "./options-funding";
 import { getData, MscaPanelChartItem } from "./query";
 import { getCountryAdjectives } from "../../../../../../components/country-selector/utils";
+import { EPChartsSources } from "../../../../config.js";
+import i18n from "./i18n.json";
 
 interface PanelChartProps {
   countryCode?: string;
@@ -24,32 +27,44 @@ function buildParams(countryCode?: string, callYear?: string): string {
   return parts.join("&");
 }
 
+// Remplace les placeholders {xxx} et met en gras les **xxx**
+function renderReadingKey(template: string, values: Record<string, string>) {
+  const text = template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "").replace(/\s+/g, " ");
+  return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))}</>;
+}
+
+// Adjectif du pays : m ou f, au pluriel seulement en français ("participants français", "propositions françaises")
+function getAdjPlural(countryCode: string | undefined, lang: "fr" | "en", gender: "m" | "f") {
+  if (!countryCode) return "";
+  const adj = getCountryAdjectives(countryCode, lang)[gender];
+  return lang === "fr" && !adj.endsWith("s") ? `${adj}s` : adj;
+}
+
 function renderDataTableProjects(data: MscaPanelChartItem[], currentLang: string) {
+  const lang: "fr" | "en" = currentLang === "en" ? "en" : "fr";
   const sortedData = [...data].filter((d) => d.panel_id).sort((a, b) => a.panel_id.localeCompare(b.panel_id));
   return (
     <table className="fr-table">
-      <caption>
-        {currentLang === "fr" ? "Nombre de projets par panel scientifique" : "Number of projects by scientific panel"}
-      </caption>
+      <caption>{getI18nLabel(i18n, "caption-projects", lang)}</caption>
       <thead>
         <tr>
-          <th>{currentLang === "fr" ? "Panel scientifique" : "Scientific panel"}</th>
-          <th>{currentLang === "fr" ? "Projets évalués" : "Evaluated"}</th>
-          <th>{currentLang === "fr" ? "Projets lauréats" : "Successful"}</th>
-          <th>{currentLang === "fr" ? "Taux de succès" : "Success rate"}</th>
+          <th>{getI18nLabel(i18n, "scientific-panel", lang)}</th>
+          <th>{getI18nLabel(i18n, "evaluated-projects", lang)}</th>
+          <th>{getI18nLabel(i18n, "successful-projects", lang)}</th>
+          <th>{getI18nLabel(i18n, "success-rate", lang)}</th>
         </tr>
       </thead>
       <tbody>
         {sortedData.map((item) => {
           const evaluated = item.evaluated?.total_projects || 0;
           const successful = item.successful?.total_projects || 0;
-          const successRate = evaluated > 0 ? successful / evaluated : 0;
+          const successRate = evaluated > 0 ? (successful / evaluated) * 100 : 0;
           return (
             <tr key={item.panel_id}>
               <td>{item.panel_name || item.panel_id}</td>
-              <td>{formatNumber(evaluated)}</td>
-              <td>{formatNumber(successful)}</td>
-              <td>{formatToRates(successRate)}</td>
+              <td>{formatNumberLang(evaluated, lang)}</td>
+              <td>{formatNumberLang(successful, lang)}</td>
+              <td>{formatToPercentLang(successRate, lang)}</td>
             </tr>
           );
         })}
@@ -59,29 +74,30 @@ function renderDataTableProjects(data: MscaPanelChartItem[], currentLang: string
 }
 
 function renderDataTableFunding(data: MscaPanelChartItem[], currentLang: string) {
+  const lang: "fr" | "en" = currentLang === "en" ? "en" : "fr";
   const sortedData = [...data].filter((d) => d.panel_id).sort((a, b) => a.panel_id.localeCompare(b.panel_id));
   return (
     <table className="fr-table">
-      <caption>{currentLang === "fr" ? "Financements par panel scientifique" : "Funding by scientific panel"}</caption>
+      <caption>{getI18nLabel(i18n, "caption-funding", lang)}</caption>
       <thead>
         <tr>
-          <th>{currentLang === "fr" ? "Panel scientifique" : "Scientific panel"}</th>
-          <th>{currentLang === "fr" ? "Financements demandés" : "Requested"}</th>
-          <th>{currentLang === "fr" ? "Financements obtenus" : "Secured"}</th>
-          <th>{currentLang === "fr" ? "Taux de succès" : "Success rate"}</th>
+          <th>{getI18nLabel(i18n, "scientific-panel", lang)}</th>
+          <th>{getI18nLabel(i18n, "requested-funding", lang)}</th>
+          <th>{getI18nLabel(i18n, "obtained-funding", lang)}</th>
+          <th>{getI18nLabel(i18n, "success-rate", lang)}</th>
         </tr>
       </thead>
       <tbody>
         {sortedData.map((item) => {
           const evaluated = item.evaluated?.total_funding_project || 0;
           const successful = item.successful?.total_funding_project || 0;
-          const successRate = evaluated > 0 ? successful / evaluated : 0;
+          const successRate = evaluated > 0 ? (successful / evaluated) * 100 : 0;
           return (
             <tr key={item.panel_id}>
               <td>{item.panel_name || item.panel_id}</td>
-              <td>{formatCurrency(evaluated)}</td>
-              <td>{formatCurrency(successful)}</td>
-              <td>{formatToRates(successRate)}</td>
+              <td>{formatToMillionsLang(evaluated, lang)}</td>
+              <td>{formatToMillionsLang(successful, lang)}</td>
+              <td>{formatToPercentLang(successRate, lang)}</td>
             </tr>
           );
         })}
@@ -99,52 +115,40 @@ function PanelChartProjects({ countryCode, callYear, currentLang = "fr" }: Panel
     enabled: params !== "",
   });
 
-  const countryAdj = getCountryAdjectives(countryCode, currentLang)
-  const adjFemPlural =
-    currentLang === "fr" && !countryAdj.f.endsWith("s") ? `${countryAdj.f}s` : countryAdj.f;
-
   if (isLoading || !data) return <DefaultSkeleton />;
 
   const options = OptionsProjects({ data, currentLang });
   if (!options) return null;
 
-  const readingChoice = data[0];
+  // Clé de lecture sur le premier panel du graph (tri par projets lauréats)
+  const readingChoice = [...data].filter((d) => d.panel_id).sort((a, b) => (b?.successful?.total_projects ?? 0) - (a?.successful?.total_projects ?? 0))[0];
   const countryEval = readingChoice?.evaluated?.total_projects ?? 0;
   const countrySucc = readingChoice?.successful?.total_projects ?? 0;
-  const successRate = countryEval > 0 ? countrySucc / countryEval : 0;
+  const successRate = countryEval > 0 ? (countrySucc / countryEval) * 100 : 0;
+
+  const readingKey = (lang: "fr" | "en") =>
+    renderReadingKey(i18n["readingKey-projects"][lang], {
+      name: readingChoice?.panel_name || readingChoice?.panel_id || "",
+      adj: getAdjPlural(countryCode, lang, "f"),
+      evaluated: formatNumberLang(countryEval, lang),
+      successful: formatNumberLang(countrySucc, lang),
+      rate: formatToPercentLang(successRate, lang),
+    });
 
   const configProjects = {
     id: "mscaPanelChartProjects",
     // idQuery: "mscaPanelChart",
     comment: {
-      fr: (
-        <>
-          Ce graphique présente le nombre de projets évalués et lauréats pour chaque panel scientifique, ainsi que le taux de succès i.e le nombre de projets lauréats sur le nombre projets évalués.
-        </>
-      ),
-      en: (
-        <>
-          This chart shows the number of evaluated and successful projects for each scientific panel and the success rate i.e. the ratio of successful projects to projects evaluated.
-        </>
-      ),
+      fr: <>{i18n["comment-projects"].fr}</>,
+      en: <>{i18n["comment-projects"].en}</>,
     },
     readingKey: {
-      fr: (
-        <>
-          En {readingChoice.panel_name}, sur {formatNumber(countryEval)} propositions {adjFemPlural} évaluées {formatNumber(countrySucc)} sont lauréates, soit un taux de succès de {formatToRates(successRate)}.
-        </>
-      ),
-      en: (
-        <>
-          In {readingChoice.panel_name}, of the {formatNumber(countryEval)} {adjFemPlural} proposals evaluated,{" "} {formatNumber(countrySucc)} were successful, a success rate of {formatToRates(successRate)}.
-        </>
-      ),
+      fr: readingKey("fr"),
+      en: readingKey("en"),
     },
+    sources: EPChartsSources,
     integrationURL: "/european-projects/components/pages/msca/charts/panel-chart",
-    title: {
-      en: "Number of projects by scientific panel",
-      fr: "Nombre de projets par panel scientifique",
-    }
+    title: i18n["title-projects"],
   };
 
   return (
@@ -168,50 +172,35 @@ function PanelChartFunding({ countryCode, callYear, currentLang = "fr" }: PanelC
   const options = OptionsFunding({ data, currentLang });
   if (!options) return null;
 
-  const countryAdj = getCountryAdjectives(countryCode, currentLang)
-  const adjMascPlural =
-    currentLang === "fr" && !countryAdj.m.endsWith("s") ? `${countryAdj.m}s` : countryAdj.m;
-
-
-  const readingChoice = data[0];
+  // Clé de lecture sur le premier panel du graph (tri par financements obtenus)
+  const readingChoice = [...data].filter((d) => d.panel_id).sort((a, b) => (b?.successful?.total_funding_project ?? 0) - (a?.successful?.total_funding_project ?? 0))[0];
   const countryEval = readingChoice?.evaluated?.total_funding_project ?? 0;
   const countrySucc = readingChoice?.successful?.total_funding_project ?? 0;
-  const successRate = countryEval > 0 ? countrySucc / countryEval : 0;
-   
+  const successRate = countryEval > 0 ? (countrySucc / countryEval) * 100 : 0;
+
+  const readingKey = (lang: "fr" | "en") =>
+    renderReadingKey(i18n["readingKey-funding"][lang], {
+      name: readingChoice?.panel_name || readingChoice?.panel_id || "",
+      adj: getAdjPlural(countryCode, lang, "m"),
+      requested: formatToMillionsLang(countryEval, lang),
+      secured: formatToMillionsLang(countrySucc, lang),
+      rate: formatToPercentLang(successRate, lang),
+    });
+
   const configFunding = {
     id: "mscaPanelChartFunding",
     // idQuery: "mscaPanelChart",
     comment: {
-      fr: (
-        <>
-          Ce graphique présente les financements demandés et obtenus pour chaque panel scientifique, ainsi que le taux de succès i.e le montant des financements obtenus sur le montant des financements demandés.
-        </>
-      ),
-      en: (
-        <>
-          This chart shows the funding requested and secured for each scientific panel and the funding success rate i.e. the ratio of funding secured to funding requested.
-        </>
-      ),
+      fr: <>{i18n["comment-funding"].fr}</>,
+      en: <>{i18n["comment-funding"].en}</>,
     },
     readingKey: {
-      fr: (
-        <>
-          En "{readingChoice.panel_name}", les participants {adjMascPlural} ont demandé {formatCurrency(countryEval)} et{" "}
-          obtenu {formatCurrency(countrySucc)} soit un taux de succès de {formatToRates(successRate)}.
-        </>
-      ),
-      en: (
-        <>
-          In "{readingChoice.panel_name}", {adjMascPlural} participants from the selected country requested {formatCurrency(countryEval)} and{" "}
-          secured {formatCurrency(countrySucc)}, a success rate of {formatToRates(successRate)}.
-        </>
-      ),
+      fr: readingKey("fr"),
+      en: readingKey("en"),
     },
+    sources: EPChartsSources,
     integrationURL: "/european-projects/components/pages/msca/charts/panel-chart-funding",
-    title: {
-      en: "Funding by scientific panel",
-      fr: "Financements par panel scientifique",
-    },
+    title: i18n["title-funding"],
   };
 
   return (
@@ -234,13 +223,13 @@ export default function PanelChart({ countryCode, callYear, currentLang: propLan
         <SegmentedControl className="fr-segmented--sm" name="msca-panel-chart-view-mode">
           <SegmentedElement
             checked={viewMode === "projects"}
-            label={currentLang === "fr" ? "Projets" : "Projects"}
+            label={getI18nLabel(i18n, "view-projects", currentLang)}
             onClick={() => setViewMode("projects")}
             value="projects"
           />
           <SegmentedElement
             checked={viewMode === "funding"}
-            label={currentLang === "fr" ? "Financements" : "Funding"}
+            label={getI18nLabel(i18n, "view-funding", currentLang)}
             onClick={() => setViewMode("funding")}
             value="funding"
           />

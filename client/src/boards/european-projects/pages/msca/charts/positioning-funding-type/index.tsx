@@ -1,16 +1,17 @@
-import { Col, Row, SegmentedControl, SegmentedElement, Select, SelectOption, Title } from "@dataesr/dsfr-plus";
+import { Col, Row, SegmentedControl, SegmentedElement, Title } from "@dataesr/dsfr-plus";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
 import { getI18nLabel } from "../../../../../../utils";
-import { formatCurrency, formatCurrencyEn, formatNumberLang } from "../../../../../../utils/format";
-import { getCountryNameWithArticle, getCountryNameWithDe } from "../../../../utils/country-mapping";
+import { fillPlaceholders, renderBold } from "../../../../utils/levelsGet";
 import i18n from "./i18n.json";
 import Options from "./options";
 import { getData } from "./query";
-import { FUNDING_TYPES, processData, renderDataTable, useGetParams, type FundingTypeCode } from "./utils";
+import type { ProcessedPositioningByFundingTypeData } from "./utils";
+import { getFundingTypes, getTextVars, processData, renderDataTable, useGetParams } from "./utils";
+import "./styles.scss";
 
 type MetricType = "projects" | "funding";
 
@@ -19,97 +20,70 @@ interface PositioningFundingTypeChartProps {
   currentLang?: string;
 }
 
-// calculation of each country’s rank for inclusion in the readingkey
-type RankedCountry = { code: string; name: string; value: number; isSelected: boolean };
-
-// replacement each {item} with the corresponding value in the 'values' object
-const withPlaceholders = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
-
-// Lowercases the article in mid-sentence (La France → la France),
-// without touching names that have no article (Madagascar, ...)
-const lowerArticle = (s: string) => s.replace(/^(Le |La |Les |L')/, (m) => m.toLowerCase());
-
-// formatting numerical values to display in readingkeys
-const formatReadingValue = (value: number, metric: MetricType, lang: "fr" | "en") => {
-  if (metric === "funding") return lang === "fr" ? formatCurrency(value) : formatCurrencyEn(value);
-  return formatNumberLang(value);
-};
-
-// Grouping all placeholders and collecting the measurements to be displayed
-const getPlaceholders = (
-  processedData: { countries: RankedCountry[]; selectedCountry?: { country_name_fr: string; country_name_en: string } | null },
-  countryCode: string | undefined,
-  metric: MetricType,
-  lang: string,
-  fundingType: FundingTypeCode,
-) => {
-  const l = lang as "fr" | "en";
-  const [first, second] = processedData.countries;
-  const selected = processedData.selectedCountry;
-  const selectedName = selected ? (l === "fr" ? selected.country_name_fr : selected.country_name_en) : "";
-  const code = countryCode ?? "";
-  const fundingTypeLabel = FUNDING_TYPES.find((t) => t.code === fundingType)?.label[l] ?? fundingType;
-
-  const withArticle = (c?: RankedCountry) => (c ? lowerArticle(getCountryNameWithArticle(c.code, l, c.name)) : "");
-  const valueOf = (c?: RankedCountry) => (c ? formatReadingValue(c.value, metric, l) : "");
-
-  return {
-    country: l === "fr" ? getCountryNameWithDe(code, selectedName) : getCountryNameWithArticle(code, "en", selectedName),
-    metric: getI18nLabel(i18n, metric, l).toLowerCase(),
-    firstCountry: withArticle(first),
-    firstValue: valueOf(first),
-    secondCountry: withArticle(second),
-    secondValue: valueOf(second),
-    fundingType: fundingTypeLabel,
+const getConfig = (metric: MetricType, processedData: ProcessedPositioningByFundingTypeData, countryCode: string) => {
+  const vars = {
+    fr: getTextVars(processedData, countryCode, "fr"),
+    en: getTextVars(processedData, countryCode, "en"),
   };
-};
 
-const getConfig = (metric: MetricType, values: Record<string, string>, lang: string) => {
-  const isProjects = metric === "projects";
-  const commentKey = isProjects ? "comment-projects" : "comment-funding";
-  const readingKeyKey = isProjects ? "reading-key-projects" : "reading-key-funding";
-  const text = (key: string, l: string) => withPlaceholders(getI18nLabel(i18n, key, l), values);
-  const title = text(isProjects ? "chart-title-projects" : "chart-title-funding", lang);
+  // Remplace les {placeholders} et met en gras les **xxx**
+  const text = (key: string, lang: "fr" | "en") => renderBold(fillPlaceholders(getI18nLabel(i18n, key, lang), vars[lang]));
+
+  // Clé de lecture : phrase sur le pays + phrase sur le premier du classement (ou le deuxième si le pays est premier)
+  const gapKey = processedData.selectedRank === 1 ? "reading-key-leader" : "reading-key-gap";
+  const readingKey = (lang: "fr" | "en") =>
+    processedData.selectedCountry ? (
+      <>
+        {text(`reading-key-${metric}`, lang)} {text(gapKey, lang)}
+      </>
+    ) : (
+      <></>
+    );
 
   return {
-    id: isProjects ? "mscaPositioningFundingTypeProjects" : "mscaPositioningFundingTypeFunding",
+    id: metric === "projects" ? "mscaPositioningFundingTypeProjects" : "mscaPositioningFundingTypeFunding",
     idQuery: "mscaPositioningFundingType",
-    title: { fr: title, en: title },
-    comment: { fr: <>{text(commentKey, "fr")}</>, en: <>{text(commentKey, "en")}</> },
-    readingKey: { fr: <>{text(readingKeyKey, "fr")}</>, en: <>{text(readingKeyKey, "en")}</> },
-    integrationURL: `/european-projects/components/pages/msca/charts/${isProjects ? "positioning-funding-type" : "positioning-funding-type-funding"}`,
+    title: {
+      fr: fillPlaceholders(getI18nLabel(i18n, `chart-title-${metric}`, "fr"), vars.fr),
+      en: fillPlaceholders(getI18nLabel(i18n, `chart-title-${metric}`, "en"), vars.en),
+    },
+    comment: {
+      fr: text(`comment-${metric}`, "fr"),
+      en: text(`comment-${metric}`, "en"),
+    },
+    readingKey: {
+      fr: readingKey("fr"),
+      en: readingKey("en"),
+    },
+    integrationURL: `/european-projects/components/pages/msca/charts/${metric === "projects" ? "positioning-funding-type" : "positioning-funding-type-funding"}`,
   };
 };
 
 export default function PositioningFundingTypeChart({ countryCode: propCountryCode, currentLang: propLang }: PositioningFundingTypeChartProps) {
   const [metric, setMetric] = useState<MetricType>("funding");
-  const [fundingType, setFundingType] = useState<FundingTypeCode>(FUNDING_TYPES[0].code);
+  const [fundingType, setFundingType] = useState<string>("");
 
   const { params, currentLang: urlLang, countryCode: urlCountryCode } = useGetParams();
   const currentLang = propLang || urlLang;
   const countryCode = propCountryCode || urlCountryCode;
 
+  // Toutes les destinations sont renvoyées par la route : le type de financement est choisi côté front
   const { data, isLoading } = useQuery({
-    queryKey: ["mscaPositioningFundingType", params, fundingType],
-    queryFn: () => getData(`${params}&funding_type=${fundingType}`),
+    queryKey: ["mscaPositioningFundingType", params],
+    queryFn: () => getData(params),
     enabled: params !== "",
   });
 
   if (isLoading || !data) return <DefaultSkeleton />;
 
-  const processedData = processData(data, countryCode, currentLang, metric, fundingType);
+  // Liste du menu et libellés tirés des données (destination_code, destination_name_en)
+  const fundingTypes = getFundingTypes(data);
+  const selectedFundingType = fundingType || fundingTypes[0]?.code || "";
 
-  if (processedData.countries.length === 0) {
-    return (
-      <div className="fr-alert fr-alert--info">
-        <p>{getI18nLabel(i18n, "no-data", currentLang)}</p>
-      </div>
-    );
-  }
+  const processedData = processData(data, countryCode, currentLang, metric, selectedFundingType);
 
   const options = Options({ processedData, currentLang });
-  const values = getPlaceholders(processedData, countryCode, metric, currentLang, fundingType);
-  const config = getConfig(metric, values, currentLang);
+  const config = getConfig(metric, processedData, countryCode);
 
   return (
     <>
@@ -120,24 +94,37 @@ export default function PositioningFundingTypeChart({ countryCode: propCountryCo
           </Title>
         </Col>
       </Row>
-      <Row className="fr-pb-1w">
-        <Col xs={12} md={4}>
-          <Select label={getI18nLabel(i18n, "funding-type", currentLang)} selectedKey={fundingType} onChange={(key) => setFundingType(key as FundingTypeCode)}>
-            {FUNDING_TYPES.map((type) => (
-              <SelectOption key={type.code}>{type.label[currentLang]}</SelectOption>
-            ))}
-          </Select>
-        </Col>
-        <Col className="text-right">
+      <div className="positioning-funding-type-chart__controls">
+        <div className="select-wrapper">
+          <div className="fr-select-group">
+            <label className="fr-label" htmlFor="funding-type-select">
+              {getI18nLabel(i18n, "funding-type", currentLang)}
+            </label>
+            <select className="fr-select" id="funding-type-select" value={selectedFundingType} onChange={(e) => setFundingType(e.target.value)}>
+              {fundingTypes.map((type) => (
+                <option key={type.code} value={type.code}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="segmented-wrapper">
           <SegmentedControl className="fr-segmented--sm" name="positioning-funding-type-metric" label={getI18nLabel(i18n, "display-type", currentLang)}>
             <SegmentedElement checked={metric === "projects"} label={getI18nLabel(i18n, "projects", currentLang)} onClick={() => setMetric("projects")} value="projects" />
             <SegmentedElement checked={metric === "funding"} label={getI18nLabel(i18n, "funding", currentLang)} onClick={() => setMetric("funding")} value="funding" />
           </SegmentedControl>
-        </Col>
-      </Row>
-      <Row className="chart-container chart-container--default">
-        <ChartWrapper config={config} options={options} renderData={() => renderDataTable(processedData, currentLang)} />
-      </Row>
+        </div>
+      </div>
+      {processedData.countries.length === 0 ? (
+        <div className="fr-alert fr-alert--info">
+          <p>{getI18nLabel(i18n, "no-data", currentLang)}</p>
+        </div>
+      ) : (
+        <Row className="chart-container chart-container--default">
+          <ChartWrapper config={config} options={options} renderData={() => renderDataTable(processedData, currentLang)} />
+        </Row>
+      )}
     </>
   );
 }

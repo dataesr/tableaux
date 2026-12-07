@@ -1,0 +1,78 @@
+{
+  "title-projects": {
+    "fr": "Nombre de projets évalués et lauréats par panel scientifique",
+    "en": "Number of evaluated and successful projects by scientific panel"
+  },
+  "title-funding": {
+    "fr": "Financements demandés et obtenus et des taux de succès par panel scientifique",
+    "en": "Funding requested and secured and success rates by scientific panel"
+  },
+  "comment-projects": {
+    "fr": "Ce graphique présente le nombre de projets évalués et lauréats pour chaque panel scientifique, ainsi que le taux de succès, soit le nombre de projets lauréats sur le nombre de projets évalués.",
+    "en": "This chart shows the number of evaluated and successful projects for each scientific panel and the success rate, i.e. the ratio of successful projects to evaluated projects."
+  },
+  "comment-funding": {
+    "fr": "Ce graphique présente les financements demandés et obtenus pour chaque panel scientifique, ainsi que le taux de succès, soit le montant des financements obtenus sur le montant des financements demandés.",
+    "en": "This chart shows the funding requested and secured for each scientific panel and the funding success rate, i.e. the ratio of funding secured to funding requested."
+  },
+  "readingKey-projects": {
+    "fr": "En **{name}**, sur les **{evaluated}** propositions {adj} évaluées, **{successful}** ont été lauréates, soit un taux de succès de **{rate}**.",
+    "en": "In **{name}**, of the **{evaluated}** {adj} proposals evaluated, **{successful}** were successful, a success rate of **{rate}**."
+  },
+  "readingKey-funding": {
+    "fr": "En **{name}**, les participants {adj} ont demandé **{requested}** et obtenu **{secured}**, soit un taux de succès de **{rate}**.",
+    "en": "In **{name}**, {adj} participants requested **{requested}** and secured **{secured}**, a funding success rate of **{rate}**."
+  },
+  "caption-projects": {
+    "fr": "Nombre de projets par panel scientifique",
+    "en": "Number of projects by scientific panel"
+  },
+  "caption-funding": {
+    "fr": "Financements par panel scientifique",
+    "en": "Funding by scientific panel"
+  },
+  "scientific-panel": {
+    "fr": "Panel scientifique",
+    "en": "Scientific panel"
+  },
+  "evaluated-projects": {
+    "fr": "Projets évalués",
+    "en": "Evaluated projects"
+  },
+  "successful-projects": {
+    "fr": "Projets lauréats",
+    "en": "Successful projects"
+  },
+  "requested-funding": {
+    "fr": "Financements demandés",
+    "en": "Requested funding"
+  },
+  "obtained-funding": {
+    "fr": "Financements obtenus",
+    "en": "Secured funding"
+  },
+  "success-rate": {
+    "fr": "Taux de succès",
+    "en": "Success rate"
+  },
+  "projects-axis": {
+    "fr": "Nombre de projets",
+    "en": "Number of projects"
+  },
+  "funding-axis": {
+    "fr": "Financements (M€)",
+    "en": "Funding (€M)"
+  },
+  "success-rate-axis": {
+    "fr": "Taux de succès (%)",
+    "en": "Success rate (%)"
+  },
+  "view-projects": {
+    "fr": "Projets",
+    "en": "Projects"
+  },
+  "view-funding": {
+    "fr": "Financements",
+    "en": "Funding"
+  }
+}

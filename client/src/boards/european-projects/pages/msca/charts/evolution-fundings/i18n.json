@@ -1,0 +1,57 @@
+{
+  "indicator": { "fr": "Choix de l'indicateur", "en": "Indicator" },
+  "metric-funding": { "fr": "Financements", "en": "Funding" },
+  "metric-participants": { "fr": "Participants", "en": "Participants" },
+  "metric-funding-text": { "fr": "financements", "en": "funding" },
+  "metric-participants-text": { "fr": "participants", "en": "participants" },
+  "title-weight": {
+    "fr": "Poids des projets lauréats {adj} depuis {yearStart} - {metricLabel}",
+    "en": "Share of successful {adj} projects since {yearStart} - {metricLabel}"
+  },
+  "title-successRate": {
+    "fr": "Taux de succès des projets {adj} depuis {yearStart} - {metricLabel}",
+    "en": "Success rate of {adj} projects since {yearStart} - {metricLabel}"
+  },
+  "comment-weight": {
+    "fr": "Ce graphique présente l'évolution de la part des {metric} des projets lauréats européens revenant aux projets {adj}, par type de financement MSCA.",
+    "en": "This chart shows the trend in the share of {metric} of all successful European projects going to {adj} projects, by MSCA type of action."
+  },
+  "comment-successRate": {
+    "fr": "Ce graphique présente l'évolution du taux de succès {adjSing} en {metric}, c'est-à-dire le rapport entre les {metric} des projets {adj} lauréats et ceux des projets {adj} évalués, par type de financement MSCA.",
+    "en": "This chart shows the trend in the {adjSing} success rate in terms of {metric}, i.e. the ratio of {metric} in successful {adj} projects to {metric} in evaluated {adj} projects, by MSCA type of action."
+  },
+  "readingKey-weight": {
+    "fr": "En {year}, les projets lauréats {adj} en **{destination}** représentent **{value}** des {metric} des projets lauréats européens ({numerator} sur {denominator}).",
+    "en": "In {year}, successful {adj} projects in **{destination}** account for **{value}** of the {metric} of all successful European projects ({numerator} out of {denominator})."
+  },
+  "readingKey-successRate": {
+    "fr": "En {year}, en **{destination}**, le taux de succès {adjSing} en {metric} est de **{value}** ({numerator} pour les projets lauréats, {denominator} pour les projets évalués).",
+    "en": "In {year}, for **{destination}**, the {adjSing} success rate in terms of {metric} is **{value}** ({numerator} for successful projects, {denominator} for evaluated projects)."
+  },
+  "readingKey-weight-evolution": {
+    "fr": "Pour les **{destination}**, la part des {metric} des projets lauréats européens revenant aux projets {adj} passe de **{valueStart}** en {yearStart} à **{value}** en {year} ({numerator} sur {denominator}), {trend}.",
+    "en": "For **{destination}**, the share of {metric} of all successful European projects going to {adj} projects goes from **{valueStart}** in {yearStart} to **{value}** in {year} ({numerator} out of {denominator}), {trend}."
+  },
+  "readingKey-successRate-evolution": {
+    "fr": "Pour les **{destination}**, le taux de succès {adjSing} en {metric} passe de **{valueStart}** en {yearStart} à **{value}** en {year} ({numerator} pour les projets lauréats, {denominator} pour les projets évalués), {trend}.",
+    "en": "For **{destination}**, the {adjSing} success rate in terms of {metric} goes from **{valueStart}** in {yearStart} to **{value}** in {year} ({numerator} for successful projects, {denominator} for evaluated projects), {trend}."
+  },
+  "trend-up": {
+    "fr": "soit une hausse de **{diff} points**",
+    "en": "an increase of **{diff} percentage points**"
+  },
+  "trend-down": {
+    "fr": "soit une baisse de **{diff} points**",
+    "en": "a decrease of **{diff} percentage points**"
+  },
+  "trend-stable": { "fr": "soit un niveau stable", "en": "a stable level" },
+  "year": { "fr": "Année", "en": "Year" },
+  "caption-weight": {
+    "fr": "Poids des projets lauréats (%)",
+    "en": "Share of successful projects (%)"
+  },
+  "caption-successRate": {
+    "fr": "Taux de succès (%)",
+    "en": "Success rate (%)"
+  }
+}

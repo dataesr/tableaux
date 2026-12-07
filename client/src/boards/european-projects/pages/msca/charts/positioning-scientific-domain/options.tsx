@@ -17,7 +17,7 @@ export default function Options({ processedData, currentLang = "fr" }: OptionsPa
   const yAxisLabel =
     processedData.metric === "projects" ? getI18nLabel(i18n, "y-axis-projects", currentLang) : getI18nLabel(i18n, "y-axis-funding", currentLang);
 
-  const colors = getChartColors(processedData.domain);
+  const colors = getChartColors();
 
   const categories = processedData.countries.map((c) => c.name);
   const dataPoints = processedData.countries.map((c) => ({

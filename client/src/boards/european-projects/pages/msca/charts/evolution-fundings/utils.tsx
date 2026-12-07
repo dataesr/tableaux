@@ -1,7 +1,10 @@
 import { useSearchParams } from "react-router-dom";
+import { getI18nLabel } from "../../../../../../utils";
 import { getCssColor } from "../../../../../../utils/colors";
+import { formatNumberLang, formatToMillionsLang } from "../../../../../../utils/format";
 import { isEjoParam } from "../../../../utils/params";
-import type { EvolutionData, EvolutionItem } from "./query";
+import type { EvolutionData, EvolutionItem, EvolutionMetric, EvolutionRatio } from "./query";
+import i18n from "./i18n.json";
 
 export function useGetParams() {
   const [searchParams] = useSearchParams();
@@ -18,34 +21,30 @@ export function useGetParams() {
     params.push(isEjoParam());
   }
 
-  return { params: params.join("&"), currentLang };
+  return { params: params.join("&"), currentLang, countryCode };
 }
 
-// Labels des types de financement
-export const DESTINATION_LABELS: Record<string, { fr: string; en: string }> = {
-  COFUND: {
-    fr: "Co-funding of regional, national and international programmes",
-    en: "Co-funding of regional, national and international programmes",
-  },
-  DN: { fr: "Doctoral Networks", en: "Doctoral Networks" },
-  PF: { fr: "Postdoctoral Fellowships", en: "Postdoctoral Fellowships" },
-  SE: { fr: "Staff Exchanges", en: "Staff Exchanges" },
-  CITIZENS: { fr: "European Researchers' Night", en: "European Researchers' Night" },
-};
+// M€ pour les financements, effectif sinon
+export function formatMetricValue(value: number, metric: EvolutionMetric, lang: "fr" | "en") {
+  return metric === "funding" ? formatToMillionsLang(value, lang) : formatNumberLang(value, lang);
+}
 
 export interface ProcessedEvolutionData {
   years: string[];
-  weightSeries: { name: string; color: string; data: (number | null)[] }[];
-  successRateSeries: { name: string; color: string; data: (number | null)[] }[];
+  weightSeries: { name: string; color: string; data: (number | null)[]; ratios: (EvolutionRatio | null)[] }[];
+  successRateSeries: { name: string; color: string; data: (number | null)[]; ratios: (EvolutionRatio | null)[] }[];
 }
 
 /**
  * Calcule le poids des projets et le taux de succès
  */
-export function processEvolutionData(data: EvolutionData, currentLang: string = "fr"): ProcessedEvolutionData {
+export function processEvolutionData(data: EvolutionData, metric: EvolutionMetric = "funding"): ProcessedEvolutionData {
   if (!data || !data.country || !data.total) {
     return { years: [], weightSeries: [], successRateSeries: [] };
   }
+
+  // Valeur selon l'indicateur
+  const getValue = (item: EvolutionItem) => (metric === "funding" ? item.total_funding_project : item.total_involved);
 
   // Récupérer toutes les années uniques triées
   const allYears = new Set<string>();
@@ -54,10 +53,17 @@ export function processEvolutionData(data: EvolutionData, currentLang: string = 
   });
   const years = Array.from(allYears).sort();
 
-  // Récupérer tous les types de financement
-  const destinations = new Set<string>();
-  data.country.successful.forEach((item) => destinations.add(item.destination_code));
-  data.total.successful.forEach((item) => destinations.add(item.destination_code));
+  // Libellé (destination_name_en, non traduit) et tri (premier destination_sort renseigné) de chaque type de financement
+  const destinationMap = new Map<string, { name: string; sort: string | number | null | undefined }>();
+  [...data.country.successful, ...data.total.successful].forEach((item) => {
+    const existing = destinationMap.get(item.destination_code);
+    if (!existing) destinationMap.set(item.destination_code, { name: item.destination_name_en || item.destination_code, sort: item.destination_sort });
+    else if (existing.sort == null && item.destination_sort != null) existing.sort = item.destination_sort;
+  });
+  // Les types sans tri passent à la fin
+  const destinations = Array.from(destinationMap.keys()).sort((a, b) =>
+    String(destinationMap.get(a)?.sort ?? "~").localeCompare(String(destinationMap.get(b)?.sort ?? "~"), undefined, { numeric: true }),
+  );
 
   // Créer des maps pour accès rapide
   const createDataMap = (items: EvolutionItem[]) => {
@@ -72,53 +78,34 @@ export function processEvolutionData(data: EvolutionData, currentLang: string = 
   const countryEvaluatedMap = createDataMap(data.country.evaluated);
   const totalSuccessfulMap = createDataMap(data.total.successful);
 
-  // Créer les séries pour le poids des projets
-  const weightSeries = Array.from(destinations)
-    .sort()
-    .map((destCode) => {
-      const seriesData = years.map((year) => {
-        const countryItem = countrySuccessfulMap.get(`${year}-${destCode}`);
-        const totalItem = totalSuccessfulMap.get(`${year}-${destCode}`);
+  // Rapport numérateur / dénominateur en %, arrondi à 1 décimale
+  const getRatio = (numeratorItem?: EvolutionItem, denominatorItem?: EvolutionItem): EvolutionRatio | null => {
+    if (!numeratorItem || !denominatorItem || getValue(denominatorItem) === 0) return null;
+    const numerator = getValue(numeratorItem);
+    const denominator = getValue(denominatorItem);
+    return { value: Math.round((numerator / denominator) * 1000) / 10, numerator, denominator };
+  };
 
-        if (!countryItem || !totalItem || totalItem.total_funding_project === 0) {
-          return null;
-        }
+  const buildSeries = (getItems: (year: string, destCode: string) => [EvolutionItem | undefined, EvolutionItem | undefined]) =>
+    destinations
+      .map((destCode) => {
+        const ratios = years.map((year) => getRatio(...getItems(year, destCode)));
 
-        // Poids = (total_funding_project pays / total_funding_project total) * 100
-        const weight = (countryItem.total_funding_project / totalItem.total_funding_project) * 100;
-        return Math.round(weight * 10) / 10; // Arrondi à 1 décimale
-      });
+        return {
+          name: destinationMap.get(destCode)?.name || destCode,
+          color: getCssColor(`msca-destination-${destCode.toLowerCase()}-color`),
+          data: ratios.map((ratio) => (ratio ? ratio.value : null)),
+          ratios,
+        };
+      })
+      // Retirer les types de financement sans aucune valeur pour le pays
+      .filter((serie) => serie.data.some((point) => point !== null));
 
-      return {
-        name: DESTINATION_LABELS[destCode]?.[currentLang] || destCode,
-        color: getCssColor(`msca-destination-${destCode.toLowerCase()}-color`),
-        data: seriesData,
-      };
-    });
+  // Poids = pays lauréat / total européen lauréat
+  const weightSeries = buildSeries((year, destCode) => [countrySuccessfulMap.get(`${year}-${destCode}`), totalSuccessfulMap.get(`${year}-${destCode}`)]);
 
-  // Créer les séries pour le taux de succès
-  const successRateSeries = Array.from(destinations)
-    .sort()
-    .map((destCode) => {
-      const seriesData = years.map((year) => {
-        const countrySuccessful = countrySuccessfulMap.get(`${year}-${destCode}`);
-        const countryEvaluated = countryEvaluatedMap.get(`${year}-${destCode}`);
-
-        if (!countrySuccessful || !countryEvaluated || countryEvaluated.total_funding_project === 0) {
-          return null;
-        }
-
-        // Taux de succès = (total_funding_project lauréats / total_funding_project évalués) * 100
-        const successRate = (countrySuccessful.total_funding_project / countryEvaluated.total_funding_project) * 100;
-        return Math.round(successRate * 10) / 10; // Arrondi à 1 décimale
-      });
-
-      return {
-        name: DESTINATION_LABELS[destCode]?.[currentLang] || destCode,
-        color: getCssColor(`msca-destination-${destCode.toLowerCase()}-color`),
-        data: seriesData,
-      };
-    });
+  // Taux de succès = pays lauréat / pays évalué
+  const successRateSeries = buildSeries((year, destCode) => [countrySuccessfulMap.get(`${year}-${destCode}`), countryEvaluatedMap.get(`${year}-${destCode}`)]);
 
   return { years, weightSeries, successRateSeries };
 }
@@ -131,19 +118,12 @@ export function renderDataTable(processedData: ProcessedEvolutionData, chartType
 
   const series = chartType === "weight" ? processedData.weightSeries : processedData.successRateSeries;
 
-  const labels = {
-    caption: chartType === "weight" ? (currentLang === "fr" ? "Poids des projets lauréats" : "Share of successful projects") : currentLang === "fr" ? "Taux de succès" : "Success rate",
-    year: currentLang === "fr" ? "Année" : "Year",
-    type: currentLang === "fr" ? "Type de financement" : "Funding type",
-    value: chartType === "weight" ? (currentLang === "fr" ? "Poids (%)" : "Share (%)") : currentLang === "fr" ? "Taux (%)" : "Rate (%)",
-  };
-
   return (
     <table className="fr-table">
-      <caption>{labels.caption}</caption>
+      <caption>{getI18nLabel(i18n, `caption-${chartType}`, currentLang)}</caption>
       <thead>
         <tr>
-          <th scope="col">{labels.year}</th>
+          <th scope="col">{getI18nLabel(i18n, "year", currentLang)}</th>
           {series.map((s) => (
             <th key={s.name} scope="col">
               {s.name}

@@ -1,38 +1,43 @@
 import { Col, Row } from "@dataesr/dsfr-plus";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
+import { useSearchParams } from "react-router-dom";
 
-import { formatCurrency, formatNumber, formatToRates } from "../../../../../utils/format";
+import { getI18nLabel } from "../../../../../utils";
+import { formatNumberLang, formatToMillionsLang, formatToPercentLang } from "../../../../../utils/format";
+import { getCountryAdjectives } from "../../../../../components/country-selector/utils";
 import { getMscaSynthesis, MscaSynthesisResponse } from "../../../api/msca";
 import { getCountryNameWithDe } from "../../../utils/country-mapping";
+import { fillPlaceholders } from "../../../utils/levelsGet";
+import i18n from "./i18n.json";
 
 import "./styles.scss";
-
-interface CountryAdjectives {
-  m: string;
-  f: string;
-}
 
 interface MscaSynthesisCardsProps {
   countryCode?: string;
   callYear?: string;
-  countryAdj?: CountryAdjectives;
 }
 
-export default function MscaSynthesisCards({
-  countryCode = "FRA",
-  callYear,
-  countryAdj = { m: "français", f: "française" },
-}: MscaSynthesisCardsProps) {
+export default function MscaSynthesisCards({ countryCode = "FRA", callYear }: MscaSynthesisCardsProps) {
+  const [searchParams] = useSearchParams();
+  const lang: "fr" | "en" = searchParams.get("language") === "en" ? "en" : "fr";
+
   const { data, isLoading } = useQuery<MscaSynthesisResponse>({
     queryKey: ["msca-synthesis", countryCode, callYear],
     queryFn: () => getMscaSynthesis({ country_code: countryCode, call_year: callYear }),
   });
 
-  const adjFemPlural = countryAdj.f.endsWith("s") ? countryAdj.f : `${countryAdj.f}s`;
-  const adjMascPlural = countryAdj.m.endsWith("s") ? countryAdj.m : `${countryAdj.m}s`;
+  // Adjectifs du pays : m ou f, au pluriel seulement en français
+  const countryAdj = getCountryAdjectives(countryCode, lang);
+  const adjFemPlural = lang === "fr" && !countryAdj.f.endsWith("s") ? `${countryAdj.f}s` : countryAdj.f;
+  const adjMascPlural = lang === "fr" && !countryAdj.m.endsWith("s") ? `${countryAdj.m}s` : countryAdj.m;
 
-  const countryN = getCountryNameWithDe(countryCode)
+  const placeholders = {
+    adjM: adjMascPlural,
+    adjF: adjFemPlural,
+    countryOf: getCountryNameWithDe(countryCode),
+  };
+  const label = (key: string) => fillPlaceholders(getI18nLabel(i18n, key, lang), placeholders);
 
   // Totaux globaux
   const totalFundingSuccessful = data?.successful?.total_funding_project || 0;
@@ -67,69 +72,72 @@ export default function MscaSynthesisCards({
     <Row className="msca-synthesis-cards" gutters>
       <Col xs={12} md={4}>
         <MscaCard
-          label={`Part des financements obtenus par les participants ${adjMascPlural}`}
-          value={formatToRates(fundingShare)}
-          secondaryValue={formatCurrency(countryFunding)}
-          secondaryLabel="obtenus"
+          label={label("funding-share-label")}
+          value={formatToPercentLang(fundingShare * 100, lang)}
+          secondaryValue={formatToMillionsLang(countryFunding, lang)}
+          secondaryLabel={label("funding-share-secondary")}
           progressValue={fundingShare}
           loading={isLoading}
           variant="funding-card"
-          tooltipText={`Montant des financements obtenus par le pays sélectionné sur le montant des financements obtenus par l'ensemble des participants`}
+          tooltipText={label("funding-share-tooltip")}
         />
       </Col>
       <Col xs={12} md={4}>
         <MscaCard
-          label={`Part des candidatures ${adjFemPlural}`}
-          value={formatToRates(candidatShare)}
-          secondaryValue={formatNumber(countryCandidats)}
-          secondaryLabel="candidats"
+          label={label("candidates-share-label")}
+          value={formatToPercentLang(candidatShare * 100, lang)}
+          secondaryValue={formatNumberLang(countryCandidats, lang)}
+          secondaryLabel={label("candidates-share-secondary")}
           progressValue={candidatShare}
           loading={isLoading}
           variant="candidats-card"
-          tooltipText={`Nombre de candidats du pays sélectionné sur le nombre total des candidats`}
+          tooltipText={label("candidates-share-tooltip")}
         />
       </Col>
       <Col xs={12} md={4}>
         <MscaCard
-          label={`Part des projets lauréats ${countryN}`}
-          value={formatToRates(projectsShare)}
-          secondaryValue={formatNumber(countryProjects)}
-          secondaryLabel="projets"
+          label={label("projects-share-label")}
+          value={formatToPercentLang(projectsShare * 100, lang)}
+          secondaryValue={formatNumberLang(countryProjects, lang)}
+          secondaryLabel={label("projects-share-secondary")}
           progressValue={projectsShare}
           loading={isLoading}
           variant="projects-card"
-          tooltipText={`Nombre de projets lauréats impliquant au moins un participant du pays sélectionné sur le nombre total des projets lauréats`}
+          tooltipText={label("projects-share-tooltip")}
         />
       </Col>
       <Col xs={12} md={4}>
         <MscaCard
-          label={`Taux de succès des financements`}
-          value={formatToRates(succesRateFunding)}
+          label={label("funding-rate-label")}
+          value={formatToPercentLang(succesRateFunding * 100, lang)}
           progressValue={succesRateFunding}
           loading={isLoading}
           variant="rate-card"
-          tooltipText={`Montant des financements obtenus sur le montant des financements demandés par le pays sélectionné`}
+          tooltipText={label("funding-rate-tooltip")}
         />
       </Col>
       <Col xs={12} md={4}>
         <MscaCard
-          label={`Taux de succès individuel des participants ${adjMascPlural}`}
-          value={formatToRates(countrySuccessRate)}
-          secondaryValue={`${formatNumber(countryParticipants)} participants / ${formatNumber(countryCandidats)} candidats`}
+          label={label("individual-rate-label")}
+          value={formatToPercentLang(countrySuccessRate * 100, lang)}
+          secondaryValue={fillPlaceholders(getI18nLabel(i18n, "individual-rate-secondary", lang), {
+            participants: formatNumberLang(countryParticipants, lang),
+            candidates: formatNumberLang(countryCandidats, lang),
+          })}
           progressValue={countrySuccessRate}
           loading={isLoading}
           variant="rate-card"
-          tooltipText={`Nombre de participants sur le nombre de candidats du pays sélectionné`}
+          tooltipText={label("individual-rate-tooltip")}
         />
       </Col>
       <Col xs={12} md={4}>
         <MscaCard
-          label="Taux de succès des projets"
-          value={formatToRates(successRateProjects)}
+          label={label("projects-rate-label")}
+          value={formatToPercentLang(successRateProjects * 100, lang)}
           progressValue={successRateProjects}
           loading={isLoading}
           variant="rate-card"
-          tooltipText={`Nombre de projets lauréats sur le nombre de projets évalués impliquant au moins une entité du pays sélectionné`}
+          tooltipText={label("projects-rate-tooltip")}
         />
       </Col>
 

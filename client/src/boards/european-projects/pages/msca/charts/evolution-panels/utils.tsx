@@ -1,7 +1,10 @@
 import { useSearchParams } from "react-router-dom";
+import { getI18nLabel } from "../../../../../../utils";
 import { getCssColor } from "../../../../../../utils/colors";
 import { isEjoParam } from "../../../../utils/params";
+import type { EvolutionMetric, EvolutionRatio } from "../evolution-fundings/query";
 import type { EvolutionPanelData, EvolutionPanelItem } from "./query";
+import i18n from "./i18n.json";
 
 export function useGetParams() {
   const [searchParams] = useSearchParams();
@@ -18,37 +21,25 @@ export function useGetParams() {
     params.push(isEjoParam());
   }
 
-  return { params: params.join("&"), currentLang };
+  return { params: params.join("&"), currentLang, countryCode };
 }
-
-// Labels des domaines scientifiques
-export const PANEL_LABELS: Record<string, { fr: string; en: string }> = {
-  CHE: { en: "Chemistry", fr: "Chimie" },
-  ECO: { en: "Economics Sciences", fr: "Sciences économiques" },
-  ENV: { en: "Environment and Geosciences", fr: "Environnement et géosciences" },
-  ENG: { en: "Information Science and Engineering", fr: "Sciences de l'information et de l'ingénierie" },
-  LIF: { en: "Life Sciences", fr: "Sciences de la vie" },
-  MAT: { en: "Mathematics", fr: "Mathématiques" },
-  PHY: { en: "Physics", fr: "Physique" },
-  SOC: { en: "Social Sciences and Humanities", fr: "Sciences sociales et humaines" },
-};
-
-// Ordre de tri des panels
-export const DOMAIN_ORDER = ["CHE", "ECO", "ENV", "ENG", "LIF", "MAT", "PHY", "SOC"];
 
 export interface ProcessedEvolutionPanelData {
   years: string[];
-  weightSeries: { name: string; color: string; data: (number | null)[] }[];
-  successRateSeries: { name: string; color: string; data: (number | null)[] }[];
+  weightSeries: { name: string; color: string; data: (number | null)[]; ratios: (EvolutionRatio | null)[] }[];
+  successRateSeries: { name: string; color: string; data: (number | null)[]; ratios: (EvolutionRatio | null)[] }[];
 }
 
 /**
  * Calcule le poids des projets et le taux de succès par domaine scientifique
  */
-export function processEvolutionPanelData(data: EvolutionPanelData, currentLang: string = "fr"): ProcessedEvolutionPanelData {
+export function processEvolutionPanelData(data: EvolutionPanelData, metric: EvolutionMetric = "funding"): ProcessedEvolutionPanelData {
   if (!data || !data.country || !data.total) {
     return { years: [], weightSeries: [], successRateSeries: [] };
   }
+
+  // Valeur selon l'indicateur
+  const getValue = (item: EvolutionPanelItem) => (metric === "funding" ? item.total_funding : item.total_involved);
 
   // Récupérer toutes les années uniques triées
   const allYears = new Set<string>();
@@ -57,14 +48,12 @@ export function processEvolutionPanelData(data: EvolutionPanelData, currentLang:
   });
   const years = Array.from(allYears).sort();
 
-  // Récupérer tous les panels
-  const panels = new Set<string>();
-  data.country.successful.forEach((item) => {
-    panels.add(item.panel_id);
+  // Libellé de chaque panel tiré de la source (panel_name, non traduit), tri par panel_id
+  const panelMap = new Map<string, string>();
+  [...data.country.successful, ...data.total.successful].forEach((item) => {
+    if (!panelMap.has(item.panel_id)) panelMap.set(item.panel_id, item.panel_name || item.panel_id);
   });
-  data.total.successful.forEach((item) => {
-    panels.add(item.panel_id);
-  });
+  const panels = Array.from(panelMap.keys()).sort();
 
   // Créer des maps pour accès rapide
   const createDataMap = (items: EvolutionPanelItem[]) => {
@@ -79,49 +68,34 @@ export function processEvolutionPanelData(data: EvolutionPanelData, currentLang:
   const countryEvaluatedMap = createDataMap(data.country.evaluated);
   const totalSuccessfulMap = createDataMap(data.total.successful);
 
-  // Créer les séries pour le poids des projets
-  const weightSeries = DOMAIN_ORDER.filter((panelCode) => panels.has(panelCode)).map((panelCode) => {
-    const seriesData = years.map((year) => {
-      const countryItem = countrySuccessfulMap.get(`${year}-${panelCode}`);
-      const totalItem = totalSuccessfulMap.get(`${year}-${panelCode}`);
+  // Rapport numérateur / dénominateur en %, arrondi à 1 décimale
+  const getRatio = (numeratorItem?: EvolutionPanelItem, denominatorItem?: EvolutionPanelItem): EvolutionRatio | null => {
+    if (!numeratorItem || !denominatorItem || getValue(denominatorItem) === 0) return null;
+    const numerator = getValue(numeratorItem);
+    const denominator = getValue(denominatorItem);
+    return { value: Math.round((numerator / denominator) * 1000) / 10, numerator, denominator };
+  };
 
-      if (!countryItem || !totalItem || totalItem.total_funding === 0) {
-        return null;
-      }
+  const buildSeries = (getItems: (year: string, panelCode: string) => [EvolutionPanelItem | undefined, EvolutionPanelItem | undefined]) =>
+    panels
+      .map((panelCode) => {
+        const ratios = years.map((year) => getRatio(...getItems(year, panelCode)));
 
-      // Poids = (total_funding pays / total_funding total) * 100
-      const weight = (countryItem.total_funding / totalItem.total_funding) * 100;
-      return Math.round(weight * 10) / 10; // Arrondi à 1 décimale
-    });
+        return {
+          name: panelMap.get(panelCode) || panelCode,
+          color: getCssColor(`msca-panel-${panelCode.toLowerCase()}-color`),
+          data: ratios.map((ratio) => (ratio ? ratio.value : null)),
+          ratios,
+        };
+      })
+      // Retirer les panels sans aucune valeur pour le pays
+      .filter((serie) => serie.data.some((point) => point !== null));
 
-    return {
-      name: PANEL_LABELS[panelCode]?.[currentLang as "fr" | "en"] || panelCode,
-      color: getCssColor(`msca-panel-${panelCode.toLowerCase()}-color`),
-      data: seriesData,
-    };
-  });
+  // Poids = pays lauréat / total européen lauréat
+  const weightSeries = buildSeries((year, panelCode) => [countrySuccessfulMap.get(`${year}-${panelCode}`), totalSuccessfulMap.get(`${year}-${panelCode}`)]);
 
-  // Créer les séries pour le taux de succès
-  const successRateSeries = DOMAIN_ORDER.filter((panelCode) => panels.has(panelCode)).map((panelCode) => {
-    const seriesData = years.map((year) => {
-      const countrySuccessful = countrySuccessfulMap.get(`${year}-${panelCode}`);
-      const countryEvaluated = countryEvaluatedMap.get(`${year}-${panelCode}`);
-
-      if (!countrySuccessful || !countryEvaluated || countryEvaluated.total_funding === 0) {
-        return null;
-      }
-
-      // Taux de succès = (total_funding lauréats / total_funding évalués) * 100
-      const successRate = (countrySuccessful.total_funding / countryEvaluated.total_funding) * 100;
-      return Math.round(successRate * 10) / 10; // Arrondi à 1 décimale
-    });
-
-    return {
-      name: PANEL_LABELS[panelCode]?.[currentLang as "fr" | "en"] || panelCode,
-      color: getCssColor(`msca-panel-${panelCode.toLowerCase()}-color`),
-      data: seriesData,
-    };
-  });
+  // Taux de succès = pays lauréat / pays évalué
+  const successRateSeries = buildSeries((year, panelCode) => [countrySuccessfulMap.get(`${year}-${panelCode}`), countryEvaluatedMap.get(`${year}-${panelCode}`)]);
 
   return { years, weightSeries, successRateSeries };
 }
@@ -134,26 +108,12 @@ export function renderDataTable(processedData: ProcessedEvolutionPanelData, char
 
   const series = chartType === "weight" ? processedData.weightSeries : processedData.successRateSeries;
 
-  const labels = {
-    caption:
-      chartType === "weight"
-        ? currentLang === "fr"
-          ? "Poids des projets lauréats par domaine"
-          : "Share of successful projects by domain"
-        : currentLang === "fr"
-          ? "Taux de succès par domaine"
-          : "Success rate by domain",
-    year: currentLang === "fr" ? "Année" : "Year",
-    domain: currentLang === "fr" ? "Domaine scientifique" : "Scientific domain",
-    value: chartType === "weight" ? (currentLang === "fr" ? "Poids (%)" : "Share (%)") : currentLang === "fr" ? "Taux (%)" : "Rate (%)",
-  };
-
   return (
     <table className="fr-table">
-      <caption>{labels.caption}</caption>
+      <caption>{getI18nLabel(i18n, `caption-${chartType}`, currentLang)}</caption>
       <thead>
         <tr>
-          <th scope="col">{labels.year}</th>
+          <th scope="col">{getI18nLabel(i18n, "year", currentLang)}</th>
           {series.map((s) => (
             <th key={s.name} scope="col">
               {s.name}

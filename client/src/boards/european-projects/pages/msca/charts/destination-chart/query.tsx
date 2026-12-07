@@ -3,6 +3,7 @@ const { VITE_APP_SERVER_URL } = import.meta.env;
 export interface MscaDestinationChartItem {
   destination_code: string;
   destination_name_en: string;
+  destination_sort: string;
   evaluated: {
     total_funding_project: number;
     total_involved: number;

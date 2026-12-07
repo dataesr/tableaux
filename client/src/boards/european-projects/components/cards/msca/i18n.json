@@ -1,0 +1,106 @@
+{
+  "destination-title": {
+    "fr": "Par type de financement",
+    "en": "By action type"
+  },
+  "panel-title": {
+    "fr": "Par panel scientifique",
+    "en": "By scientific panel"
+  },
+  "view-projects": {
+    "fr": "Projets",
+    "en": "Projects"
+  },
+  "view-funding": {
+    "fr": "Financements",
+    "en": "Funding"
+  },
+  "evaluated-projects": {
+    "fr": "Projets évalués",
+    "en": "Evaluated projects"
+  },
+  "successful-projects": {
+    "fr": "Projets lauréats",
+    "en": "Successful projects"
+  },
+  "success-rate": {
+    "fr": "Taux de succès",
+    "en": "Success rate"
+  },
+  "participants": {
+    "fr": "Participants",
+    "en": "Participants"
+  },
+  "obtained-funding": {
+    "fr": "Financements obtenus",
+    "en": "Secured funding"
+  },
+  "tooltip-success-rate": {
+    "fr": "Projets lauréats / Projets évalués = {successful} / {evaluated}",
+    "en": "Successful projects / Evaluated projects = {successful} / {evaluated}"
+  },
+  "funding-share-label": {
+    "fr": "Part des financements obtenus par les participants {adjM}",
+    "en": "Share of funding secured by {adjM} participants"
+  },
+  "funding-share-secondary": {
+    "fr": "obtenus",
+    "en": "secured"
+  },
+  "funding-share-tooltip": {
+    "fr": "Montant des financements obtenus par le pays sélectionné sur le montant des financements obtenus par l'ensemble des participants",
+    "en": "Funding secured by the selected country out of the funding secured by all participants"
+  },
+  "candidates-share-label": {
+    "fr": "Part des candidatures {adjF}",
+    "en": "Share of {adjF} applications"
+  },
+  "candidates-share-secondary": {
+    "fr": "candidats",
+    "en": "applicants"
+  },
+  "candidates-share-tooltip": {
+    "fr": "Nombre de candidats du pays sélectionné sur le nombre total des candidats",
+    "en": "Number of applicants from the selected country out of the total number of applicants"
+  },
+  "projects-share-label": {
+    "fr": "Part des projets lauréats {countryOf}",
+    "en": "Share of successful projects with {adjM} participants"
+  },
+  "projects-share-secondary": {
+    "fr": "projets",
+    "en": "projects"
+  },
+  "projects-share-tooltip": {
+    "fr": "Nombre de projets lauréats impliquant au moins un participant du pays sélectionné sur le nombre total des projets lauréats",
+    "en": "Number of successful projects involving at least one participant from the selected country out of the total number of successful projects"
+  },
+  "funding-rate-label": {
+    "fr": "Taux de succès des financements",
+    "en": "Funding success rate"
+  },
+  "funding-rate-tooltip": {
+    "fr": "Montant des financements obtenus sur le montant des financements demandés par le pays sélectionné",
+    "en": "Funding secured out of funding requested by the selected country"
+  },
+  "individual-rate-label": {
+    "fr": "Taux de succès individuel des participants {adjM}",
+    "en": "Individual success rate of {adjM} participants"
+  },
+  "individual-rate-secondary": {
+    "fr": "{participants} participants / {candidates} candidats",
+    "en": "{participants} participants / {candidates} applicants"
+  },
+  "individual-rate-tooltip": {
+    "fr": "Nombre de participants sur le nombre de candidats du pays sélectionné",
+    "en": "Number of participants out of the number of applicants from the selected country"
+  },
+  "projects-rate-label": {
+    "fr": "Taux de succès des projets",
+    "en": "Project success rate"
+  },
+  "projects-rate-tooltip": {
+    "fr": "Nombre de projets lauréats sur le nombre de projets évalués impliquant au moins une entité du pays sélectionné",
+    "en": "Number of successful projects out of the number of evaluated projects involving at least one entity from the selected country"
+  }
+}

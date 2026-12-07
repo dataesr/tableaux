@@ -92,8 +92,14 @@ router.route("/european-projects/msca/synthesis").get(async (req, res) => {
   ];
 
   const [dataSuccessful, dataEvaluated] = await Promise.all([
-    db.collection(COLLECTION_NAME).aggregate(buildPipeline("successful")).toArray(),
-    db.collection(COLLECTION_NAME).aggregate(buildPipeline("evaluated")).toArray(),
+    db
+      .collection(COLLECTION_NAME)
+      .aggregate(buildPipeline("successful"))
+      .toArray(),
+    db
+      .collection(COLLECTION_NAME)
+      .aggregate(buildPipeline("evaluated"))
+      .toArray(),
   ]);
 
   const filterByCountry = (record, countryCode) =>
@@ -171,6 +177,7 @@ router
               },
             },
             project_ids: { $addToSet: "$project_id" },
+            destination_sort: { $max: "$destination_sort" },
           },
         },
         {
@@ -178,6 +185,7 @@ router
             _id: 0,
             destination_code: "$_id.destination_code",
             destination_name_en: "$_id.destination_name_en",
+            destination_sort: 1,
             country_code: "$_id.country_code",
             country_name_fr: "$_id.country_name_fr",
             country_name_en: "$_id.country_name_en",
@@ -188,7 +196,7 @@ router
             total_projects: { $size: "$project_ids" },
           },
         },
-        { $sort: { destination_code: 1, stage: 1 } },
+        { $sort: { destination_sort: 1, stage: 1 } },
       ])
       .toArray();
 
@@ -199,6 +207,7 @@ router
         destinations[item.destination_code] = {
           destination_code: item.destination_code,
           destination_name_en: item.destination_name_en,
+          destination_sort: item.destination_sort,
           evaluated: {
             total_funding_project: 0,
             total_involved: 0,
@@ -430,10 +439,18 @@ router.route("/european-projects/msca/filters").get(async (req, res) => {
           {
             $group: {
               _id: { code: "$destination_code", name: "$destination_name_en" },
+              destination_sort: { $max: "$destination_sort" },
             },
           },
-          { $project: { _id: 0, code: "$_id.code", name: "$_id.name" } },
-          { $sort: { code: 1 } },
+          {
+            $project: {
+              _id: 0,
+              code: "$_id.code",
+              name: "$_id.name",
+              destination_sort: 1,
+            },
+          },
+          { $sort: { destination_sort: 1 } },
         ])
         .toArray(),
       db
@@ -491,8 +508,8 @@ router.route("/european-projects/msca/evolution").get(async (req, res) => {
   }
   if (req.query.panel_id) {
     const panels = req.query.panel_id.split(",");
-    baseFilters.panel_id = { $in: panels };
-    countryFilters.panel_id = { $in: panels };
+    baseFilters.panel_code = { $in: panels };
+    countryFilters.panel_code = { $in: panels };
   }
   if (req.query.framework) {
     baseFilters.framework = req.query.framework;
@@ -531,6 +548,7 @@ router.route("/european-projects/msca/evolution").get(async (req, res) => {
         },
         total_funding_project: { $sum: "$calculated_fund" },
         total_involved: { $sum: "$number_involved" },
+        destination_sort: { $max: "$destination_sort" },
       },
     },
     {
@@ -539,11 +557,12 @@ router.route("/european-projects/msca/evolution").get(async (req, res) => {
         call_year: "$_id.call_year",
         destination_code: "$_id.destination_code",
         destination_name_en: "$_id.destination_name_en",
+        destination_sort: 1,
         total_funding_project: 1,
         total_involved: 1,
       },
     },
-    { $sort: { call_year: 1, destination_code: 1 } },
+    { $sort: { call_year: 1, destination_sort: 1 } },
   ];
 
   // Données pour le pays sélectionné
@@ -600,8 +619,8 @@ router
     }
     if (req.query.panel_id) {
       const panels = req.query.panel_id.split(",");
-      baseFilters.panel_id = { $in: panels };
-      countryFilters.panel_id = { $in: panels };
+      baseFilters.panel_code = { $in: panels };
+      countryFilters.panel_code = { $in: panels };
     }
     if (req.query.framework) {
       baseFilters.framework = req.query.framework;

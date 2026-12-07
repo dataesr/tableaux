@@ -1,20 +1,19 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
-
 import { CreateChartOptions } from "../../../../components/chart-ep";
+import { formatToPercentLang } from "../../../../../../utils/format";
 import type { ProcessedEvolutionPanelData } from "./utils";
 
 interface OptionsParams {
   processedData: ProcessedEvolutionPanelData;
   chartType: "weight" | "successRate";
-  countryAdjective?: string;
   currentLang?: string;
-  startYear?: string;
 }
 
-export default function Options({ chartType, processedData }: OptionsParams): HighchartsInstance.Options | null {
+export default function Options({ chartType, processedData, currentLang = "fr" }: OptionsParams): HighchartsInstance.Options | null {
   if (!processedData || processedData.years.length === 0) return null;
 
   const series = chartType === "weight" ? processedData.weightSeries : processedData.successRateSeries;
+  const lang = currentLang === "en" ? "en" : "fr";
 
   const highchartsSeries: HighchartsInstance.SeriesOptionsType[] = series.map((s) => ({
     type: "line" as const,
@@ -27,7 +26,9 @@ export default function Options({ chartType, processedData }: OptionsParams): Hi
     },
     dataLabels: {
       enabled: true,
-      format: "{y}%",
+      formatter: function () {
+        return formatToPercentLang(this.y ?? 0, lang);
+      },
       style: {
         fontSize: "10px",
         fontWeight: "normal",
@@ -57,7 +58,9 @@ export default function Options({ chartType, processedData }: OptionsParams): Hi
         text: "",
       },
       labels: {
-        format: "{value} %",
+        formatter: function () {
+          return formatToPercentLang(Number(this.value), lang);
+        },
         style: {
           fontSize: "12px",
         },
@@ -70,7 +73,9 @@ export default function Options({ chartType, processedData }: OptionsParams): Hi
       shared: true,
       useHTML: true,
       headerFormat: "<b>{point.key}</b><br/>",
-      pointFormat: '<span style="color:{series.color}">\u25CF</span> {series.name}: <b>{point.y}%</b><br/>',
+      pointFormatter: function (): string {
+        return `<span style="color:${this.series.color}">●</span> ${this.series.name} : <b>${formatToPercentLang(this.y ?? 0, lang)}</b><br/>`;
+      },
     },
     legend: {
       enabled: true,

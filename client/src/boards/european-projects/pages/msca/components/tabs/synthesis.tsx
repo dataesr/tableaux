@@ -21,7 +21,7 @@ export default function SyntheseContent() {
   return (
     <div>
       <h2 className="fr-mb-3w">{getI18nLabel(i18n, "page.title", currentLang)}</h2>
-      <MscaSynthesisCards countryCode={countryCode} callYear={callYear} countryAdj={countryAdj} />
+      <MscaSynthesisCards countryCode={countryCode} callYear={callYear} />
 
       {/* Cartes par type de financement MSCA */}
       <MscaDestinationCards countryCode={countryCode} callYear={callYear} />

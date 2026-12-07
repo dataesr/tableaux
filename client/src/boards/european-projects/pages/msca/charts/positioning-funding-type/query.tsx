@@ -21,10 +21,10 @@ export interface SynthesisData {
 export interface PositioningByFundingTypeData {
   destination_code: string;
   destination_name_en: string;
+  destination_sort?: number;
   successful: SynthesisData | null;
   evaluated: SynthesisData | null;
 }
-[];
 
 export async function getData(params: string): Promise<PositioningByFundingTypeData[]> {
   if (params === "") {

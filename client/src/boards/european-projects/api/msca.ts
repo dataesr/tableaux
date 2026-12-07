@@ -28,6 +28,7 @@ export interface MscaSynthesisResponse {
 export interface MscaDestinationData {
   destination_code: string;
   destination_name_en: string;
+  destination_sort: string;
   evaluated: {
     total_funding_project: number;
     total_involved: number;
@@ -61,7 +62,7 @@ export interface MscaPanelData {
 
 export interface MscaFiltersResponse {
   years: string[];
-  destinations: { code: string; name: string }[];
+  destinations: { code: string; name: string; destination_sort: string }[];
   frameworks: string[];
   yearsByFramework: Record<string, string[]>;
 }
@@ -80,21 +81,31 @@ export async function getMscaSynthesis(params?: {
   destination_code?: string;
 }): Promise<MscaSynthesisResponse> {
   const searchParams = new URLSearchParams();
-  if (params?.country_code) searchParams.append("country_code", params.country_code);
+  if (params?.country_code)
+    searchParams.append("country_code", params.country_code);
   if (params?.call_year) searchParams.append("call_year", params.call_year);
-  if (params?.destination_code) searchParams.append("destination_code", params.destination_code);
+  if (params?.destination_code)
+    searchParams.append("destination_code", params.destination_code);
 
   const qs = searchParams.toString();
-  return fetchJson(`${VITE_APP_SERVER_URL}/european-projects/msca/synthesis${qs ? `?${qs}` : ""}`);
+  return fetchJson(
+    `${VITE_APP_SERVER_URL}/european-projects/msca/synthesis${qs ? `?${qs}` : ""}`,
+  );
 }
 
-export async function getMscaSynthesisByDestination(params?: { country_code?: string; call_year?: string }): Promise<MscaDestinationData[]> {
+export async function getMscaSynthesisByDestination(params?: {
+  country_code?: string;
+  call_year?: string;
+}): Promise<MscaDestinationData[]> {
   const searchParams = new URLSearchParams();
-  if (params?.country_code) searchParams.append("country_code", params.country_code);
+  if (params?.country_code)
+    searchParams.append("country_code", params.country_code);
   if (params?.call_year) searchParams.append("call_year", params.call_year);
 
   const qs = searchParams.toString();
-  return fetchJson(`${VITE_APP_SERVER_URL}/european-projects/msca/synthesis-by-destination${qs ? `?${qs}` : ""}`);
+  return fetchJson(
+    `${VITE_APP_SERVER_URL}/european-projects/msca/synthesis-by-destination${qs ? `?${qs}` : ""}`,
+  );
 }
 
 export async function getMscaSynthesisByPanel(params?: {
@@ -103,12 +114,16 @@ export async function getMscaSynthesisByPanel(params?: {
   destination_code?: string;
 }): Promise<MscaPanelData[]> {
   const searchParams = new URLSearchParams();
-  if (params?.country_code) searchParams.append("country_code", params.country_code);
+  if (params?.country_code)
+    searchParams.append("country_code", params.country_code);
   if (params?.call_year) searchParams.append("call_year", params.call_year);
-  if (params?.destination_code) searchParams.append("destination_code", params.destination_code);
+  if (params?.destination_code)
+    searchParams.append("destination_code", params.destination_code);
 
   const qs = searchParams.toString();
-  return fetchJson(`${VITE_APP_SERVER_URL}/european-projects/msca/synthesis-by-panel${qs ? `?${qs}` : ""}`);
+  return fetchJson(
+    `${VITE_APP_SERVER_URL}/european-projects/msca/synthesis-by-panel${qs ? `?${qs}` : ""}`,
+  );
 }
 
 export async function getMscaFilters(): Promise<MscaFiltersResponse> {

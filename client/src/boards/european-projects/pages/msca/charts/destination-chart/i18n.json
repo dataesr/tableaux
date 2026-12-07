@@ -1,0 +1,78 @@
+{
+  "title-projects": {
+    "fr": "Nombre de projets évalués et lauréats par type de financement",
+    "en": "Number of evaluated and successful projects by action type"
+  },
+  "title-funding": {
+    "fr": "Financements demandés et obtenus et des taux de succès par type de financement",
+    "en": "Funding requested and secured and success rates by funding type"
+  },
+  "comment-projects": {
+    "fr": "Ce graphique présente le nombre de projets évalués et lauréats pour chaque type de financement (Postdoctoral Fellowships, Doctoral Networks, Staff Exchanges, etc.). La ligne verte indique le taux de succès dans chaque type, soit le rapport entre les projets lauréats et les projets évalués.",
+    "en": "This chart shows the number of evaluated and successful projects for each action type (Postdoctoral Fellowships, Doctoral Networks, Staff Exchanges, etc.). The green line shows the success rate in each type, i.e. the ratio of successful projects to evaluated projects."
+  },
+  "comment-funding": {
+    "fr": "Ce graphique présente les financements demandés et obtenus pour chaque type de financement (Postdoctoral Fellowships, Doctoral Networks, Staff Exchanges, etc.). La ligne verte indique le taux de succès des financements, soit le rapport entre les financements obtenus et les financements demandés.",
+    "en": "This chart shows the funding requested and secured for each action type (Postdoctoral Fellowships, Doctoral Networks, Staff Exchanges, etc.). The green line shows the funding success rate, i.e. the ratio of funding secured to funding requested."
+  },
+  "readingKey-projects": {
+    "fr": "Dans le cadre des appels à projets **{name}**, sur les **{evaluated}** propositions {adj} évaluées, **{successful}** ont été lauréates, soit un taux de succès de **{rate}**.",
+    "en": "Under the **{name}** calls for proposals, of the **{evaluated}** {adj} proposals evaluated, **{successful}** were successful, a success rate of **{rate}**."
+  },
+  "readingKey-funding": {
+    "fr": "Dans le cadre des appels à projets **{name}**, les participants {adj} ont demandé **{requested}** et obtenu **{secured}**, soit un taux de succès de **{rate}**.",
+    "en": "Under the **{name}** calls for proposals, {adj} participants requested **{requested}** and secured **{secured}**, a funding success rate of **{rate}**."
+  },
+  "caption-projects": {
+    "fr": "Nombre de projets évalués et lauréats par type de financement",
+    "en": "Number of evaluated and successful projects by action type"
+  },
+  "caption-funding": {
+    "fr": "Financements demandés et obtenus et des taux de succès par type de financement",
+    "en": "Funding requested and secured and success rates by funding type"
+  },
+  "funding-type": {
+    "fr": "Type de financement",
+    "en": "Action type"
+  },
+  "evaluated-projects": {
+    "fr": "Projets évalués",
+    "en": "Evaluated projects"
+  },
+  "successful-projects": {
+    "fr": "Projets lauréats",
+    "en": "Successful projects"
+  },
+  "requested-funding": {
+    "fr": "Financements demandés",
+    "en": "Requested funding"
+  },
+  "obtained-funding": {
+    "fr": "Financements obtenus",
+    "en": "Secured funding"
+  },
+  "success-rate": {
+    "fr": "Taux de succès",
+    "en": "Success rate"
+  },
+  "projects-axis": {
+    "fr": "Nombre de projets",
+    "en": "Number of projects"
+  },
+  "funding-axis": {
+    "fr": "Financements (M€)",
+    "en": "Funding (€M)"
+  },
+  "success-rate-axis": {
+    "fr": "Taux de succès (%)",
+    "en": "Success rate (%)"
+  },
+  "view-projects": {
+    "fr": "Projets",
+    "en": "Projects"
+  },
+  "view-funding": {
+    "fr": "Financements",
+    "en": "Funding"
+  }
+}
