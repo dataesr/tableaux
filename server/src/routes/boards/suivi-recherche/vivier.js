@@ -29,9 +29,10 @@ export function getMethodeVivier(vivierMeta, seuil) {
   const provisoires = vivierMeta.annees_influence_provisoire ?? [];
   return [
     "Taux de candidature au vivier : candidatures ERC déposées dans l'entité, par an d'appel, pour 1\u00a0000 chercheurs "
-      + "actifs de l'entité, dans les mêmes disciplines (panel principal du chercheur). On additionne les candidatures "
-      + "et les chercheurs avant de diviser. Seules les bourses avec panel (Starting, Consolidator, Advanced) comptent : "
-      + "Synergy et Proof of Concept n'ont pas de discipline.",
+      + "actifs de l'entité, dans les mêmes disciplines (panel principal du chercheur). Toutes disciplines confondues, "
+      + "le taux est le total des candidatures divisé par le total des chercheurs, et non la moyenne des taux de chaque "
+      + "discipline. Seules les bourses avec panel (Starting, Consolidator, Advanced) comptent : Synergy et Proof of "
+      + "Concept n'ont pas de discipline.",
     `Le vivier est une estimation fixe dans le temps. Il est mesuré une seule fois, sur les publications ${debut}-${fin} : `
       + `un chercheur en fait partie s'il est actif sur cette fenêtre, et il est rattaché à un pays ou à un établissement `
       + `d'après ses affiliations ${debutRecent}-${fin}. Ce n'est pas une série annuelle : le même nombre de chercheurs `
@@ -44,9 +45,10 @@ export function getMethodeVivier(vivierMeta, seuil) {
     "Variante « chercheurs top 10 % » : chercheurs ayant au moins un article parmi les 10 % les plus cités de sa "
       + "discipline et de son année, population plus proche de celle que vise l'ERC"
       + (provisoires.length ? ` ; provisoire, la fenêtre de citation des articles ${provisoires.join(", ")} n'étant pas close.` : "."),
-    "Référence : l'ensemble des pays comparés, candidatures et chercheurs additionnés avant de diviser. La Suisse et le "
-      + "Royaume-Uni, exclus de certains appels, ont des taux faussés vers le bas. Les chercheurs sont des auteurs "
-      + "OpenAlex (ordres de grandeur, pas des effectifs RH).",
+    "Référence : l'ensemble des pays comparés, pris comme un tout : le total de leurs candidatures divisé par le total "
+      + "de leurs chercheurs, et non la moyenne des taux de chaque pays. La Suisse et le Royaume-Uni, exclus de certains "
+      + "appels, ont des taux faussés vers le bas. Les chercheurs sont des auteurs OpenAlex (ordres de grandeur, pas des "
+      + "effectifs RH).",
     `Un taux est peu fiable sous ${seuil} candidatures : il varie alors fortement d'une candidature à l'autre.`,
     ...(vivierMeta.methode ?? []),
   ];
