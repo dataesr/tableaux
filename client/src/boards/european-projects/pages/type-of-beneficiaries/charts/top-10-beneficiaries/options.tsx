@@ -1,6 +1,6 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 
-import { formatToMillions, formatToPercentLang } from "../../../../../../utils/format";
+import { formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import i18n from "./i18n.json";
 
@@ -96,7 +96,7 @@ export default function Options(data, currentLang) {
           return {
             y: type.amount,
             color,
-            label: formatToMillions(type.amount),
+            label: formatToMillionsLang(type.amount, currentLang),
             share: formatToPercentLang(share, currentLang),
             // Étiquette dans la barre (alignée à droite), sauf pour les barres trop courtes
             dataLabels: {
