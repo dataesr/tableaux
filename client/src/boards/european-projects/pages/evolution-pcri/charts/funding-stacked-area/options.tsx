@@ -1,7 +1,8 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 
 import { CreateChartOptions } from "../../../../components/chart-ep";
-import { formatToMillions } from "../../../../../../utils/format";
+import { formatToMillionsLang } from "../../../../../../utils/format";
+import { getI18nLabel } from "../../../../../../utils";
 import { getColorByFramework } from "./utils";
 import type { EvolutionDataItem } from "./types";
 import i18n from "./i18n.json";
@@ -9,9 +10,8 @@ import i18n from "./i18n.json";
 export default function Options(data: EvolutionDataItem[], currentLang: string = "fr") {
   if (!data || data.length === 0) return null;
 
-  function getI18nLabel(key: string): string {
-    return i18n[key]?.[currentLang] || i18n[key]?.["fr"] || key;
-  }
+  // formatToMillionsLang attend "fr" | "en"
+  const lang = currentLang === "en" ? "en" : "fr";
 
   interface YearFrameworkData {
     year: string;
@@ -64,17 +64,17 @@ export default function Options(data: EvolutionDataItem[], currentLang: string =
     xAxis: {
       categories: categories,
       title: {
-        text: getI18nLabel("x-axis-title"),
+        text: getI18nLabel(i18n, "x-axis-title", currentLang),
       },
     },
     yAxis: {
       min: 0,
       title: {
-        text: getI18nLabel("y-axis-title"),
+        text: getI18nLabel(i18n, "y-axis-title", currentLang),
       },
       labels: {
         formatter: function () {
-          return formatToMillions(this.value as number);
+          return formatToMillionsLang(this.value as number, lang);
         },
       },
     },
@@ -86,15 +86,22 @@ export default function Options(data: EvolutionDataItem[], currentLang: string =
     tooltip: {
       shared: true,
       formatter: function () {
-        let s = `<b>${getI18nLabel("tooltip-year")} ${this.key}</b><br/>`;
+        let s = `<b>${getI18nLabel(i18n, "tooltip-year", currentLang)} ${this.key}</b><br/>`;
         let total = 0;
+        let nbPrograms = 0;
 
         this.points?.forEach((point) => {
-          s += `<span style="color:${point.color}">\u25CF</span> ${point.series.name}: <b>${formatToMillions(point.y ?? 0)}</b><br/>`;
+          // Ne pas afficher les programmes sans financement cette année-là
+          if (!point.y) return;
+          s += `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${formatToMillionsLang(point.y ?? 0, lang)}</b><br/>`;
           total += point.y ?? 0;
+          nbPrograms += 1;
         });
 
-        s += `<b>${getI18nLabel("tooltip-total")}: ${formatToMillions(total)}</b>`;
+        // Total seulement si plusieurs programmes, sinon il répète la valeur
+        if (nbPrograms > 1) {
+          s += `<b>${getI18nLabel(i18n, "tooltip-total", currentLang)}: ${formatToMillionsLang(total, lang)}</b>`;
+        }
         return s;
       },
     },

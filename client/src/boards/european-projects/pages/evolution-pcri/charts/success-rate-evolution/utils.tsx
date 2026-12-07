@@ -1,3 +1,10 @@
+import { getI18nLabel } from "../../../../../../utils";
+import { formatNumberLang, formatToMillionsLang, formatToPercentLang } from "../../../../../../utils/format";
+import { fillPlaceholders, renderBold } from "../../../../utils/levelsGet";
+import type { EvolutionDataItem } from "./types";
+
+import i18n from "./i18n.json";
+
 export function useGetParams() {
   const params: string[] = [];
 
@@ -6,6 +13,79 @@ export function useGetParams() {
   params.push("stages=evaluated|successful");
 
   return params.join("&");
+}
+
+// Indicateurs affichés (une courbe par indicateur) et champ correspondant dans les données
+export type SuccessRateMetric = "projects" | "funding" | "participants" | "coordinations";
+export const METRIC_FIELDS: Record<SuccessRateMetric, keyof EvolutionDataItem> = {
+  projects: "project_number",
+  funding: "funding",
+  participants: "number_involved",
+  coordinations: "coordination_number",
+};
+
+// M€ pour les financements, effectif sinon
+export function formatMetricValue(value: number, metric: SuccessRateMetric, lang: "fr" | "en") {
+  return metric === "funding" ? formatToMillionsLang(value, lang) : formatNumberLang(value, lang);
+}
+
+export interface YearFrameworkData {
+  year: string;
+  framework: string;
+  evaluated: number;
+  successful: number;
+  successRate: number;
+}
+
+// Couleur de chaque indicateur
+export function getColorByMetric(metric: SuccessRateMetric): string {
+  const rootStyles = getComputedStyle(document.documentElement);
+
+  const metricColors: Record<SuccessRateMetric, string> = {
+    projects: rootStyles.getPropertyValue("--success-rate-projects-color").trim() || "#000091",
+    funding: rootStyles.getPropertyValue("--success-rate-funding-color").trim() || "#1f8d49",
+    participants: rootStyles.getPropertyValue("--success-rate-participants-color").trim() || "#b34000",
+    coordinations: rootStyles.getPropertyValue("--success-rate-coordinations-color").trim() || "#6a6af4",
+  };
+
+  return metricColors[metric];
+}
+
+// Grouper les données par année et calculer le taux de succès pour un indicateur
+// FP6 est exclu (pas de données evaluated)
+export function groupSuccessRate(data: EvolutionDataItem[], metric: SuccessRateMetric): YearFrameworkData[] {
+  const field = METRIC_FIELDS[metric];
+
+  const dataByYearFramework: Record<string, YearFrameworkData> = data
+    .filter((item) => item.country_code === "ALL" && item.framework !== "FP6") // Uniquement les totaux
+    .reduce((acc, item) => {
+      const key = item.call_year;
+      if (!acc[key]) {
+        acc[key] = {
+          year: item.call_year,
+          framework: "",
+          evaluated: 0,
+          successful: 0,
+          successRate: 0,
+        };
+      }
+      if (item.stage === "evaluated") {
+        acc[key].evaluated += Number(item[field]) || 0;
+      } else if (item.stage === "successful") {
+        acc[key].successful += Number(item[field]) || 0;
+      }
+      return acc;
+    }, {} as Record<string, YearFrameworkData>);
+
+  // Calculer le taux de succès
+  Object.values(dataByYearFramework).forEach((item) => {
+    if (item.evaluated > 0) {
+      item.successRate = (item.successful / item.evaluated) * 100;
+    }
+  });
+
+  // Trier par année
+  return Object.values(dataByYearFramework).sort((a, b) => parseInt(a.year) - parseInt(b.year));
 }
 
 export function getColorByFramework(framework: string): string {
@@ -21,227 +101,86 @@ export function getColorByFramework(framework: string): string {
   return frameworkColors[framework] || "#6c757d";
 }
 
-export function readingKey(data, isLoading) {
-  if (isLoading || !data) {
-    return { fr: <></>, en: <></> };
-  }
+// Clé de lecture : évolution du taux de succès en nombre de projets
+export function readingKey(data: EvolutionDataItem[]) {
+  if (!data || data.length === 0) return null;
 
-  interface YearFrameworkData {
-    year: string;
-    framework: string;
-    evaluated: number;
-    successful: number;
-    successRate: number;
-  }
+  // Taux par année, comme sur la courbe « Projets »
+  const rates = groupSuccessRate(data, "projects").filter((d) => d.evaluated > 0);
+  if (rates.length < 2) return null;
 
-  // Grouper les données par année et framework
-  const dataByYearFramework: Record<string, YearFrameworkData> = data
-    .filter((item) => item.country_code === "ALL") // Uniquement les totaux
-    .reduce((acc, item) => {
-      const key = `${item.call_year}_${item.framework}`;
-      if (!acc[key]) {
-        acc[key] = {
-          year: item.call_year,
-          framework: item.framework,
-          evaluated: 0,
-          successful: 0,
-          successRate: 0,
-        };
-      }
-      if (item.stage === "evaluated") {
-        acc[key].evaluated = item.project_number || 0;
-      } else if (item.stage === "successful") {
-        acc[key].successful = item.project_number || 0;
-      }
-      return acc;
-    }, {} as Record<string, YearFrameworkData>);
+  const first = rates[0];
+  const last = rates[rates.length - 1];
+  const max = rates.reduce((best, d) => (d.successRate > best.successRate ? d : best), rates[0]);
 
-  // Calculer le taux de succès
-  Object.values(dataByYearFramework).forEach((item) => {
-    if (item.evaluated > 0) {
-      item.successRate = (item.successful / item.evaluated) * 100;
-    }
+  // Placeholders des textes du JSON
+  const getVars = (lang: "fr" | "en") => ({
+    firstYear: first.year,
+    firstRate: formatToPercentLang(first.successRate, lang),
+    lastYear: last.year,
+    lastRate: formatToPercentLang(last.successRate, lang),
+    maxYear: max.year,
+    maxRate: formatToPercentLang(max.successRate, lang),
   });
 
-  // Calculer la moyenne par framework
-  const frameworkOrder = ["FP6", "FP7", "Horizon 2020", "Horizon Europe"];
-  const avgByFramework: Record<string, number> = {};
-
-  frameworkOrder.forEach((framework) => {
-    const frameworkData = Object.values(dataByYearFramework).filter((d) => d.framework === framework);
-    if (frameworkData.length > 0) {
-      const avg = frameworkData.reduce((sum, d) => sum + d.successRate, 0) / frameworkData.length;
-      avgByFramework[framework] = avg;
-    }
-  });
-
-  // Trouver le framework avec le taux le plus élevé et le plus faible
-  const validFrameworks = Object.entries(avgByFramework).filter(([, rate]) => rate > 0);
-  const bestFramework = validFrameworks.reduce((max, current) => (current[1] > max[1] ? current : max), validFrameworks[0]);
-  const worstFramework = validFrameworks.reduce((min, current) => (current[1] < min[1] ? current : min), validFrameworks[0]);
-
-  if (!bestFramework || !worstFramework) {
-    return { fr: <></>, en: <></> };
-  }
-
-  const fr = (
-    <>
-      Le taux de succès moyen varie significativement entre les frameworks : <strong>{bestFramework[0]}</strong> affiche le taux le plus élevé avec{" "}
-      <strong>{bestFramework[1].toFixed(1)}%</strong>, tandis que <strong>{worstFramework[0]}</strong> présente le taux le plus faible avec{" "}
-      <strong>{worstFramework[1].toFixed(1)}%</strong>. Cette évolution reflète l'intensification de la compétition au fil des programmes.
-    </>
-  );
-
-  const en = (
-    <>
-      The average success rate varies significantly between frameworks: <strong>{bestFramework[0]}</strong> shows the highest rate at{" "}
-      <strong>{bestFramework[1].toFixed(1)}%</strong>, while <strong>{worstFramework[0]}</strong> has the lowest rate at{" "}
-      <strong>{worstFramework[1].toFixed(1)}%</strong>. This evolution reflects the intensification of competition across programs.
-    </>
-  );
+  // Remplace les {placeholders} et met en gras les **xxx**
+  const text = (lang: "fr" | "en") => renderBold(fillPlaceholders(getI18nLabel(i18n, "reading-key", lang), getVars(lang)));
 
   return {
-    fr: fr,
-    en: en,
+    fr: text("fr"),
+    en: text("en"),
   };
 }
 
 /**
- * Génère un composant de tableau accessible avec les données de taux de succès par framework et par année
+ * Génère un composant de tableau accessible avec les taux de succès par année et par indicateur
  * @param data - Les données brutes de l'évolution du taux de succès
  * @param currentLang - La langue actuelle ('fr' ou 'en')
  * @returns Un composant JSX de tableau accessible ou un message si aucune donnée n'est disponible
  */
-export function renderDataTable(data: { call_year: string; framework: string; stage: string; project_number: number; country_code: string }[], currentLang: string = "fr") {
-  const { getI18nLabel } = require("../../../../../../utils");
-  const i18n = require("../../../../i18n-global.json");
-  
+export function renderDataTable(data: EvolutionDataItem[], currentLang: string = "fr") {
   if (!data || data.length === 0) {
-    return <div className="fr-text--center fr-py-3w">{getI18nLabel(i18n, "no-data-table")}</div>;
+    return <div className="fr-text--center fr-py-3w">{getI18nLabel(i18n, "no-data", currentLang)}</div>;
   }
 
-  interface YearFrameworkData {
-    year: string;
-    framework: string;
-    evaluated: number;
-    successful: number;
-    successRate: number;
-  }
+  // formatToPercentLang attend "fr" | "en"
+  const lang = currentLang === "en" ? "en" : "fr";
 
-  // Grouper les données par année et framework
-  const dataByYearFramework: Record<string, YearFrameworkData> = data
-    .filter((item) => item.country_code === "ALL") // Uniquement les totaux
-    .reduce((acc, item) => {
-      const key = `${item.call_year}_${item.framework}`;
-      if (!acc[key]) {
-        acc[key] = {
-          year: item.call_year,
-          framework: item.framework,
-          evaluated: 0,
-          successful: 0,
-          successRate: 0,
-        };
-      }
-      if (item.stage === "evaluated") {
-        acc[key].evaluated = item.project_number || 0;
-      } else if (item.stage === "successful") {
-        acc[key].successful = item.project_number || 0;
-      }
-      return acc;
-    }, {} as Record<string, YearFrameworkData>);
+  const metrics = Object.keys(METRIC_FIELDS) as SuccessRateMetric[];
 
-  // Calculer le taux de succès
-  Object.values(dataByYearFramework).forEach((item) => {
-    if (item.evaluated > 0) {
-      item.successRate = (item.successful / item.evaluated) * 100;
-    }
-  });
-
-  // Trier par année
-  const sortedData = Object.values(dataByYearFramework)
-    .filter((item) => item.framework !== "FP6") // Exclure FP6 (pas de données evaluated)
-    .sort((a, b) => parseInt(a.year) - parseInt(b.year));
+  // Taux par indicateur et par année
+  const dataByMetric = Object.fromEntries(metrics.map((m) => [m, groupSuccessRate(data, m)])) as Record<SuccessRateMetric, YearFrameworkData[]>;
 
   // Extraire les années uniques
-  const years = [...new Set(sortedData.map((d) => d.year))].sort();
-
-  // Liste des frameworks (sans FP6)
-  const frameworkOrder = ["FP7", "Horizon 2020", "Horizon Europe"];
-  
-  // Obtenir uniquement les frameworks qui ont des données
-  const availableFrameworks = frameworkOrder.filter((framework) =>
-    sortedData.some((item) => item.framework === framework && item.successRate > 0)
-  );
-
-  const formatNumber = (value: number) => {
-    return new Intl.NumberFormat(currentLang === "fr" ? "fr-FR" : "en-US", { 
-      maximumFractionDigits: 0
-    }).format(value);
-  };
-
-  const formatPercentage = (value: number) => {
-    return new Intl.NumberFormat(currentLang === "fr" ? "fr-FR" : "en-US", { 
-      maximumFractionDigits: 1,
-      minimumFractionDigits: 1 
-    }).format(value) + " %";
-  };
+  const years = [...new Set(dataByMetric.projects.map((d) => d.year))].sort();
 
   const labels = {
-    year: getI18nLabel(i18n, "year"),
-    evaluated: getI18nLabel(i18n, "evaluated-simple"),
-    successful: getI18nLabel(i18n, "retenus"),
-    successRate: getI18nLabel(i18n, "success-rate"),
-    caption: getI18nLabel(i18n, "caption-pillar-evolution"),
+    year: getI18nLabel(i18n, "table-year", currentLang),
+    caption: getI18nLabel(i18n, "table-caption", currentLang),
   };
 
   return (
     <div style={{ width: "100%" }}>
       <div className="fr-table-responsive">
-        <table
-          className="fr-table fr-table--bordered fr-table--sm"
-          style={{ width: "100%" }}
-        >
+        <table className="fr-table fr-table--bordered fr-table--sm" style={{ width: "100%" }}>
           <caption className="fr-sr-only">{labels.caption}</caption>
           <thead>
             <tr>
-              <th scope="col" rowSpan={2}>{labels.year}</th>
-              {availableFrameworks.map((framework) => (
-                <th scope="col" colSpan={3} key={framework} style={{ textAlign: "center" }}>
-                  {framework}
+              <th scope="col">{labels.year}</th>
+              {metrics.map((m) => (
+                <th scope="col" key={m}>
+                  {getI18nLabel(i18n, `metric-${m}`, currentLang)}
                 </th>
-              ))}
-            </tr>
-            <tr>
-              {availableFrameworks.map((framework) => (
-                <>
-                  <th scope="col" key={`${framework}-evaluated`}>{labels.evaluated}</th>
-                  <th scope="col" key={`${framework}-successful`}>{labels.successful}</th>
-                  <th scope="col" key={`${framework}-rate`}>{labels.successRate}</th>
-                </>
               ))}
             </tr>
           </thead>
           <tbody>
-            {years.map((year, index) => (
-              <tr key={index}>
+            {years.map((year) => (
+              <tr key={year}>
                 <th scope="row">{year}</th>
-                {availableFrameworks.map((framework) => {
-                  const item = sortedData.find((d) => d.year === year && d.framework === framework);
-                  return (
-                    <>
-                      <td key={`${framework}-evaluated`}>
-                        {item && item.evaluated > 0 ? formatNumber(item.evaluated) : "—"}
-                      </td>
-                      <td key={`${framework}-successful`}>
-                        {item && item.successful > 0 ? formatNumber(item.successful) : "—"}
-                      </td>
-                      <td key={`${framework}-rate`}>
-                        {item && item.successRate > 0 ? (
-                          <strong>{formatPercentage(item.successRate)}</strong>
-                        ) : "—"}
-                      </td>
-                    </>
-                  );
+                {metrics.map((m) => {
+                  const item = dataByMetric[m].find((d) => d.year === year);
+                  return <td key={m}>{item && item.evaluated > 0 ? formatToPercentLang(item.successRate, lang) : "-"}</td>;
                 })}
               </tr>
             ))}

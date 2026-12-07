@@ -3,10 +3,12 @@ import { useSearchParams } from "react-router-dom";
 
 import { getData } from "./query.js";
 import options from "./options.js";
-import { useGetParams, readingKey } from "./utils.js";
+import { useGetParams, comment, renderDataTable } from "./utils.js";
+// import { readingKey } from "./utils.js";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
 import { useChartColor } from "../../../../../../hooks/useChartColor";
+import { getI18nLabel } from "../../../../../../utils";
 
 import { EPChartsSources } from "../../../../config.js";
 
@@ -19,25 +21,26 @@ export default function FundingStackedArea() {
   const color = useChartColor();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["fundingByCountry", params],
+    queryKey: ["fundingStackedArea", params],
     queryFn: () => getData(params),
   });
 
   if (isLoading || !data) return <DefaultSkeleton />;
 
+  const chartComment = comment(data);
+  // Clé de lecture désactivée
+  // const chartReadingKey = readingKey(data);
+
   const chartId = "fundingStackedArea";
   const config = {
     id: chartId,
     title: {
-      fr: i18n.title.fr,
-      en: i18n.title.en,
+      fr: getI18nLabel(i18n, "title", "fr"),
+      en: getI18nLabel(i18n, "title", "en"),
       className: "fr-pt-2w fr-pl-1w",
     },
-    comment: {
-      fr: <>{i18n.comment.fr}</>,
-      en: <>{i18n.comment.en}</>,
-    },
-    readingKey: readingKey(data, isLoading),
+    ...(chartComment ? { comment: chartComment } : {}),
+    // ...(chartReadingKey ? { readingKey: chartReadingKey } : {}),
     sources: EPChartsSources,
     integrationURL: `/integration?chart_id=${chartId}&${params}`,
   };
@@ -45,7 +48,7 @@ export default function FundingStackedArea() {
   return (
     <div className={`chart-container chart-container--${color}`}>
       <span className="chart-badge">Global</span>
-      <ChartWrapper config={config} options={options(data, currentLang)} />
+      <ChartWrapper config={config} options={options(data, currentLang)} renderData={() => renderDataTable(data, currentLang)} />
     </div>
   );
 }

@@ -1,11 +1,11 @@
 {
   "title": {
-    "fr": "Évolution du taux de succès par framework",
-    "en": "Evolution of success rate by framework"
+    "fr": "Évolution des taux de succès des programmes-cadres depuis le 7e PCRD",
+    "en": "Trends in Framework Programme success rates since FP7"
   },
   "comment": {
-    "fr": "Évolution du taux de succès (projets réussis / projets évalués) au fil du temps pour chaque framework. Note : FP6 n'est pas affiché car les données sur les propositions évaluées ne sont pas disponibles, rendant impossible le calcul du taux de succès.",
-    "en": "Evolution of success rate (successful projects / evaluated projects) over time for each framework. Note: FP6 is not displayed because data on evaluated proposals is not available, making it impossible to calculate the success rate."
+    "fr": "Taux de succès par année d'appel, tous pays confondus, pour quatre indicateurs : projets, financements, participants et coordinations. Chaque taux rapporte la valeur des projets lauréats à celle des projets évalués. Le FP6 n'apparaît pas, faute de données sur les projets évalués.",
+    "en": "Success rates by call year, all countries combined, for four indicators: projects, funding, participants and coordinations. Each rate divides the value for successful projects by the value for evaluated projects. FP6 is not shown, as data on evaluated projects is not available."
   },
   "x-axis-title": {
     "fr": "Année",
@@ -19,16 +19,44 @@
     "fr": "Année",
     "en": "Year"
   },
-  "tooltip-success-rate": {
-    "fr": "Taux de succès",
-    "en": "Success rate"
-  },
   "tooltip-evaluated": {
-    "fr": "Projets évalués",
-    "en": "Evaluated projects"
+    "fr": "Évalués",
+    "en": "Evaluated"
   },
   "tooltip-successful": {
-    "fr": "Projets réussis",
-    "en": "Successful projects"
+    "fr": "Lauréats",
+    "en": "Successful"
+  },
+  "reading-key": {
+    "fr": "Le taux de succès en nombre de projets passe de **{firstRate}** en {firstYear} à **{lastRate}** en {lastYear}. Il atteint son niveau le plus élevé en {maxYear}, avec **{maxRate}**.",
+    "en": "The success rate in terms of number of projects went from **{firstRate}** in {firstYear} to **{lastRate}** in {lastYear}. It peaked in {maxYear}, at **{maxRate}**."
+  },
+  "metric-projects": {
+    "fr": "Projets",
+    "en": "Projects"
+  },
+  "metric-funding": {
+    "fr": "Financements",
+    "en": "Funding"
+  },
+  "metric-participants": {
+    "fr": "Participants",
+    "en": "Participants"
+  },
+  "metric-coordinations": {
+    "fr": "Coordinations",
+    "en": "Coordinations"
+  },
+  "table-caption": {
+    "fr": "Taux de succès par année et par indicateur",
+    "en": "Success rate by year and indicator"
+  },
+  "table-year": {
+    "fr": "Année",
+    "en": "Year"
+  },
+  "no-data": {
+    "fr": "Aucune donnée disponible.",
+    "en": "No data available."
   }
 }

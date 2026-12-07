@@ -4,8 +4,12 @@
     "en": "Trends in funding awarded by the European Commission, by Framework Programme since FP6"
   },
   "comment": {
-    "fr": "Évolution du total des financements obtenus par l'ensemble des pays participants depuis le FP6.",
-    "en": "Trends in total funding secured by all participating countries since FP6."
+    "fr": "Évolution du total des financements obtenus par l'ensemble des pays participants, de {firstYear} à {lastYear}.",
+    "en": "Trends in total funding secured by all participating countries, from {firstYear} to {lastYear}."
+  },
+  "reading-key": {
+    "fr": "Parmi les programmes-cadres achevés, **FP7** (2007-2013) a généré un financement total de **{fp7Total}**, tandis qu'**Horizon 2020** (2014-2020) a atteint **{h2020Total}**, soit une évolution de **{growth}**. Les données d'Horizon Europe sont encore partielles.",
+    "en": "Among completed framework programmes, **FP7** (2007-2013) generated total funding of **{fp7Total}**, while **Horizon 2020** (2014-2020) reached **{h2020Total}**, a change of **{growth}**. Data for Horizon Europe is still partial."
   },
   "x-axis-title": {
     "fr": "Année",
@@ -26,5 +30,21 @@
   "tooltip-total": {
     "fr": "Total",
     "en": "Total"
+  },
+  "table-caption": {
+    "fr": "Financements alloués par la Commission européenne, par année et par programme-cadre",
+    "en": "Funding awarded by the European Commission, by year and Framework Programme"
+  },
+  "table-year": {
+    "fr": "Année",
+    "en": "Year"
+  },
+  "table-total": {
+    "fr": "Total",
+    "en": "Total"
+  },
+  "no-data": {
+    "fr": "Aucune donnée disponible.",
+    "en": "No data available."
   }
 }

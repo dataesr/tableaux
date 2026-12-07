@@ -1,84 +1,58 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 
 import { CreateChartOptions } from "../../../../components/chart-ep";
-import { getColorByFramework } from "./utils";
+import { formatToPercentLang } from "../../../../../../utils/format";
+import { getI18nLabel } from "../../../../../../utils";
+import { getColorByMetric, groupSuccessRate, formatMetricValue, METRIC_FIELDS, type SuccessRateMetric, type YearFrameworkData } from "./utils";
 import type { EvolutionDataItem } from "./types";
 import i18n from "./i18n.json";
+
+// Style de trait et marqueur de chaque indicateur, en plus de la couleur
+const METRIC_STYLES: Record<SuccessRateMetric, { dashStyle: HighchartsInstance.DashStyleValue; symbol: string }> = {
+  projects: { dashStyle: "Solid", symbol: "circle" },
+  funding: { dashStyle: "Dash", symbol: "square" },
+  participants: { dashStyle: "Dot", symbol: "triangle" },
+  coordinations: { dashStyle: "DashDot", symbol: "diamond" },
+};
 
 export default function Options(data: EvolutionDataItem[], currentLang: string = "fr") {
   if (!data || data.length === 0) return null;
 
-  function getI18nLabel(key: string): string {
-    return i18n[key]?.[currentLang] || i18n[key]?.["fr"] || key;
-  }
+  // formatMetricValue / formatToPercentLang attendent "fr" | "en"
+  const lang = currentLang === "en" ? "en" : "fr";
 
-  interface YearFrameworkData {
-    year: string;
-    framework: string;
-    evaluated: number;
-    successful: number;
-    successRate: number;
-  }
+  const metrics = Object.keys(METRIC_FIELDS) as SuccessRateMetric[];
 
-  // Grouper les données par année et framework
-  const dataByYearFramework: Record<string, YearFrameworkData> = data
-    .filter((item) => item.country_code === "ALL") // Uniquement les totaux
-    .reduce(
-      (acc, item) => {
-        const key = `${item.call_year}_${item.framework}`;
-        if (!acc[key]) {
-          acc[key] = {
-            year: item.call_year,
-            framework: item.framework,
-            evaluated: 0,
-            successful: 0,
-            successRate: 0,
-          };
-        }
-        if (item.stage === "evaluated") {
-          acc[key].evaluated = item.project_number || 0;
-        } else if (item.stage === "successful") {
-          acc[key].successful = item.project_number || 0;
-        }
-        return acc;
-      },
-      {} as Record<string, YearFrameworkData>,
-    );
-
-  // Calculer le taux de succès
-  Object.values(dataByYearFramework).forEach((item) => {
-    if (item.evaluated > 0) {
-      item.successRate = (item.successful / item.evaluated) * 100;
-    }
-  });
-
-  // Trier par année
-  const sortedData = Object.values(dataByYearFramework)
-    .filter((item) => item.framework !== "FP6") // Exclure FP6 (pas de données evaluated)
-    .sort((a, b) => parseInt(a.year) - parseInt(b.year));
+  // Taux par indicateur et par année (sans FP6, pas de données evaluated)
+  const dataByMetric = Object.fromEntries(metrics.map((m) => [m, groupSuccessRate(data, m)])) as Record<SuccessRateMetric, YearFrameworkData[]>;
 
   // Extraire les années uniques
-  const years = [...new Set(sortedData.map((d) => d.year))].sort();
+  const years = [...new Set(dataByMetric.projects.map((d) => d.year))].sort();
 
-  // Créer les séries par framework (sans FP6)
-  const frameworkOrder = ["FP7", "Horizon 2020", "Horizon Europe"];
-  const series = frameworkOrder.map((framework) => {
-    const frameworkData = years.map((year) => {
-      const item = sortedData.find((d) => d.year === year && d.framework === framework);
-      return item ? item.successRate : null;
-    });
+  // Créer une série par indicateur
+  const series = metrics
+    .map((metric) => {
+      const metricData = years.map((year) => {
+        const item = dataByMetric[metric].find((d) => d.year === year);
+        return item && item.evaluated > 0 ? item.successRate : null;
+      });
 
-    return {
-      name: framework,
-      type: "line" as const,
-      data: frameworkData,
-      color: getColorByFramework(framework),
-      marker: {
-        enabled: true,
-        radius: 4,
-      },
-    };
-  });
+      return {
+        name: getI18nLabel(i18n, `metric-${metric}`, currentLang),
+        type: "line" as const,
+        data: metricData,
+        color: getColorByMetric(metric),
+        dashStyle: METRIC_STYLES[metric].dashStyle,
+        marker: {
+          enabled: true,
+          radius: 4,
+          symbol: METRIC_STYLES[metric].symbol,
+        },
+        custom: { metric },
+      };
+    })
+    // Retirer les courbes sans aucune donnée
+    .filter((serie) => serie.data.some((value) => value !== null));
 
   const newOptions: HighchartsInstance.Options = {
     chart: {
@@ -91,17 +65,18 @@ export default function Options(data: EvolutionDataItem[], currentLang: string =
     xAxis: {
       categories: years,
       title: {
-        text: getI18nLabel("x-axis-title"),
+        text: getI18nLabel(i18n, "x-axis-title", currentLang),
       },
     },
     yAxis: {
       min: 0,
-      max: 100,
       title: {
-        text: getI18nLabel("y-axis-title"),
+        text: getI18nLabel(i18n, "y-axis-title", currentLang),
       },
       labels: {
-        format: "{value}%",
+        formatter: function () {
+          return formatToPercentLang(Number(this.value), lang);
+        },
       },
     },
     legend: {
@@ -112,18 +87,22 @@ export default function Options(data: EvolutionDataItem[], currentLang: string =
     tooltip: {
       shared: true,
       formatter: function () {
-        let s = `<b>${getI18nLabel("tooltip-year")} ${this.key}</b><br/>`;
+        let s = `<b>${getI18nLabel(i18n, "tooltip-year", currentLang)} ${this.key}</b><br/>`;
 
         this.points?.forEach((point) => {
+          // Ne pas afficher les indicateurs sans taux cette année-là
+          if (point.y === null || point.y === undefined) return;
           const year = years[point.index];
-          const framework = point.series.name;
-          const yearFrameworkData = sortedData.find((d) => d.year === year && d.framework === framework);
+          const metric = point.series.userOptions.custom?.metric as SuccessRateMetric;
+          const yearFrameworkData = dataByMetric[metric].find((d) => d.year === year);
 
-          s += `<span style="color:${point.color}">\u25CF</span> ${point.series.name}: <b>${point.y?.toFixed(1)}%</b><br/>`;
+          s += `<span style="color:${point.color}">●</span> ${point.series.name}: <b>${formatToPercentLang(point.y, lang)}</b><br/>`;
           if (yearFrameworkData) {
-            s += `&nbsp;&nbsp;&nbsp;&nbsp;${getI18nLabel("tooltip-successful")}: ${yearFrameworkData.successful} / ${getI18nLabel(
+            s += `&nbsp;&nbsp;&nbsp;&nbsp;${getI18nLabel(i18n, "tooltip-successful", currentLang)}: ${formatMetricValue(yearFrameworkData.successful, metric, lang)} / ${getI18nLabel(
+              i18n,
               "tooltip-evaluated",
-            )}: ${yearFrameworkData.evaluated}<br/>`;
+              currentLang,
+            )}: ${formatMetricValue(yearFrameworkData.evaluated, metric, lang)}<br/>`;
           }
         });
 

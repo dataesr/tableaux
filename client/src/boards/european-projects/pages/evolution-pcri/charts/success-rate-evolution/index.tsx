@@ -7,6 +7,8 @@ import { useGetParams, readingKey, renderDataTable } from "./utils.js";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
 import { useChartColor } from "../../../../../../hooks/useChartColor";
+import { getI18nLabel } from "../../../../../../utils";
+import { renderBold } from "../../../../utils/levelsGet";
 
 import { EPChartsSources } from "../../../../config.js";
 
@@ -25,19 +27,21 @@ export default function SuccessRateEvolution() {
 
   if (isLoading || !data) return <DefaultSkeleton />;
 
+  const chartReadingKey = readingKey(data);
+
   const chartId = "successRateEvolution";
   const config = {
     id: chartId,
     title: {
-      fr: i18n.title.fr,
-      en: i18n.title.en,
+      fr: getI18nLabel(i18n, "title", "fr"),
+      en: getI18nLabel(i18n, "title", "en"),
       className: "fr-pt-2w fr-pl-1w",
     },
     comment: {
-      fr: <>{i18n.comment.fr}</>,
-      en: <>{i18n.comment.en}</>,
+      fr: renderBold(getI18nLabel(i18n, "comment", "fr")),
+      en: renderBold(getI18nLabel(i18n, "comment", "en")),
     },
-    readingKey: readingKey(data, isLoading),
+    ...(chartReadingKey ? { readingKey: chartReadingKey } : {}),
     sources: EPChartsSources,
     integrationURL: `/integration?chart_id=${chartId}&${params}`,
   };
