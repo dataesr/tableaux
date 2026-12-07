@@ -1,7 +1,7 @@
 import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.src.js";
 
-import { createChartOptions } from "../../../../../../components/chart-wrapper/default-options.ts";
 import { getCssColor } from "../../../../../../utils/colors";
+import { createChartOptions } from "../../../../components/default-options.ts";
 import { PEU_FIABLE } from "../../../../utils";
 import { getCategorie } from "./utils.tsx";
 import type { Vue } from "./utils.tsx";
