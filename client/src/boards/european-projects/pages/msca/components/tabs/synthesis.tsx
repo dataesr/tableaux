@@ -1,6 +1,5 @@
 import { useSearchParams } from "react-router-dom";
 
-import { getCountryAdjectives } from "../../../../../../components/country-selector/utils";
 import { getI18nLabel } from "../../../../../../utils";
 import { MscaDestinationCards, MscaPanelCards, MscaSynthesisCards } from "../../../../components/cards/msca";
 import DestinationChart from "../../charts/destination-chart";
@@ -15,8 +14,6 @@ export default function SyntheseContent() {
   const rangeOfYears = searchParams.get("range_of_years");
   const callYear = rangeOfYearsToApiFormat(rangeOfYears);
   const currentLang = searchParams.get("language") || "fr";
-
-  const countryAdj = getCountryAdjectives(countryCode, currentLang);
 
   return (
     <div>
