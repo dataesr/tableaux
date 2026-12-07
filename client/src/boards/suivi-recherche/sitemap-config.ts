@@ -16,6 +16,5 @@ export const SITEMAP: BoardSitemapConfig = {
     { label: "Financements et distinctions : profil", href: `${BASE}/financements` },
     { label: "Financements et distinctions : établissements", href: `${BASE}/financements?section=etablissements` },
     { label: "Financements et distinctions : international", href: `${BASE}/financements?section=international` },
-    { label: "Innovation", href: `${BASE}/innovation` },
   ],
 }

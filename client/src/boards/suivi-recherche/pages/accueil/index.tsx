@@ -1,10 +1,11 @@
 import { Col, Container, Row, Title } from "@dataesr/dsfr-plus"
-import { Link } from "react-router-dom"
-
-import { isInDevelopment } from "../../../../utils"
+import { Link, useLocation } from "react-router-dom"
+import { isInnovationVisible } from "../../preview.ts"
 import "./styles.scss"
 
 export default function AccueilPage() {
+  const { search } = useLocation()
+
   return (
     <div className="sr-accueil">
       <section className="sr-accueil__hero">
@@ -44,18 +45,20 @@ export default function AccueilPage() {
                     <h2 className="fr-card__title">
                       <Link to="/suivi-recherche/financements">Financements et distinctions</Link>
                     </h2>
-                    <p className="fr-card__desc">Bourses ERC, projets ANR, nominations à l'IUF et médailles du CNRS d'un pays ou d'un établissement.</p>
+                    <p className="fr-card__desc">
+                      Bourses ERC, projets ANR, nominations à l'IUF et médailles du CNRS d'un pays ou d'un établissement.
+                    </p>
                   </div>
                 </div>
               </div>
             </Col>
-            {isInDevelopment() && (
+            {isInnovationVisible(search) && (
               <Col xs="12" md="6" lg="4">
                 <div className="fr-card fr-enlarge-link">
                   <div className="fr-card__body">
                     <div className="fr-card__content">
                       <h2 className="fr-card__title">
-                        <Link to="/suivi-recherche/innovation">Innovation</Link>
+                        <Link to="/suivi-recherche/innovation?preview=innovation">Innovation</Link>
                       </h2>
                       <p className="fr-card__desc">Startups, brevets, entreprises privées.</p>
                     </div>

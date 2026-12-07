@@ -1,7 +1,7 @@
 import { useLocation } from "react-router-dom";
-
 import { Layout } from "../../../../layout/layout";
-import { getI18nLabel, isInDevelopment } from "../../../../utils";
+import { getI18nLabel } from "../../../../utils";
+import { isInnovationVisible } from "../../preview.ts";
 import { useSection as useBibliometrieSection } from "../../pages/bibliometrie/sections.ts";
 import { useSection as useFinancementsSection } from "../../pages/financements/sections.ts";
 import { useSection as useInnovationSection } from "../../pages/innovation/sections.ts";
@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { key: "accueil", icon: "home-4-line", to: `${BASE}/accueil` },
   { key: "bibliometrie", to: `${BASE}/bibliometrie` },
   { key: "fundings", to: `${BASE}/financements` },
-  ...(isInDevelopment() ? [{ key: "innovation", to: `${BASE}/innovation` }] : []),
+  { key: "innovation", to: `${BASE}/innovation` }
 ];
 
 // Le header DSFR passe sa navigation dans une modale pilotée par le JS du DSFR, qui n'est pas chargé :
@@ -31,7 +31,8 @@ export default function GlobalLayout() {
     || (pathname === `${BASE}/innovation` && innovationSection.id === "international");
 
 
-  const items = NAV_ITEMS.map(({ key, icon, to }) => {
+  const navItems = !isInnovationVisible(search) ? NAV_ITEMS.filter(i => i.key !== "innovation") : NAV_ITEMS;
+  const items = navItems.map(({ key, icon, to }) => {
     const params = new URLSearchParams(search);
     if (to !== pathname) params.delete("section");
     if (to !== `${BASE}/innovation`) {

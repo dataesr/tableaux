@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { useTitle } from "../../hooks/usePageTitle.tsx";
-import NotFoundPage from "../../pages/not-found/index.tsx";
+import NotFoundPage from "../../pages/not-found/index.tsx"
 import { getI18nLabel } from "../../utils";
 import GlobalLayout from "./components/layouts/global-layout.tsx";
+import { isInnovationVisible } from "./preview.ts";
 import AccueilPage from "./pages/accueil/index.tsx";
 import BibliometriePage from "./pages/bibliometrie/index.tsx";
 import FinancementsPage from "./pages/financements/index.tsx";
@@ -18,6 +19,8 @@ const RouteWithTitle = ({ titleKey, element }) => {
 };
 
 export default function SuiviRechercheRoutes() {
+  const { search } = useLocation()
+
   return (
     <Routes>
       <Route element={<GlobalLayout />}>
@@ -26,8 +29,10 @@ export default function SuiviRechercheRoutes() {
         {/* Onglets dans le paramètre `section` (titre de l'onglet fixé par la page) */}
         <Route path="bibliometrie" element={<BibliometriePage />} />
         <Route path="financements" element={<FinancementsPage />} />
-        <Route path="innovation" element={<InnovationPage />} />
         <Route path="plan-du-site" element={<Navigate to="/plan-du-site?from=suivi-recherche" replace />} />
+      </Route>
+      <Route element={isInnovationVisible(search) ? <GlobalLayout /> : <NotFoundPage />}>
+        <Route path="innovation" element={<InnovationPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
