@@ -28,7 +28,22 @@ export default function Tab1() {
           <li>
             <strong>Pays</strong>
             <br />
-                        Les territoires d'outre-mer sont rattachés au pays dont ils dépendent, qu'il s'agisse d'un État membre ou non (par exemple, Porto Rico et Guam sont comptabilisés avec les États-Unis). Le périmètre « France » inclut donc l'ensemble des territoires ultramarins : les départements et régions d'outre-mer (Guadeloupe, Guyane, Martinique, Mayotte, La Réunion), les collectivités d'outre-mer (Polynésie française, Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon, Wallis-et-Futuna), la Nouvelle-Calédonie, les Terres australes et antarctiques françaises et Clipperton. Il comprend également les écoles françaises à l'étranger : l'École française d'Athènes, l'École française de Rome, la Casa de Velázquez (Madrid), l'Institut français d'archéologie orientale (Le Caire) et l'École française d'Extrême-Orient.
+            Les territoires d'outre-mer sont rattachés au pays dont ils dépendent, qu'il s'agisse d'un État membre ou non (par exemple, Porto Rico et Guam sont comptabilisés avec les États-Unis). Le périmètre « France » inclut donc l'ensemble des territoires ultramarins : les départements et régions d'outre-mer (Guadeloupe, Guyane, Martinique, Mayotte, La Réunion), les collectivités d'outre-mer (Polynésie française, Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon, Wallis-et-Futuna), la Nouvelle-Calédonie, les Terres australes et antarctiques françaises et Clipperton. Il comprend également les écoles françaises à l'étranger : l'École française d'Athènes, l'École française de Rome, la Casa de Velázquez (Madrid), l'Institut français d'archéologie orientale (Le Caire) et l'École française d'Extrême-Orient.
+          </li>
+          <li>
+            <strong>Entités européennes et internationales</strong>
+            <br />
+            Ces entités ne sont rattachées à aucun pays mais à une zone spécifique (zone européenne ou zone internationale). Leur repérage permet de proposer deux visions de la participation au programme-cadre : une vision proche de celle
+            de la Commission européenne, qui les conserve dans le calcul des indicateurs, ou une vision plus nationale, qui les exclut.
+            <br />
+            Elles comprennent :
+            <ul style={{ listStyle: "circle", paddingLeft: "1.2rem" }}>
+              <li>les organisations internationales et intergouvernementales (CERN, ESA, EMBL, ESO, OCDE…),</li>
+              <li>les institutions et agences de l'Union européenne, y compris le Centre commun de recherche (JRC),</li>
+              <li>les réseaux et associations européens : communautés de la connaissance et de l'innovation de l'EIT, GÉANT, association COST.</li>
+            </ul>
+            Ces entités sont repérées manuellement. La liste n'est pas exhaustive et peut évoluer en fonction des échanges entre les services.
+            {/* TODO: liste complète des entités (accordéon) */}
           </li>
         </ul>
       </div>
@@ -61,16 +76,16 @@ export default function Tab1() {
             Dans la plupart des projets du PCRI, les candidats constituent un consortium composé d’un coordinateur et de participants. Le coordinateur est l'interlocuteur privilégié de la Commission en particulier pendant la négociation, puis tout au
             long du projet. Si le projet est coordonné par une institution française, la France compte une coordination.
             <br />
-            <em>Périmètre des coordinations:</em>
+            <em>Périmètre des coordinations :</em>
             <br />
-            La notion de "coordination" s'appliquent ici strictement aux projets de recherche collaboratifs nécessitant la constitution et l'animation d'un consortium multi-partenaires. Par conséquent, les indicateurs présentés excluent les
+            La notion de « coordination » s'applique ici strictement aux projets de recherche collaboratifs nécessitant la constitution et l'animation d'un consortium multi-partenaires. Par conséquent, les indicateurs présentés excluent les
             financements à bénéficiaire unique :
             <ul style={{ listStyle: "circle", paddingLeft: "1.2rem" }}>
-              <li>ERC (STG, COG, ADG, POC, SYG),</li>
+              <li>ERC (STG, COG, ADG, POC, SyG),</li>
               <li>MSCA (Postdoctoral Fellowships, COFUND),</li>
               <li>EIC Accelerator,</li>
             </ul>
-            ainsi que les programmes de réseaux et d'infrastructures spécifiques tels que les actions COST et le projet GEANT, dont les modes de gouvernance et de gestion financière différent des instruments collaboratifs classiques.
+            ainsi que les programmes de réseaux et d'infrastructures spécifiques tels que les actions COST et le projet GEANT, dont les modes de gouvernance et de gestion financière diffèrent des instruments collaboratifs classiques.
           </li>
           <li>
             <strong>Financements demandés ou obtenus</strong>
@@ -107,7 +122,7 @@ export default function Tab1() {
           <li>
             <strong>Collaborations</strong>
             <br />
-            Les collaborations se déduisent des projets et des participations : deux pays collaborent lorsqu'au moins un participant de chaque pays figurent dans un même projet. Le nombre de projets en commun mesure l’intensité de la collaboration,
+            Les collaborations se déduisent des projets et des participations : deux pays collaborent lorsqu'au moins un participant de chaque pays figure dans un même projet. Le nombre de projets en commun mesure l’intensité de la collaboration,
             et la répartition des coordinations au sein des consortiums en précise la nature.
           </li>
         </ul>

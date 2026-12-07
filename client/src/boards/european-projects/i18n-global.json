@@ -388,20 +388,20 @@
     "fr": "Synthèse"
   },
   "tab1": {
-    "en": "Definitions and scope",
-    "fr": "Définitions et périmètre"
+    "en": "Scope and indicators",
+    "fr": "Périmètre et indicateurs"
   },
   "tab2": {
     "en": "Entity processing,",
     "fr": "Traitement des entités"
   },
   "tab3": {
-    "en": "methodology - tab3",
-    "fr": "methodologie - tab3"
+    "en": "Data processing",
+    "fr": "Traitement des données"
   },
   "tab4": {
-    "en": "methodology - tab4",
-    "fr": "methodologie - tab4"
+    "en": "Glossary and useful links",
+    "fr": "Glossaire et liens utiles"
   },
   "timeline-subtitle": {
     "en": "From 2002 to today: four generations of programmes",
