@@ -8,13 +8,13 @@ export function getCountryInfo(iso3) {
     return null;
   }
   return {
-    continent: data.continents,
-    flag: data.flags[0],
-    iso3: data.cca3,
-    iso2: data.cca2,
-    name_fr: data.translations.fra.common,
-    name_en: data.name.common,
-  };
+    continent: data.continents || "",
+    flag: data.flags[0] || "",
+    iso3: data.cca3 || "",
+    iso2: data.cca2 || "",
+    name_fr: data.translations.fra.common || "",
+    name_en: data.name.common || "",
+  }
 }
 
 /**

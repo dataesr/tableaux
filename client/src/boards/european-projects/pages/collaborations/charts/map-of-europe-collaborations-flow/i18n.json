@@ -14,5 +14,21 @@
   "tooltip-flows": {
     "fr": "{point.toName} : <b>{point.weight}</b> projets en commun",
     "en": "{point.toName}: <b>{point.weight}</b> common projects"
+  },
+  "table-caption": {
+    "fr": "Tableau des collaborations",
+    "en": "Collaborations table"
+  },
+  "header-from": {
+    "fr": "De",
+    "en": "From"
+  },
+  "header-to": {
+    "fr": "À",
+    "en": "To"
+  },
+  "header-weight": {
+    "fr": "Nombre de projets lauréats en commun",
+    "en": "Number of joint successful projects"
   }
 }

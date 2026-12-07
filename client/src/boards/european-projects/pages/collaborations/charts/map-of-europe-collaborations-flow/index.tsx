@@ -2,15 +2,50 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import { CreateChartOptions } from "../../../../components/chart-ep";
+import { fillPlaceholders } from "../../../../utils/levelsGet"
 import { getCollaborations } from "../countries-collaborations-table/query";
+import { getCountryInfo } from "../../../../../../components/country-selector/utils"
+import { getCountryNameWithArticle, getCountryNameWithDe } from "../../../../utils/country-mapping"
+import { getI18nLabel } from "../../../../../../utils"
 import { useGetParams } from "../countries-collaborations-table/utils";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
+import i18n from "./i18n.json"
 import MapSkeleton from "../../../../../../components/charts-skeletons/map";
-import { fillPlaceholders } from "../../../../utils/levelsGet";
-import { getCountryNameWithArticle, getCountryNameWithDe } from "../../../../utils/country-mapping";
+import Options from "./options"
 
-import Options from "./options";
-import i18n from "./i18n.json";
+function renderDataTable(data, currentLang, nbToShow) {
+  if (!data) return null
+  data = data.slice(0, nbToShow)
+  return (
+    <div className="fr-table fr-table--sm fr-table--bordered fr-p-1w">
+      <div className="fr-table__wrapper">
+        <div className="fr-table__container">
+          <div className="fr-table__content">
+            <table>
+              <caption className="fr-sr-only">{getI18nLabel(i18n, "table-caption", currentLang)}</caption>
+              <thead>
+                <tr>
+                  <th>{getI18nLabel(i18n, "header-from", currentLang)}</th>
+                  <th>{getI18nLabel(i18n, "header-to", currentLang)}</th>
+                  <th>{getI18nLabel(i18n, "header-weight", currentLang)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((d, i) => (
+                  <tr key={i}>
+                    <td>{getCountryInfo(d.from)[`name_${currentLang}`]}</td>
+                    <td>{getCountryInfo(d.to)[`name_${currentLang}`]}</td>
+                    <td>{d.weight}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function MapOfEuropeCollaborationsFlow({ nbToShow }) {
   const [searchParams] = useSearchParams();
@@ -50,5 +85,5 @@ export default function MapOfEuropeCollaborationsFlow({ nbToShow }) {
     return <MapSkeleton />;
   }
 
-  return <ChartWrapper config={config} options={options} constructorType={"mapChart"} />;
+  return <ChartWrapper config={config} options={options} constructorType={"mapChart"} renderData={() => renderDataTable(dataMap, currentLang, nbToShow)} />
 }

@@ -42,14 +42,14 @@ const EU_ASSO_COUNTRIES_ISO3 = [
   "SWE",
   "UKR",
   "XKX",
-];
+]
 
 function getEuropeanUnionCountriesIso3() {
-  return EU_ASSO_COUNTRIES_ISO3;
+  return EU_ASSO_COUNTRIES_ISO3
 }
 
 function isAnEuropeanUnionCountry(country_code) {
-  return EU_ASSO_COUNTRIES_ISO3.includes(country_code);
+  return EU_ASSO_COUNTRIES_ISO3.includes(country_code)
 }
 
-export { getEuropeanUnionCountriesIso3, isAnEuropeanUnionCountry };
+export { getEuropeanUnionCountriesIso3, isAnEuropeanUnionCountry }
