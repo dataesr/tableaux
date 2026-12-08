@@ -17,6 +17,8 @@ const router = new express.Router();
 const BASE = "/suivi-recherche/innovation/brevets";
 const ENTITE_NATIONALE = "FR";
 const ROR_PATTERN = /^0[a-z0-9]{6}[0-9]{2}$/;
+const DOMAINES = ["LS", "PE", "SH"];
+const CODE_PATTERN = /^[A-Za-z0-9]+$/;
 export const BREVETS_NB_ANNEES_PROVISOIRES = 2;
 export const BREVETS_SEUIL_FAMILLES = 20;
 const NB_CPC = 20;
@@ -48,9 +50,15 @@ function parseYear(value, name) {
 }
 
 function parseFilters(query, annees) {
-  const { ror_id, year_min, year_max, include_components } = query;
+  const { ror_id, year_min, year_max, include_components, discipline, domaine } = query;
   if (ror_id && (typeof ror_id !== "string" || !ROR_PATTERN.test(ror_id))) {
     throw new BadRequestError("invalid ror_id");
+  }
+  if (discipline && (typeof discipline !== "string" || !CODE_PATTERN.test(discipline))) {
+    throw new BadRequestError("invalid discipline");
+  }
+  if (domaine && (typeof domaine !== "string" || !DOMAINES.includes(domaine))) {
+    throw new BadRequestError(`domaine must be one of ${DOMAINES.join(", ")}`);
   }
 
   const debutDemande = year_min === undefined ? annees[0] : parseYear(year_min, "year_min");
@@ -61,6 +69,7 @@ function parseFilters(query, annees) {
   return {
     debut,
     avecComposantes: parseIncludeComponents(include_components),
+    panelMatch: discipline ?? (domaine ? { $regex: `^${domaine}` } : null),
     entiteId: ror_id ?? ENTITE_NATIONALE,
     fin,
     periode: debut <= fin ? [debut, fin] : null,
@@ -88,6 +97,7 @@ async function getScienceQuery(filters, { cpc = false } = {}) {
     ...(await matchEntites(Array.isArray(filters.entiteId) ? filters.entiteId : [filters.entiteId], filters.avecComposantes)),
     perimetre: cpc ? "sous_classe_cpc" : "toutes_cpc",
     ...(cpc && { cpc_code: { $ne: null } }),
+    ...(filters.panelMatch && { panels_erc_candidats: filters.panelMatch }),
     ...(filters.periode && { annee: { $gte: filters.periode[0], $lte: filters.periode[1] } }),
   };
 }

@@ -10,6 +10,12 @@ GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?yea
 ### Indicateurs science-brevet
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?year_min=2015&year_max=2026
 
+### Indicateurs science-brevet filtrés sur un panel ERC
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?year_min=2015&year_max=2026&discipline=PE2
+
+### Profil CPC filtré sur un domaine ERC
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/profil?year_min=2015&year_max=2026&domaine=LS
+
 ### L'indicateur disponible distingue une absence de données d'un zéro observé
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/indicateurs?ror_id=035xkbk20&year_min=2015&year_max=2026
 

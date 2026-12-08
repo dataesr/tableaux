@@ -22,7 +22,6 @@ export { ENTITE_NATIONALE };
 //   composante           composante ANR du plan d'action de l'ANR (anr_meta.composantes) ; absent = tous les projets ANR
 //   dispositif           blocs affichés de la page Financements et distinctions (`erc`, `anr`, `prix`), séparés par des virgules ; absent = tous
 //   sujet                 blocs affichés de la page Innovation (`brevets`, `startups`), séparés par des virgules ; absent = tous
-//   secteur               identifiant d'un secteur BPI ; absent = tous secteurs (innovation)
 // Une valeur par défaut n'est jamais écrite dans l'URL ; une valeur inconnue est ignorée.
 export function useSetParams() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -67,7 +66,6 @@ export function useSelection(meta?: Pick<BiblioMeta, "annees">, entites?: Entite
     disciplineCode: searchParams.get("discipline") ?? undefined,
     domaineCode: searchParams.get("domaine") ?? undefined,
     entiteId: !pays && etablissement ? etablissement.entite_id : ENTITE_NATIONALE,
-    secteur: searchParams.get("secteur") ?? undefined,
   };
 
   return { etablissement, selection, setParams };

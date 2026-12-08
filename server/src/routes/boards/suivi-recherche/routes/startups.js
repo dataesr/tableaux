@@ -10,6 +10,8 @@ const router = new express.Router();
 const ENTITE_NATIONALE = "FR";
 const ROR_PATTERN = /^0[a-z0-9]{6}[0-9]{2}$/;
 const STARTUPS_BASE = "/suivi-recherche/innovation/startups";
+const DOMAINES = ["LS", "PE", "SH"];
+const CODE_PATTERN = /^[A-Za-z0-9]+$/;
 
 async function getMeta() {
   const meta = await (await getCollection("startups_meta"))
@@ -43,6 +45,19 @@ function getSecteur(query) {
     throw new BadRequestError("secteur must be a valid sector identifier");
   }
   return { code: query.secteur, libelle };
+}
+
+function getPanelMatch(query) {
+  const { discipline, domaine } = query;
+  if (discipline && (typeof discipline !== "string" || !CODE_PATTERN.test(discipline))) {
+    throw new BadRequestError("invalid discipline");
+  }
+  if (domaine && (typeof domaine !== "string" || !DOMAINES.includes(domaine))) {
+    throw new BadRequestError(`domaine must be one of ${DOMAINES.join(", ")}`);
+  }
+  if (discipline) return discipline;
+  if (domaine) return { $regex: `^${domaine}` };
+  return null;
 }
 
 function getSecteurLibelle(row) {
@@ -100,6 +115,7 @@ router.route(`${STARTUPS_BASE}/evolution`).get(async (req, res) => {
 
   const entiteId = ror_id ?? ENTITE_NATIONALE;
   const avecComposantes = parseIncludeComponents(req.query.include_components);
+  const panelMatch = getPanelMatch(req.query);
   const secteur = getSecteur(req.query);
   const periode = getPeriode(req.query, meta.annees);
   const sources = getSourcesStartupsBpi(meta);
@@ -115,6 +131,7 @@ router.route(`${STARTUPS_BASE}/evolution`).get(async (req, res) => {
     .find({
       ...(await matchEntites([entiteId], avecComposantes)),
       annee: { $gte: periode[0], $lte: periode[1] },
+      ...(panelMatch && { panels_erc_candidats: panelMatch }),
     }, { projection: { _id: 0, annee: 1, nb_startups: 1, is_deeptech: 1, secteur: 1, statut_bpi: 1 } })
     .sort({ annee: 1 })
     .toArray();
@@ -165,6 +182,7 @@ router.route(`${STARTUPS_BASE}/profil`).get(async (req, res) => {
   if (!meta.bpi?.source) throw new NotFoundError("Startup BPI metadata is unavailable");
   const entiteId = ror_id ?? ENTITE_NATIONALE;
   const avecComposantes = parseIncludeComponents(req.query.include_components);
+  const panelMatch = getPanelMatch(req.query);
   const secteur = getSecteur(req.query);
   const periode = getPeriode(req.query, meta.annees);
   const empty = {
@@ -177,6 +195,7 @@ router.route(`${STARTUPS_BASE}/profil`).get(async (req, res) => {
   const effectifs = await (await getCollection("startups")).find({
     ...(await matchEntites([entiteId], avecComposantes)),
     annee: { $gte: periode[0], $lte: periode[1] },
+    ...(panelMatch && { panels_erc_candidats: panelMatch }),
   }, {
     projection: {
       _id: 0, annee: 1, nb_startups: 1, secteur: 1, secteur_deeptech: 1,

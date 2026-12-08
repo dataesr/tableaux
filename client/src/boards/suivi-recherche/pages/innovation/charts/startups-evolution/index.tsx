@@ -112,9 +112,11 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
     ? "la France"
     : entites.find(({ entite_id: id }) => id === selection.entiteId)?.nom ?? selection.entiteId;
   const entiteNom = selection.avecComposantes ? `${nom} (avec ses établissements composantes)` : nom;
+  const panel = selection.disciplineCode ? `panel candidat ${selection.disciplineCode}`
+    : selection.domaineCode ? `domaine ${selection.domaineCode}` : null;
   const demande = useMemo(
-    () => (query.data ? { data: query.data, entiteNom, meta } : null),
-    [entiteNom, meta, query.data],
+    () => (query.data ? { data: query.data, entiteNom, meta, panel } : null),
+    [entiteNom, meta, panel, query.data],
   );
   const { applied, busy } = useRenderTransition(demande, query.isPlaceholderData);
   const options = useMemo(
@@ -133,7 +135,11 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
   }
   if (query.isLoading || !applied) return <DefaultSkeleton />;
   if (!applied.data.annees.length || !options) {
-    return <p className="fr-text--sm">Aucune donnée de création pour cette sélection.</p>;
+    return (
+      <ChartBusy busy={query.isPlaceholderData || busy}>
+        <p className="fr-text--sm" role="status">Aucune donnée de création pour cette sélection.</p>
+      </ChartBusy>
+    );
   }
   if (applied.data.annees.every(({ nb_startups }) => nb_startups === null)) {
     return (
@@ -143,11 +149,8 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
     );
   }
 
-  const titre = `Créations de start-ups par année · ${applied.entiteNom}${applied.data.secteur ? ` · ${applied.data.secteur.libelle}` : ""}`;
-  const entiteEtSecteur = applied.data.secteur
-    ? `${applied.entiteNom}, secteur ${applied.data.secteur.libelle}`
-    : applied.entiteNom;
-  const lecture = getLecture(applied.data.annees, entiteEtSecteur);
+  const titre = `Créations de start-ups par année · ${applied.entiteNom}${applied.panel ? ` · ${applied.panel}` : ""}`;
+  const lecture = getLecture(applied.data.annees, applied.entiteNom);
   const controles = applied.meta.controles;
   const anneesProvisoires = applied.data.annees.filter(({ provisoire }) => provisoire).map(({ annee }) => annee);
   const datesBpi = applied.data.sources.find(({ libelle }) => libelle.startsWith("Bpifrance"))?.date;
@@ -164,14 +167,14 @@ export default function StartupsEvolutionChart({ entites, meta, selection }: Pro
                 {"Nombre de SIREN distincts par année de création, ventilé selon la classification deeptech de Bpifrance. Les statuts non renseignés restent séparés des non-deeptech. Cette classification est observée à la date "}
                 {datesBpi ?? "non renseignée"}
                 {", et non à la date de création. France : chaque SIREN valide compte une fois, même sans structure liée exploitable. Pour un établissement, un SIREN est compté une fois si au moins un SIRET lié se résout vers un ROR unique ; une start-up peut être comptée pour plusieurs établissements. "}
-                {applied.data.secteur && `Secteur sélectionné : ${applied.data.secteur.libelle}. `}
+                {"Les panels ERC candidats sont déduits des classifications BPI : ce rapprochement exploratoire ne prouve pas une discipline de recherche et les panels se recoupent. "}
                 {controles.nb_sirets_ambigus}{" "}
                 {" SIRET sont ambigus et "}
                 {controles.nb_sirets_non_resolus}{" "}
                 {" ne sont pas résolus parmi "}
                 {controles.nb_sirets_distincts}{" "}
                 {" SIRET distincts. Le recensement est incomplet : un zéro observé n’établit pas l’absence de création. "}
-                {meta.date_observation && `État de la source au ${meta.date_observation}. `}
+                {applied.meta.date_observation && `État de la source au ${applied.meta.date_observation}. `}
                 {anneesProvisoires.length > 0 && `${anneesProvisoires.join(", ")} : année provisoire.`}
               </>
             ),

@@ -8,13 +8,13 @@ const meta = {
   methode: ["Les indicateurs sont provisoires."],
 };
 const scienceRows = [
-  { entite_id: "FR", annee: 2020, cpc_code: null, perimetre: "toutes_cpc", nb_familles: 100, nb_familles_avec_science: 20, nb_dois: 30, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
-  { entite_id: "FR", annee: 2021, cpc_code: null, perimetre: "toutes_cpc", nb_familles: 200, nb_familles_avec_science: 80, nb_dois: 120, nb_familles_reference: 200, nb_familles_avec_science_reference: 40 },
-  { entite_id: "FR", annee: 2022, cpc_code: null, perimetre: "toutes_cpc", nb_familles: 100, nb_familles_avec_science: 50, nb_dois: 80, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
-  { entite_id: "012345678", annee: 2020, cpc_code: null, perimetre: "toutes_cpc", nb_familles: 40, nb_familles_avec_science: 10, nb_dois: 12, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
-  { entite_id: "012345678", annee: 2021, cpc_code: null, perimetre: "toutes_cpc", nb_familles: 50, nb_familles_avec_science: 20, nb_dois: 25, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
-  { entite_id: "012345678", annee: 2020, cpc_code: "A61K", perimetre: "sous_classe_cpc", nb_familles: 30, nb_familles_avec_science: 9, nb_dois: 12, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
-  { entite_id: "012345678", annee: 2021, cpc_code: "A61K", perimetre: "sous_classe_cpc", nb_familles: 10, nb_familles_avec_science: 1, nb_dois: 2, nb_familles_reference: 200, nb_familles_avec_science_reference: 40 },
+  { entite_id: "FR", annee: 2020, cpc_code: null, perimetre: "toutes_cpc", panels_erc_candidats: ["LS1", "PE2"], nb_familles: 100, nb_familles_avec_science: 20, nb_dois: 30, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
+  { entite_id: "FR", annee: 2021, cpc_code: null, perimetre: "toutes_cpc", panels_erc_candidats: ["PE2"], nb_familles: 200, nb_familles_avec_science: 80, nb_dois: 120, nb_familles_reference: 200, nb_familles_avec_science_reference: 40 },
+  { entite_id: "FR", annee: 2022, cpc_code: null, perimetre: "toutes_cpc", panels_erc_candidats: ["SH1"], nb_familles: 100, nb_familles_avec_science: 50, nb_dois: 80, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
+  { entite_id: "012345678", annee: 2020, cpc_code: null, perimetre: "toutes_cpc", panels_erc_candidats: ["LS1", "PE2"], nb_familles: 40, nb_familles_avec_science: 10, nb_dois: 12, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
+  { entite_id: "012345678", annee: 2021, cpc_code: null, perimetre: "toutes_cpc", panels_erc_candidats: ["PE2"], nb_familles: 50, nb_familles_avec_science: 20, nb_dois: 25, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
+  { entite_id: "012345678", annee: 2020, cpc_code: "A61K", perimetre: "sous_classe_cpc", panels_erc_candidats: ["LS1", "PE2"], nb_familles: 30, nb_familles_avec_science: 9, nb_dois: 12, nb_familles_reference: 100, nb_familles_avec_science_reference: 20 },
+  { entite_id: "012345678", annee: 2021, cpc_code: "A61K", perimetre: "sous_classe_cpc", panels_erc_candidats: ["PE2"], nb_familles: 10, nb_familles_avec_science: 1, nb_dois: 2, nb_familles_reference: 200, nb_familles_avec_science_reference: 40 },
 ];
 const scienceQueries = [];
 
@@ -32,6 +32,10 @@ function rowsFor(collection, filter) {
     (filter.$or ? filter.$or.some((match) => matchesEntity(row, match)) : matchesEntity(row, filter))
     && (!filter.perimetre || row.perimetre === filter.perimetre)
     && (!filter.cpc_code || filter.cpc_code.$ne === null && row.cpc_code !== null)
+    && (!filter.panels_erc_candidats || row.panels_erc_candidats.some((panel) =>
+      typeof filter.panels_erc_candidats === "string"
+        ? panel === filter.panels_erc_candidats
+        : new RegExp(filter.panels_erc_candidats.$regex).test(panel)))
     && (!filter.annee || row.annee >= filter.annee.$gte && row.annee <= filter.annee.$lte));
 }
 
@@ -96,6 +100,23 @@ test("les indicateurs agrègent les métriques science-brevet", async () => {
   });
   assert.equal(result.data.disponible, true);
   assert.deepEqual(result.data.taux_science, { valeur: 0.3333333333333333, numerateur: 30, denominateur: 90 });
+});
+
+test("les panels ERC filtrent les familles de brevets sans dupliquer les panels candidats", async () => {
+  const result = await request("/suivi-recherche/innovation/brevets/indicateurs", {
+    year_min: "2020", year_max: "2022", discipline: "PE2",
+  });
+  assert.equal(result.data.nb_familles, 300);
+  assert.deepEqual(scienceQueries.at(-1).panels_erc_candidats, "PE2");
+
+  const domaine = await request("/suivi-recherche/innovation/brevets/indicateurs", {
+    year_min: "2020", year_max: "2022", domaine: "LS",
+  });
+  assert.equal(domaine.data.nb_familles, 100);
+  await assert.rejects(
+    () => request("/suivi-recherche/innovation/brevets/indicateurs", { domaine: "XX" }),
+    /domaine must be one of LS, PE, SH/,
+  );
 });
 
 test("les indicateurs distinguent une sélection sans données de brevet d'un zéro observé", async () => {

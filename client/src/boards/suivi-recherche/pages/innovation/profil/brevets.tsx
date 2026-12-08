@@ -16,7 +16,7 @@ export default function BrevetsProfil() {
     <>
       {(selection.disciplineCode || selection.domaineCode) && (
         <p className="fr-text--sm fr-text-mention--grey">
-          Le filtre disciplinaire ne s’applique pas aux brevets. Les familles et les sous-classes CPC de ce bloc couvrent toutes les disciplines.
+          Le filtre s’applique aux panels ERC candidats associés aux familles de brevets. Cette attribution exploratoire ne prouve pas une discipline de recherche et les panels peuvent se recouper : leurs effectifs ne sont pas additifs.
         </p>
       )}
       <BrevetsChiffresCles />

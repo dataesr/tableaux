@@ -7,6 +7,9 @@ GET http://localhost:3000/api/suivi-recherche/innovation/startups/entites
 ### Évolution annuelle des créations, France
 GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?year_min=2015&year_max=2026
 
+### Évolution annuelle filtrée sur un panel ERC
+GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?year_min=2015&year_max=2026&discipline=PE2
+
 ### Évolution annuelle filtrée sur un secteur (deeptech et non-deeptech confondues dans le périmètre)
 GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?year_min=2015&year_max=2026&secteur=U2FudMOp
 
@@ -15,6 +18,9 @@ GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?ror_
 
 ### Secteurs pour une période de création
 GET http://localhost:3000/api/suivi-recherche/innovation/startups/profil?year_min=2015&year_max=2026
+
+### Profil startups filtré sur un domaine ERC
+GET http://localhost:3000/api/suivi-recherche/innovation/startups/profil?year_min=2015&year_max=2026&domaine=LS
 
 ### Répartition des secteurs deeptech et des statuts dans le secteur sélectionné
 GET http://localhost:3000/api/suivi-recherche/innovation/startups/profil?year_min=2015&year_max=2026&secteur=U2FudMOp

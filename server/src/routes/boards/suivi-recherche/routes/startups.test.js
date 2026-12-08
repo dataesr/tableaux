@@ -20,9 +20,9 @@ const collections = {
     find: (filter) => {
       calls.push({ filter });
       return { sort: () => ({ toArray: async () => [
-        { annee: 2020, nb_startups: 2, is_deeptech: true, secteur: "Santé", statut_bpi: "rattache" },
-        { annee: 2020, nb_startups: 3, is_deeptech: false, secteur: "Numérique", statut_bpi: "rattache" },
-        { annee: 2021, nb_startups: 0, is_deeptech: null, secteur: "Non renseigné", statut_bpi: "non_applicable" },
+        { annee: 2020, nb_startups: 2, is_deeptech: true, secteur: "Santé", statut_bpi: "rattache", panels_erc_candidats: ["LS1", "LS2"] },
+        { annee: 2020, nb_startups: 3, is_deeptech: false, secteur: "Numérique", statut_bpi: "rattache", panels_erc_candidats: ["PE2"] },
+        { annee: 2021, nb_startups: 0, is_deeptech: null, secteur: "Non renseigné", statut_bpi: "non_applicable", panels_erc_candidats: [] },
       ] }) };
     },
   },
@@ -88,6 +88,38 @@ test("l'évolution utilise les effectifs startups sans indicateur_id", async () 
       provisoire: true,
     },
   ]);
+});
+
+test("les panels ERC filtrent les effectifs startups en évolution et en profil", async () => {
+  const collection = collections.startups;
+  const find = collection.find;
+  const rows = [
+    { annee: 2020, nb_startups: 2, is_deeptech: true, secteur: "Santé", secteur_deeptech: "Biotech",
+      statut_bpi: "rattache", panels_erc_candidats: ["LS1", "LS2"] },
+    { annee: 2020, nb_startups: 3, is_deeptech: false, secteur: "Numérique", secteur_deeptech: "Non renseigné",
+      statut_bpi: "rattache", panels_erc_candidats: ["LS2"] },
+  ];
+  collection.find = (filter) => ({
+    sort: () => ({
+      toArray: async () => rows.filter(({ panels_erc_candidats }) =>
+        panels_erc_candidats.some((panel) => filter.panels_erc_candidats.$regex
+          ? new RegExp(filter.panels_erc_candidats.$regex).test(panel)
+          : panel === filter.panels_erc_candidats)),
+    }),
+  });
+  try {
+    const evolution = await request("/suivi-recherche/innovation/startups/evolution", { discipline: "LS1" });
+    assert.equal(evolution.data.annees[0].nb_startups, 2);
+
+    const profil = await request("/suivi-recherche/innovation/startups/profil", { domaine: "LS" });
+    assert.equal(profil.data.secteurs.reduce((total, { nombre }) => total + nombre, 0), 5);
+    await assert.rejects(
+      () => request("/suivi-recherche/innovation/startups/profil", { domaine: "XX" }),
+      /domaine must be one of LS, PE, SH/,
+    );
+  } finally {
+    collection.find = find;
+  }
 });
 
 test("l'évolution filtre les effectifs par secteur sans distinguer le statut deeptech", async () => {
