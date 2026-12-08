@@ -24,11 +24,64 @@ export type DashboardIndexes = {
   error?: string;
 };
 
+export type CreationDateVersion = {
+  createdAt: number | string;
+  dashboardId: string;
+  collectionId: string;
+  versionId: string;
+  staging: boolean;
+  production: boolean;
+};
+
+export type CreationDate = {
+  createdAt: number | string;
+  date: string | null;
+  inUse: boolean;
+  versions: CreationDateVersion[];
+};
+
 export const invalidateDashboardQueries = () => {
   queryClient.invalidateQueries({ queryKey: ["list-dashboards"] });
   queryClient.invalidateQueries({ queryKey: ["admin-collection-size"] });
   // La première copie vers la prod crée la fiche de prod, et donc ses constantes.
   queryClient.invalidateQueries({ queryKey: ["admin-production-constants"] });
+  // Ajouter, supprimer, passer en staging ou copier en prod une version change les dates et leur usage.
+  queryClient.invalidateQueries({ queryKey: ["admin-creation-dates"] });
+};
+
+// Dates de création des versions de staging du tableau, de la plus récente à la plus ancienne.
+export const getCreationDates = async (dashboardId: string): Promise<CreationDate[]> => {
+  const params = new URLSearchParams({ dashboardId });
+  const response = await fetch(`${VITE_APP_SERVER_URL}/admin/list-creation-dates?${params}`);
+  if (response.status === 503) throw new Error("La base de production n'est pas configurée sur ce serveur : impossible de vérifier quelles versions y sont");
+  if (!response.ok) throw new Error("Impossible de charger les dates de création");
+  return response.json();
+};
+
+// Supprime de staging les versions du tableau créées à cette date, avec leurs collections.
+// Le serveur refuse si l'une d'elles est en staging ou en prod, et liste alors les versions en cause.
+export const deleteVersionsByCreationDate = async (dashboardId: string, createdAt: CreationDate["createdAt"]) => {
+  try {
+    const response = await fetch(`${VITE_APP_SERVER_URL}/admin/delete-versions-by-creation-date`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dashboardId, createdAt }),
+    });
+    // Après un refus aussi : l'usage des versions a pu changer depuis le chargement de la liste.
+    invalidateDashboardQueries();
+    if (response.status === 503) {
+      return { success: false, message: "La base de production n'est pas configurée sur ce serveur : impossible de vérifier que ces versions n'y sont pas" };
+    }
+    const data = await response.json();
+    if (!response.ok) {
+      const message = data.error || data.message || "Erreur lors de la suppression";
+      const versionIds: string[] = Array.isArray(data.details) ? data.details.map((version: CreationDateVersion) => version.versionId) : [];
+      return { success: false, message: versionIds.length > 0 ? `${message}. Versions concernées : ${versionIds.join(", ")}` : message };
+    }
+    return { success: true, message: `${data.removedVersions.length} version(s) et ${data.droppedCollections.length} collection(s) supprimée(s) de staging` };
+  } catch (error) {
+    return { success: false, message: `Erreur lors de la suppression : ${error instanceof Error ? error.message : String(error)}` };
+  }
 };
 
 // Renvoie si la modification a réussi, pour que le passage groupé en staging puisse signaler les échecs.

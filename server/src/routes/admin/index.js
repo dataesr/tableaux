@@ -5,6 +5,7 @@ import os from "os";
 import path, { dirname } from "path";
 import { fileURLToPath } from "url";
 
+import { BadRequestError, NotFoundError } from "../../commons/errors/index.js";
 import { db, mongoUri } from "../../services/mongo.js";
 import { dbProd, mongoProdUri } from "../../services/mongo-prod.js";
 import logger from "../../services/logger.js";
@@ -671,6 +672,111 @@ router.route("/admin/copy-version-to-production/status").get((req, res) => {
     return res.status(404).json({ error: "No copy found for this collection" });
   }
   res.json(copy);
+});
+
+// Date de création d'une version : horodatage en millisecondes (admin, athena) ou texte (AAAA-MM-JJ, anciennes versions).
+const isCreationDate = (createdAt) => typeof createdAt === "number" || (typeof createdAt === "string" && createdAt.length > 0);
+
+// Versions de staging qui ont une date de création, avec leur usage. Une publication d'athena crée toutes ses
+// collections avec le même `createdAt` : une date de création désigne ce lot de collections.
+// `staging` : version courante de staging (`current`). `production` : version copiée en prod (`productionVersion`)
+// d'après la fiche de staging ou celle de prod (une copie peut avoir remplacé la prod sans avoir pu mettre à jour
+// la fiche de staging), ou en cours de copie vers la prod. Avec `dashboardId`, seulement les versions de ce tableau ;
+// leur usage est toujours vérifié dans tous les tableaux.
+const listDatedStagingVersions = async (dashboardId) => {
+  const [stagingBoards, productionBoards] = await Promise.all([
+    db.collection("boards").find({}, { projection: { id: 1, data: 1 } }).toArray(),
+    dbProd.collection("boards").find({}, { projection: { data: 1 } }).toArray(),
+  ]);
+  const stagingCollections = stagingBoards.flatMap((board) => board.data ?? []);
+  const productionCollections = productionBoards.flatMap((board) => board.data ?? []);
+  const stagingVersionIds = new Set(stagingCollections.map((collection) => collection.current));
+  const productionVersionIds = new Set([
+    ...[...stagingCollections, ...productionCollections].map((collection) => collection.productionVersion),
+    ...[...productionCopies.values()].filter((copy) => copy.status === "running").map((copy) => copy.versionId),
+  ]);
+  const boards = stagingBoards.filter((board) => dashboardId === undefined || board.id === dashboardId);
+  return boards.flatMap((board) => (board.data ?? []).flatMap((collection) => (collection.versions ?? [])
+    .filter((version) => isCreationDate(version.createdAt))
+    .map((version) => ({
+      createdAt: version.createdAt,
+      dashboardId: board.id,
+      collectionId: collection.id,
+      versionId: version.id,
+      staging: stagingVersionIds.has(version.id),
+      production: productionVersionIds.has(version.id),
+    }))));
+};
+
+// list the creation dates of the staging versions (of one board with `dashboardId`), most recent first, with their versions.
+// `inUse` : au moins une version de la date est en staging ou en prod, la date ne peut donc pas être supprimée.
+router.route("/admin/list-creation-dates").get(async (req, res) => {
+  const { dashboardId } = req.query;
+  if (dashboardId !== undefined && (typeof dashboardId !== "string" || !dashboardId)) {
+    throw new BadRequestError("Invalid dashboardId");
+  }
+  if (!dbProd) {
+    return res.status(503).json({ error: "Production database is not configured" });
+  }
+
+  const versionsByCreationDate = Map.groupBy(await listDatedStagingVersions(dashboardId), (version) => String(version.createdAt));
+  const creationDates = [...versionsByCreationDate.values()].map((versions) => {
+    const date = new Date(versions[0].createdAt);
+    return {
+      createdAt: versions[0].createdAt,
+      date: Number.isNaN(date.getTime()) ? null : date.toISOString(),
+      inUse: versions.some((version) => version.staging || version.production),
+      versions,
+    };
+  });
+  // Les dates ISO se trient comme du texte ; une date illisible passe à la fin.
+  creationDates.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  res.json(creationDates);
+});
+
+// delete all the staging versions of a creation date (`createdAt`, as listed by list-creation-dates), of one board with
+// `dashboardId`: their collections and their entries in the boards. Nothing is deleted if one of them is in staging or in production.
+router.route("/admin/delete-versions-by-creation-date").delete(async (req, res) => {
+  const { createdAt, dashboardId } = req.body;
+  if (!isCreationDate(createdAt)) {
+    throw new BadRequestError("createdAt is required");
+  }
+  if (dashboardId !== undefined && (typeof dashboardId !== "string" || !dashboardId)) {
+    throw new BadRequestError("Invalid dashboardId");
+  }
+  if (!dbProd) {
+    return res.status(503).json({ error: "Production database is not configured" });
+  }
+
+  const versions = (await listDatedStagingVersions(dashboardId)).filter((version) => String(version.createdAt) === String(createdAt));
+  if (versions.length === 0) {
+    throw new NotFoundError(`Aucune version de staging${dashboardId ? ` du tableau ${dashboardId}` : ""} créée à la date ${createdAt}`);
+  }
+  const versionsInUse = versions.filter((version) => version.staging || version.production);
+  if (versionsInUse.length > 0) {
+    throw new BadRequestError(`${versionsInUse.length} version(s) de cette date en staging ou en production : rien n'a été supprimé`, versionsInUse);
+  }
+  // Collection staging de chaque version, préfixée ou non par le tableau, comme pour la copie vers la prod.
+  const resolutions = await Promise.all(versions.map((version) => resolveStagingVersionCollection(version.dashboardId, version.versionId)));
+  const ambiguousVersions = versions.filter((_, index) => resolutions[index].matches.length > 1);
+  if (ambiguousVersions.length > 0) {
+    throw new BadRequestError("Plusieurs collections staging correspondent à une version de cette date : rien n'a été supprimé", ambiguousVersions);
+  }
+
+  // Les collections d'abord, les entrées des fiches ensuite : si la suppression s'interrompt, la relancer la termine.
+  const collectionNames = resolutions.flatMap((resolution) => resolution.matches);
+  for (const collectionName of collectionNames) {
+    await db.collection(collectionName).drop();
+  }
+  for (const version of versions) {
+    await db.collection("boards").updateOne(
+      { id: version.dashboardId, "data.id": version.collectionId },
+      { $pull: { "data.$.versions": { id: version.versionId } } },
+    );
+  }
+
+  logger.info(`Deleted ${versions.length} staging version(s) of ${dashboardId ?? "all boards"} created at ${createdAt}, collections: ${collectionNames.join(", ")}`);
+  res.json({ createdAt, droppedCollections: collectionNames, removedVersions: versions });
 });
 
 // delete all files in files folder

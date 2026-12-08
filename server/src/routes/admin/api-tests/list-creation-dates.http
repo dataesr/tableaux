@@ -1,0 +1,5 @@
+GET http://localhost:3000/api/admin/list-creation-dates
+
+###
+
+GET http://localhost:3000/api/admin/list-creation-dates?dashboardId=suivi-recherche

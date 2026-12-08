@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import Collections from "./components/collections";
 import AddConstantForm from "./components/add-constant-form";
 import ConstantsTable from "./components/constants-table";
+import CreationDates from "./components/creation-dates";
 import { addConstant, copyVersionToProduction, deleteVersion, getProductionConstants, invalidateDashboardQueries, setCurrentVersion, showIndexesAside, updateConstant, updateVersionFromDependentCollection } from "./utils";
 import type { DashboardConstant, DashboardIndexes } from "./utils";
 
@@ -104,6 +105,7 @@ export default function Dashboard() {
         deleteVersion={(collectionId, versionId) => deleteVersion(dashboardId, collectionId, versionId)}
         copyVersionToProduction={(collectionId, versionId) => copyVersionToProduction(dashboardId, collectionId, versionId)}
       />
+      {dashboardId && <CreationDates dashboardId={dashboardId} />}
     </Container>
   );
 }

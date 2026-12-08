@@ -1,0 +1,7 @@
+DELETE http://localhost:3000/api/admin/delete-versions-by-creation-date
+Content-Type: application/json
+
+{
+  "createdAt": 1700000000000,
+  "dashboardId": "suivi-recherche"
+}
