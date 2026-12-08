@@ -46,5 +46,13 @@
   "tooltip-common-projects": {
     "en": "joint successful projects",
     "fr": "projets lauréats communs"
+  },
+  "header-from": {
+    "fr": "De",
+    "en": "From"
+  },
+  "header-to": {
+    "fr": "Avec",
+    "en": "With"
   }
 }

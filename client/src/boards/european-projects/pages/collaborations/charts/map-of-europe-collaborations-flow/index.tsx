@@ -27,7 +27,7 @@ function renderDataTable(data, currentLang, nbToShow) {
                 <tr>
                   <th>{getI18nLabel(i18n, "header-from", currentLang)}</th>
                   <th>{getI18nLabel(i18n, "header-to", currentLang)}</th>
-                  <th>{getI18nLabel(i18n, "header-weight", currentLang)}</th>
+                  <th>{getI18nLabel(i18n, "number-of-common-projects", currentLang)}</th>
                 </tr>
               </thead>
               <tbody>

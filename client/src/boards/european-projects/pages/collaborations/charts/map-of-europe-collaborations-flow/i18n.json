@@ -24,11 +24,11 @@
     "en": "From"
   },
   "header-to": {
-    "fr": "À",
-    "en": "To"
+    "fr": "Avec",
+    "en": "With"
   },
-  "header-weight": {
-    "fr": "Nombre de projets lauréats en commun",
+  "number-of-common-projects": {
+    "fr": "Nombre de projets lauréats communs",
     "en": "Number of joint successful projects"
   }
 }
