@@ -1,0 +1,36 @@
+.ep-methodology-entities-table {
+  table-layout: fixed;
+}
+
+.ep-methodology-entities-table col:first-child {
+  width: 10rem;
+}
+
+.ep-methodology-entities-table col:last-child {
+  width: 5.5rem;
+}
+
+@media (max-width: 34rem) {
+  .ep-methodology-entities-table col:first-child {
+    width: 30%;
+  }
+}
+
+.ep-methodology-entities-table td:first-child {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.ep-methodology-entities-table button {
+  white-space: normal;
+}
+
+.ep-methodology-entities-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ep-methodology-entities-list {
+  overflow-wrap: anywhere;
+}

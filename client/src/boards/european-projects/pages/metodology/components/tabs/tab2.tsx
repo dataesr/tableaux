@@ -1,19 +1,17 @@
-import { Title, Text } from "@dataesr/dsfr-plus";
+import { Title, Text } from "@dataesr/dsfr-plus"
 
 export default function Tab2() {
   return (
     <>
-      <Text>
-        Dans les données eCorda, chaque participant est identifié par un PIC (Participant Identification Code). Le MESRE complète cette information afin de suivre les entités dans le temps, de les qualifier et de les localiser.
-      </Text>
+      <Text>Dans les données eCorda, chaque participant est identifié par un PIC (Participant Identification Code). Le MESRE complète cette information afin de suivre les entités dans le temps, de les qualifier et de les localiser.</Text>
 
       {/* ------------------------------------------------------------------ */}
       <Title as="h2" look="h4">
         Le référentiel des PIC
       </Title>
       <Text>
-        Le référentiel legalEntities répertorie les PIC et les informations qui leur sont associées. La variable <code>generalState</code> renseigne l'état du PIC, et non celui du participant : DECLARED, VALIDATED, SUSPENDED, SLEEPING,
-        BLOCKED ou DEPRECATED. Pour les PIC ne disposant que d'une seule entrée dans legalEntities, les informations associées sont conservées même lorsque le statut du PIC n'est pas valide.
+        Le référentiel legalEntities répertorie les PIC et les informations qui leur sont associées. La variable <code>generalState</code> renseigne l'état du PIC, et non celui du participant : DECLARED, VALIDATED, SUSPENDED, SLEEPING, BLOCKED ou
+        DEPRECATED. Pour les PIC ne disposant que d'une seule entrée dans legalEntities, les informations associées sont conservées même lorsque le statut du PIC n'est pas valide.
       </Text>
       <br />
 
@@ -26,8 +24,8 @@ export default function Tab2() {
           <li>
             <strong>Problématique</strong>
             <br />
-            Une même entité peut être enregistrée sous plusieurs PIC : sur les périodes H2020 et Horizon Europe, projets évalués et lauréats confondus, une vingtaine de PIC peuvent ainsi être liés au CNRS. Si l'information est en grande
-            partie homogénéisée au niveau du PIC dans les projets lauréats, le problème persiste dans les projets évalués. Il rend difficile le suivi des participants d'un programme-cadre à l'autre.
+            Une même entité peut être enregistrée sous plusieurs PIC : sur les périodes H2020 et Horizon Europe, projets évalués et lauréats confondus, une vingtaine de PIC peuvent ainsi être liés au CNRS. Si l'information est en grande partie
+            homogénéisée au niveau du PIC dans les projets lauréats, le problème persiste dans les projets évalués. Il rend difficile le suivi des participants d'un programme-cadre à l'autre.
           </li>
           <li>
             <strong>Solution retenue</strong>
@@ -44,8 +42,8 @@ export default function Tab2() {
               <li>pour les autres pays : extraction des identifiants depuis la table legalEntitiesLinks,</li>
               <li>contrôle et validation des identifiants,</li>
               <li>
-                constitution d'une table de référence regroupant l'ensemble des PIC ayant déposé au moins une proposition, tous pays confondus, avec leurs différents identifiants (plus de 500 000 lignes). Cette table est mise à jour et
-                corrigée régulièrement.
+                constitution d'une table de référence regroupant l'ensemble des PIC ayant déposé au moins une proposition, tous pays confondus, avec leurs différents identifiants (plus de 500 000 lignes). Cette table est mise à jour et corrigée
+                régulièrement.
               </li>
             </ul>
             Les dénominations et les catégorisations des entités sont issues des référentiels associés aux identifiants.
@@ -68,9 +66,7 @@ export default function Tab2() {
       <Title as="h2" look="h4">
         Les structures de recherche françaises
       </Title>
-      <Text>
-        Pour analyser la participation française au plus près des acteurs, le MESRE identifie les structures de recherche impliquées dans les projets portés par une institution académique. Ce travail est en cours. Il vise à :
-      </Text>
+      <Text>Pour analyser la participation française au plus près des acteurs, le MESRE identifie les structures de recherche impliquées dans les projets portés par une institution académique. Ce travail est en cours. Il vise à :</Text>
       <div>
         <ul>
           <li>prendre en compte la spécificité de la recherche universitaire française en identifiant les structures les plus proches de l'activité de recherche,</li>
@@ -83,8 +79,8 @@ export default function Tab2() {
           <li>
             <strong>Contribution des organismes de recherche</strong>
             <br />
-            Le processus repose d'abord sur la collaboration des organismes de recherche (CEA, CNRS, INRAE, Inria, ONERA). Chacun attribue à ses participations un identifiant propre ou un numéro RNSR (Répertoire national des structures de
-            recherche) et ajoute si nécessaire une information géographique permettant d'atténuer les effets de siège.
+            Le processus repose d'abord sur la collaboration des organismes de recherche (CEA, CNRS, INRAE, Inria, ONERA). Chacun attribue à ses participations un identifiant propre ou un numéro RNSR (Répertoire national des structures de recherche)
+            et ajoute si nécessaire une information géographique permettant d'atténuer les effets de siège.
           </li>
           <li>
             <strong>Appariement semi-automatisé</strong>
@@ -110,11 +106,7 @@ export default function Tab2() {
               </li>
               <li>
                 la{" "}
-                <a
-                  href="https://data.enseignementsup-recherche.gouv.fr/pages/explorer/?q=%22%C3%A9tablissements%20d%27enseignement%20superieur%22"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href="https://data.enseignementsup-recherche.gouv.fr/pages/explorer/?q=%22%C3%A9tablissements%20d%27enseignement%20superieur%22" target="_blank" rel="noopener noreferrer">
                   plateforme open data du ministère
                 </a>{" "}
                 pour les établissements,
@@ -137,18 +129,17 @@ export default function Tab2() {
         </ul>
       </div>
       <br />
-
       {/* ------------------------------------------------------------------ */}
       <Title as="h2" look="h4">
         La localisation
       </Title>
       <Text>
-        Ce travail est en cours. Afin de géolocaliser l'ensemble des entités, y compris hors Union européenne, chaque couple code postal et ville est géocodé, par pays, à un niveau plus ou moins fin à l'aide des identifiants GeoNames. Pour la
-        France, la localisation est affinée lors de l'identification des structures de recherche décrite ci-dessus.
+        Ce travail est en cours. Afin de géolocaliser l'ensemble des entités, y compris hors Union européenne, chaque couple code postal et ville est géocodé, par pays, à un niveau plus ou moins fin à l'aide des identifiants GeoNames. Pour la France,
+        la localisation est affinée lors de l'identification des structures de recherche décrite ci-dessus.
       </Text>
       <Text>
         Les entités européennes et internationales ne sont pas rattachées à un pays mais à une zone spécifique (voir l'onglet <em>Périmètre et indicateurs</em>).
       </Text>
     </>
-  );
+  )
 }

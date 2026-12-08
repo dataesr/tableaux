@@ -1,6 +1,39 @@
-import { Title, Text } from "@dataesr/dsfr-plus";
+import { Button, Modal, ModalContent, ModalTitle, Title, Text, Badge } from "@dataesr/dsfr-plus"
+import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
+const { VITE_APP_SERVER_URL } = import.meta.env
+
+import "./tab1.scss"
+
+interface Entity {
+  _id: string
+  entities_name: string
+  entities_acronym?: string | null
+}
+
+interface Country {
+  country_code: string
+  country_name_fr: string
+  entities: Entity[]
+}
+
+function entityLabel(entity: Entity) {
+  if (!entity || !entity.entities_name) return ""
+  if (!entity.entities_acronym) return entity.entities_name
+  return `${entity.entities_name} (${entity.entities_acronym})`
+}
+
+function EntitiesList({ country }: { country: Country }) {
+  const labels = country.entities.map(entityLabel).join(", ")
+  return <div className="ep-methodology-entities-preview">{labels}</div>
+}
 
 export default function Tab1() {
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null)
+  const { data: entitiesByCountry, isLoading } = useQuery({
+    queryKey: ["isEjo entities"],
+    queryFn: () => fetch(`${VITE_APP_SERVER_URL}/european-projects/methodology/entities`).then((res) => res.json()),
+  })
   return (
     <>
       <Title as="h2" look="h4">
@@ -28,13 +61,16 @@ export default function Tab1() {
           <li>
             <strong>Pays</strong>
             <br />
-            Les territoires d'outre-mer sont rattachés au pays dont ils dépendent, qu'il s'agisse d'un État membre ou non (par exemple, Porto Rico et Guam sont comptabilisés avec les États-Unis). Le périmètre « France » inclut donc l'ensemble des territoires ultramarins : les départements et régions d'outre-mer (Guadeloupe, Guyane, Martinique, Mayotte, La Réunion), les collectivités d'outre-mer (Polynésie française, Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon, Wallis-et-Futuna), la Nouvelle-Calédonie, les Terres australes et antarctiques françaises et Clipperton. Il comprend également les écoles françaises à l'étranger : l'École française d'Athènes, l'École française de Rome, la Casa de Velázquez (Madrid), l'Institut français d'archéologie orientale (Le Caire) et l'École française d'Extrême-Orient.
+            Les territoires d'outre-mer sont rattachés au pays dont ils dépendent, qu'il s'agisse d'un État membre ou non (par exemple, Porto Rico et Guam sont comptabilisés avec les États-Unis). Le périmètre « France » inclut donc l'ensemble des
+            territoires ultramarins : les départements et régions d'outre-mer (Guadeloupe, Guyane, Martinique, Mayotte, La Réunion), les collectivités d'outre-mer (Polynésie française, Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon,
+            Wallis-et-Futuna), la Nouvelle-Calédonie, les Terres australes et antarctiques françaises et Clipperton. Il comprend également les écoles françaises à l'étranger : l'École française d'Athènes, l'École française de Rome, la Casa de
+            Velázquez (Madrid), l'Institut français d'archéologie orientale (Le Caire) et l'École française d'Extrême-Orient.
           </li>
           <li>
             <strong>Entités européennes et internationales</strong>
             <br />
-            Ces entités ne sont rattachées à aucun pays mais à une zone spécifique (zone européenne ou zone internationale). Leur repérage permet de proposer deux visions de la participation au programme-cadre : une vision proche de celle
-            de la Commission européenne, qui les conserve dans le calcul des indicateurs, ou une vision plus nationale, qui les exclut.
+            Ces entités ne sont rattachées à aucun pays mais à une zone spécifique (zone européenne ou zone internationale). Leur repérage permet de proposer deux visions de la participation au programme-cadre : une vision proche de celle de la
+            Commission européenne, qui les conserve dans le calcul des indicateurs, ou une vision plus nationale, qui les exclut.
             <br />
             Elles comprennent :
             <ul style={{ listStyle: "circle", paddingLeft: "1.2rem" }}>
@@ -43,11 +79,65 @@ export default function Tab1() {
               <li>les réseaux et associations européens : communautés de la connaissance et de l'innovation de l'EIT, GÉANT, association COST.</li>
             </ul>
             Ces entités sont repérées manuellement. La liste n'est pas exhaustive et peut évoluer en fonction des échanges entre les services.
-            {/* TODO: liste complète des entités (accordéon) */}
+            <div className="fr-table">
+              <div className="fr-table__wrapper">
+                <div className="fr-table__container">
+                  <div className="fr-table__content">
+                    <table id="table-0" className="ep-methodology-entities-table">
+                      <caption className="fr-sr-only">Entités par pays</caption>
+                      <colgroup>
+                        <col />
+                        <col />
+                        <col />
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th>Pays</th>
+                          <th>Entités</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {isLoading ? (
+                          <tr>
+                            <td>Loading...</td>
+                          </tr>
+                        ) : (
+                          entitiesByCountry?.map((country: Country) => (
+                            <tr key={country.country_code}>
+                              <td>
+                                {country.country_name_fr} <Badge>{country.entities.length}</Badge>
+                              </td>
+                              <td>
+                                <EntitiesList country={country} />
+                              </td>
+                              <td>
+                                <Button type="button" title="Voir les entités du pays" size="sm" variant="secondary" onClick={() => setSelectedCountry(country)}>
+                                  Voir
+                                </Button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <Modal isOpen={selectedCountry !== null} hide={() => setSelectedCountry(null)} size="lg">
+                  <ModalTitle>{selectedCountry?.country_name_fr} - liste des entités</ModalTitle>
+                  <ModalContent>
+                    <ul className="ep-methodology-entities-list">
+                      {selectedCountry?.entities.map((entity) => (
+                        <li key={entity._id}>{entityLabel(entity)}</li>
+                      ))}
+                    </ul>
+                  </ModalContent>
+                </Modal>
+              </div>
+            </div>
           </li>
         </ul>
       </div>
-      <br />
       <Title as="h2" look="h4">
         Les 4 indicateurs de base
       </Title>
@@ -122,11 +212,11 @@ export default function Tab1() {
           <li>
             <strong>Collaborations</strong>
             <br />
-            Les collaborations se déduisent des projets et des participations : deux pays collaborent lorsqu'au moins un participant de chaque pays figure dans un même projet. Le nombre de projets en commun mesure l’intensité de la collaboration,
-            et la répartition des coordinations au sein des consortiums en précise la nature.
+            Les collaborations se déduisent des projets et des participations : deux pays collaborent lorsqu'au moins un participant de chaque pays figure dans un même projet. Le nombre de projets en commun mesure l’intensité de la collaboration, et
+            la répartition des coordinations au sein des consortiums en précise la nature.
           </li>
         </ul>
       </div>
     </>
-  );
+  )
 }
