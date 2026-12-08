@@ -231,21 +231,27 @@ export default function CountriesCollaborationsTable() {
             <div className="fr-table__wrapper">
               <div className="fr-table__container">
                 <div className="fr-table__content" style={{ overflowX: "auto" }}>
-                  <table>
+                  <table style={{ width: "100%", tableLayout: "fixed" }}>
+                    <colgroup>
+                      <col style={{ width: "30%" }} />
+                      <col style={{ width: "20%" }} />
+                      <col style={{ width: "20%" }} />
+                      <col style={{ width: "30%" }} />
+                    </colgroup>
                     <thead>
                       <tr>
                         <th>
                           <button className="fr-btn fr-btn--tertiary-no-outline" onClick={() => handleSort("country")}>
                             {getI18nLabel("country")} {sortColumn === "country" && (sortDirection === "asc" ? "↑" : "↓")}
                           </button>
-                        </th>
-                        <th className="fr-cell--multiline" style={{ textAlign: "center" }}>{getI18nLabel("share-of-total")}</th>
-                        <th>
+                        </th> 
+                        <th className="fr-cell--multiline" style={{ textAlign: "right" }}>{getI18nLabel("share-of-total")}</th>
+                        <th style={{ textAlign: "right" }}>
                           <button className="fr-btn fr-btn--tertiary-no-outline" onClick={() => handleSort("collaborations")}>
                             {getI18nLabel("collaborations-count")} {sortColumn === "collaborations" && (sortDirection === "asc" ? "↑" : "↓")}
                           </button>
                         </th>
-                        <th className="fr-cell--multiline" style={{ textAlign: "center" }}>{getI18nLabel("trend")}</th>
+                        <th className="fr-cell--multiline" style={{ textAlign: "right",  paddingRight: "4rem" }}>{getI18nLabel("trend")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -281,10 +287,10 @@ export default function CountriesCollaborationsTable() {
                                 }
                               </button>
                             </td>
-                            <td className="fr-py-0" style={{ textAlign: "center" }}>
+                            <td className="fr-py-0" style={{ textAlign: "right" }}>
                               {formatShare(collab?.total_collaborations ?? 0)}
                             </td>
-                            <td className="fr-py-0" style={{ textAlign: "center" }}>
+                            <td className="fr-py-0" style={{ textAlign: "right" }}>
                               {formatNumberLang(collab?.total_collaborations ?? 0, currentLang)}
                               <Button
                                 icon="eye-line"
@@ -297,8 +303,8 @@ export default function CountriesCollaborationsTable() {
                                 }}
                               />
                             </td>
-                            <td className="fr-py-0">
-                              <div style={{ display: "flex", alignItems: "flex-end", gap: "2px", height: "24px", position: "relative" }}>
+                            <td className="fr-py-0" style={{ paddingRight: "4rem" }}>
+                              <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "flex-end", gap: "2px", height: "24px", position: "relative" }}>
                                 {yearCounts.map((count, idx) => {
                                   // Dégradé violet de clair à foncé selon l'année
                                   // const purpleGradient = ["#c8b6ff", "#a78bfa", "#8b5cf6", "#7c3aed", "#6d28d9"];
