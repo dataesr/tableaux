@@ -36,6 +36,7 @@ router.get("/european-projects/methodology/entities", async (req, res) => {
         },
       },
       { $project: { _id: 0, country_code: "$_id", country_name_fr: 1, country_name_en: 1, entities: 1 } },
+      { $addFields: { entities: { $sortArray: { input: "$entities", sortBy: { entities_name: 1 } } } } },
       { $sort: { country_name_fr: 1 } },
     ])
     .toArray()
