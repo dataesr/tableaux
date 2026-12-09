@@ -5,8 +5,7 @@ import { Button, Col, Container, Row, Title, Modal, ModalContent, Tag } from "@d
 
 import { getCollaborations } from "./query";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
-import { getFlagEmoji } from "../../../../utils";
-import { getI18nLabel } from "../../../../../../utils";
+import { Flag, getI18nLabel } from "../../../../../../utils"
 
 import i18n from "./i18n.json";
 import "./styles.scss";
@@ -112,27 +111,18 @@ export default function EntitiesTable({ entityId }) {
       <Row gutters className="fr-mb-2w">
         <Col>
           <label className="fr-label">{getI18nLabel(i18n, "searchEntity", currentLang)}</label>
-          <input
-            type="text"
-            className="fr-input"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={getI18nLabel(i18n, "searchPlaceholder", currentLang)}
-          />
+          <input type="text" className="fr-input" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={getI18nLabel(i18n, "searchPlaceholder", currentLang)} />
         </Col>
         <Col>
           <label className="fr-label">{getI18nLabel(i18n, "filterByCountry", currentLang)}</label>
           <select className="fr-select" value={countryFilter} onChange={(e) => setCountryFilter(e.target.value)}>
             <option value="">{getI18nLabel(i18n, "allCountries", currentLang)}</option>
             {(
-              Array.from(
-                new Map(
-                  data.collaborations.map((item: Entity) => [
-                    item.country_code,
-                    { code: item.country_code, name_fr: item.country_name_fr, name_en: item.country_name_en },
-                  ]),
-                ).values(),
-              ) as Array<{ code: string; name_fr: string; name_en: string }>
+              Array.from(new Map(data.collaborations.map((item: Entity) => [item.country_code, { code: item.country_code, name_fr: item.country_name_fr, name_en: item.country_name_en }])).values()) as Array<{
+                code: string
+                name_fr: string
+                name_en: string
+              }>
             )
               .sort((a, b) => (currentLang === "fr" ? a.name_fr : a.name_en).localeCompare(currentLang === "fr" ? b.name_fr : b.name_en))
               .map((country) => (
@@ -159,14 +149,12 @@ export default function EntitiesTable({ entityId }) {
                         </th>
                         <th>
                           <Button variant="text" onClick={() => handleSort("total_collaborations")}>
-                            {getI18nLabel(i18n, "collaborationsCount", currentLang)}{" "}
-                            {sortColumn === "total_collaborations" && (sortDirection === "asc" ? "↑" : "↓")}
+                            {getI18nLabel(i18n, "collaborationsCount", currentLang)} {sortColumn === "total_collaborations" && (sortDirection === "asc" ? "↑" : "↓")}
                           </Button>
                         </th>
                         <th>
                           <Button variant="text" onClick={() => handleSort("total_projects")}>
-                            {getI18nLabel(i18n, "totalProjectsCount", currentLang)}{" "}
-                            {sortColumn === "total_projects" && (sortDirection === "asc" ? "↑" : "↓")}
+                            {getI18nLabel(i18n, "totalProjectsCount", currentLang)} {sortColumn === "total_projects" && (sortDirection === "asc" ? "↑" : "↓")}
                           </Button>
                         </th>
                         <th>
@@ -180,19 +168,20 @@ export default function EntitiesTable({ entityId }) {
                     <tbody>
                       {displayedData.map((item) => (
                         <tr key={item._id}>
-                          <td className="fr-p-1w">{`${getFlagEmoji(item.country_code)} ${item.entities_name}`}</td>
+                          <td className="fr-p-1w">
+                            {`${item.entities_name} `}
+                            <Flag countryCode={item.country_code} />
+                          </td>
                           <td className="fr-p-1w text-center">{item.projects.length.toLocaleString(currentLang)}</td>
                           <td className="fr-p-1w text-center">{item.total_projects.toLocaleString(currentLang)}</td>
-                          <td className="fr-p-1w text-center">
-                            {item.total_projects > 0 ? `${((item.projects.length / item.total_projects) * 100).toFixed(1)}%` : "-"}
-                          </td>
+                          <td className="fr-p-1w text-center">{item.total_projects > 0 ? `${((item.projects.length / item.total_projects) * 100).toFixed(1)}%` : "-"}</td>
                           <td className="fr-p-1w">
                             <Button
                               icon="eye-line"
                               size="sm"
                               onClick={() => {
-                                setSelectedEntity(item);
-                                setIsModalOpen(true);
+                                setSelectedEntity(item)
+                                setIsModalOpen(true)
                               }}
                               variant="text"
                             />
@@ -238,23 +227,14 @@ export default function EntitiesTable({ entityId }) {
           {selectedEntity && (
             <>
               <div className="entities-modal__header">
-                <Title
-                  as="h2"
-                  className="entities-modal__title"
-                >{`${selectedEntity.entities_name} ${getFlagEmoji(selectedEntity.country_code)}`}</Title>
+                <Title as="h2" className="entities-modal__title">
+                  {`${selectedEntity.entities_name} `}
+                  {<Flag countryCode={selectedEntity.country_code} />}
+                </Title>
                 <div className="entities-modal__header-count">
-                  {selectedEntity.projects.length}{" "}
-                  {selectedEntity.projects.length > 1
-                    ? getI18nLabel(i18n, "collaborations", currentLang)
-                    : getI18nLabel(i18n, "collaboration", currentLang)}
+                  {selectedEntity.projects.length} {selectedEntity.projects.length > 1 ? getI18nLabel(i18n, "collaborations", currentLang) : getI18nLabel(i18n, "collaboration", currentLang)}
                 </div>
-                <Button
-                  className="fr-mt-2w"
-                  icon="download-line"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => downloadCSV(selectedEntity.projects, `${selectedEntity.entities_name}_all_projects.csv`)}
-                >
+                <Button className="fr-mt-2w" icon="download-line" size="sm" variant="secondary" onClick={() => downloadCSV(selectedEntity.projects, `${selectedEntity.entities_name}_all_projects.csv`)}>
                   {getI18nLabel(i18n, "downloadAllProjects", currentLang)}
                 </Button>
               </div>
@@ -263,45 +243,24 @@ export default function EntitiesTable({ entityId }) {
               {Object.entries(
                 selectedEntity.projects.reduce(
                   (acc, project) => {
-                    if (!acc[project.role]) acc[project.role] = [];
-                    acc[project.role].push(project);
-                    return acc;
+                    if (!acc[project.role]) acc[project.role] = []
+                    acc[project.role].push(project)
+                    return acc
                   },
                   {} as Record<string, typeof selectedEntity.projects>,
                 ),
               ).map(([role, projects]) => (
-                <div
-                  key={role}
-                  className={`entities-modal__role-card ${role.toLowerCase() === "coordinator" ? "entities-modal__role-card--coordinator" : ""}`}
-                >
+                <div key={role} className={`entities-modal__role-card ${role.toLowerCase() === "coordinator" ? "entities-modal__role-card--coordinator" : ""}`}>
                   <div className="entities-modal__role-header">
-                    <span
-                      className={`entities-modal__role-badge ${role.toLowerCase() === "coordinator" ? "entities-modal__role-badge--coordinator" : ""}`}
-                    >
-                      {role}
-                    </span>
+                    <span className={`entities-modal__role-badge ${role.toLowerCase() === "coordinator" ? "entities-modal__role-badge--coordinator" : ""}`}>{role}</span>
                     <span className="entities-modal__role-count">
-                      {projects.length}{" "}
-                      {projects.length > 1 ? getI18nLabel(i18n, "projects", currentLang) : getI18nLabel(i18n, "project", currentLang)}
+                      {projects.length} {projects.length > 1 ? getI18nLabel(i18n, "projects", currentLang) : getI18nLabel(i18n, "project", currentLang)}
                     </span>
-                    <Button
-                      icon="download-line"
-                      size="sm"
-                      variant="text"
-                      onClick={() => downloadCSV(projects, `${selectedEntity.entities_name}_${role}_projects.csv`)}
-                      title={`${getI18nLabel(i18n, "downloadProjects", currentLang)} ${role}`}
-                    />
+                    <Button icon="download-line" size="sm" variant="text" onClick={() => downloadCSV(projects, `${selectedEntity.entities_name}_${role}_projects.csv`)} title={`${getI18nLabel(i18n, "downloadProjects", currentLang)} ${role}`} />
                   </div>
                   <div className="entities-modal__tags">
                     {projects.map((project) => (
-                      <Tag
-                        key={project.project_id}
-                        as="a"
-                        href={`https://cordis.europa.eu/project/${project.project_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        color={role.toLowerCase() === "coordinator" ? "green-emeraude" : "purple-glycine"}
-                      >
+                      <Tag key={project.project_id} as="a" href={`https://cordis.europa.eu/project/${project.project_id}`} target="_blank" rel="noopener noreferrer" color={role.toLowerCase() === "coordinator" ? "green-emeraude" : "purple-glycine"}>
                         {project.project_id}
                       </Tag>
                     ))}
@@ -313,5 +272,5 @@ export default function EntitiesTable({ entityId }) {
         </ModalContent>
       </Modal>
     </Container>
-  );
+  )
 }

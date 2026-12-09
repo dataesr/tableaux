@@ -7,7 +7,7 @@ import DefaultSkeleton from "../../../../../../components/charts-skeletons/defau
 import { getNeighbouringCountriesFromIso3 } from "../../../../../../utils";
 import { formatNumberLang } from "../../../../../../utils/format";
 import i18nGlobal from "../../../../i18n-global.json";
-import { getFlagEmoji } from "../../../../utils";
+import { Flag } from "../../../../../../utils"
 import i18nLocal from "./i18n.json";
 import { getCollaborations, getCollaborationsByCountry, getCollaborationsTotal } from "./query";
 import { useGetParams } from "./utils";
@@ -244,31 +244,35 @@ export default function CountriesCollaborationsTable() {
                           <button className="fr-btn fr-btn--tertiary-no-outline" onClick={() => handleSort("country")}>
                             {getI18nLabel("country")} {sortColumn === "country" && (sortDirection === "asc" ? "↑" : "↓")}
                           </button>
-                        </th> 
-                        <th className="fr-cell--multiline" style={{ textAlign: "right" }}>{getI18nLabel("share-of-total")}</th>
+                        </th>
+                        <th className="fr-cell--multiline" style={{ textAlign: "right" }}>
+                          {getI18nLabel("share-of-total")}
+                        </th>
                         <th style={{ textAlign: "right" }}>
                           <button className="fr-btn fr-btn--tertiary-no-outline" onClick={() => handleSort("collaborations")}>
                             {getI18nLabel("collaborations-count")} {sortColumn === "collaborations" && (sortDirection === "asc" ? "↑" : "↓")}
                           </button>
                         </th>
-                        <th className="fr-cell--multiline" style={{ textAlign: "right",  paddingRight: "4rem" }}>{getI18nLabel("trend")}</th>
+                        <th className="fr-cell--multiline" style={{ textAlign: "right", paddingRight: "4rem" }}>
+                          {getI18nLabel("trend")}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {displayedData.map((collab) => {
                         // Préparer les données sparkline pour 2021-2025
-                        const years = ["2021", "2022", "2023", "2024", "2025"];
+                        const years = ["2021", "2022", "2023", "2024", "2025"]
                         const yearCounts = years.map((year) => {
-                          const found = collab.by_year?.find((y) => y.year === year);
-                          return found?.count || 0;
-                        });
-                        const maxCount = Math.max(...yearCounts, 1);
+                          const found = collab.by_year?.find((y) => y.year === year)
+                          return found?.count || 0
+                        })
+                        const maxCount = Math.max(...yearCounts, 1)
 
                         return (
                           <tr key={collab.country_code}>
                             <td className="fr-py-0">
                               <button className="fr-btn fr-btn--tertiary-no-outline fr-p-0" onClick={() => handleCountryClick(collab.country_code)}>
-                                {getFlagEmoji(collab.country_code)}
+                                <Flag countryCode={collab.country_code} />
                                 <span className="fr-ml-1w">{collab[`country_name_${currentLang}`]}</span>
                                 {
                                   // ajoute un badge si le pays est un pays frontalier
@@ -298,8 +302,8 @@ export default function CountriesCollaborationsTable() {
                                 size="sm"
                                 variant="text"
                                 onClick={() => {
-                                  setCollabCountry(collab);
-                                  setIsModalOpen(true);
+                                  setCollabCountry(collab)
+                                  setIsModalOpen(true)
                                 }}
                               />
                             </td>
@@ -323,7 +327,7 @@ export default function CountriesCollaborationsTable() {
                                         position: "relative",
                                       }}
                                     />
-                                  );
+                                  )
                                 })}
                               </div>
                               <style>{`
@@ -353,7 +357,7 @@ export default function CountriesCollaborationsTable() {
                               `}</style>
                             </td>
                           </tr>
-                        );
+                        )
                       })}
                       <tr>
                         <td colSpan={4} className="fr-text--sm">
@@ -374,23 +378,23 @@ export default function CountriesCollaborationsTable() {
           )}
           <Button
             onClick={() => {
-              const header = "country_code,country_name,total_collaborations,total_amount,2021,2022,2023,2024,2025";
+              const header = "country_code,country_name,total_collaborations,total_amount,2021,2022,2023,2024,2025"
               const rows = data.map((e) => {
-                const years = ["2021", "2022", "2023", "2024", "2025"];
+                const years = ["2021", "2022", "2023", "2024", "2025"]
                 const yearCounts = years.map((year) => {
-                  const found = e.by_year?.find((y) => y.year === year);
-                  return found?.count || 0;
-                });
-                return `${e.country_code},${e[`country_name_${currentLang}`]},${e.total_collaborations},${e.total_amount || 0},${yearCounts.join(",")}`;
-              });
-              const csvContent = "data:text/csv;charset=utf-8," + header + "\n" + rows.join("\n");
-              const encodedUri = encodeURI(csvContent);
-              const link = document.createElement("a");
-              link.setAttribute("href", encodedUri);
-              link.setAttribute("download", `countries_collaborations_${country_code}.csv`);
-              document.body.appendChild(link); // Required for FF
-              link.click(); // This will download the data file
-              document.body.removeChild(link); // Clean up
+                  const found = e.by_year?.find((y) => y.year === year)
+                  return found?.count || 0
+                })
+                return `${e.country_code},${e[`country_name_${currentLang}`]},${e.total_collaborations},${e.total_amount || 0},${yearCounts.join(",")}`
+              })
+              const csvContent = "data:text/csv;charset=utf-8," + header + "\n" + rows.join("\n")
+              const encodedUri = encodeURI(csvContent)
+              const link = document.createElement("a")
+              link.setAttribute("href", encodedUri)
+              link.setAttribute("download", `countries_collaborations_${country_code}.csv`)
+              document.body.appendChild(link) // Required for FF
+              link.click() // This will download the data file
+              document.body.removeChild(link) // Clean up
             }}
             size="sm"
             variant="secondary"
@@ -407,7 +411,7 @@ export default function CountriesCollaborationsTable() {
             <>
               <div className="fr-grid-row fr-grid-row--gutters">
                 <div className="fr-col-12">
-                  <h4>{collabCountry && `${getFlagEmoji(collabCountry.country_code)} ${collabCountry[`country_name_${currentLang}`]}`}</h4>
+                  <h4>{collabCountry && <Flag countryCode={collabCountry.country_code} /> && `${collabCountry[`country_name_${currentLang}`]}`}</h4>
                 </div>
               </div>
 
@@ -476,38 +480,20 @@ export default function CountriesCollaborationsTable() {
                         size="sm"
                         variant="secondary"
                         onClick={() => {
-                          const dataToExport = filterData(collaborationDetails, false);
-                          const headers = [
-                            getI18nLabel("year"),
-                            getI18nLabel("project-id"),
-                            getI18nLabel("project-type"),
-                            getI18nLabel("participations-country"),
-                            getI18nLabel("participations-partner"),
-                            getI18nLabel("coordination"),
-                          ];
+                          const dataToExport = filterData(collaborationDetails, false)
+                          const headers = [getI18nLabel("year"), getI18nLabel("project-id"), getI18nLabel("project-type"), getI18nLabel("participations-country"), getI18nLabel("participations-partner"), getI18nLabel("coordination")]
                           const csvContent =
                             "data:text/csv;charset=utf-8," +
                             headers.join(",") +
                             "\n" +
-                            dataToExport
-                              .map((item) =>
-                                [
-                                  item.call_year,
-                                  item.project_id,
-                                  `"${item.action_name ?? ""}"`,
-                                  item.part_num ?? 0,
-                                  item.part_num_collab ?? 0,
-                                  coordinationLabel(item),
-                                ].join(","),
-                              )
-                              .join("\n");
-                          const encodedUri = encodeURI(csvContent);
-                          const link = document.createElement("a");
-                          link.setAttribute("href", encodedUri);
-                          link.setAttribute("download", `collaborations_${country_code}_${collabCountry?.country_code}.csv`);
-                          document.body.appendChild(link);
-                          link.click();
-                          document.body.removeChild(link);
+                            dataToExport.map((item) => [item.call_year, item.project_id, `"${item.action_name ?? ""}"`, item.part_num ?? 0, item.part_num_collab ?? 0, coordinationLabel(item)].join(",")).join("\n")
+                          const encodedUri = encodeURI(csvContent)
+                          const link = document.createElement("a")
+                          link.setAttribute("href", encodedUri)
+                          link.setAttribute("download", `collaborations_${country_code}_${collabCountry?.country_code}.csv`)
+                          document.body.appendChild(link)
+                          link.click()
+                          document.body.removeChild(link)
                         }}
                       >
                         {getI18nLabel("download_data")}
@@ -535,8 +521,12 @@ export default function CountriesCollaborationsTable() {
                                 <tr key={item.project_id}>
                                   <td className="fr-py-0">{item.call_year}</td>
                                   <td className="fr-py-0">{item.project_id}</td> {/* TODO: lien vers commission ? */}
-                                  <td className="fr-py-0" style={{ textAlign: "center" }}>{formatNumberLang(item.part_num ?? 0, currentLang)}</td>
-                                  <td className="fr-py-0" style={{ textAlign: "center" }}>{formatNumberLang(item.part_num_collab ?? 0, currentLang)}</td>
+                                  <td className="fr-py-0" style={{ textAlign: "center" }}>
+                                    {formatNumberLang(item.part_num ?? 0, currentLang)}
+                                  </td>
+                                  <td className="fr-py-0" style={{ textAlign: "center" }}>
+                                    {formatNumberLang(item.part_num_collab ?? 0, currentLang)}
+                                  </td>
                                   <td className="fr-py-0">{coordinationLabel(item)}</td>
                                 </tr>
                               ))}
@@ -561,5 +551,5 @@ export default function CountriesCollaborationsTable() {
         </ModalContent>
       </Modal>
     </Container>
-  );
+  )
 }
