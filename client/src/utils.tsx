@@ -1,4 +1,7 @@
 import Cookies from "js-cookie";
+import { useEffect, useState } from "react"
+import "flag-icons/css/flag-icons.min.css"
+
 const { VITE_APP_SERVER_URL } = import.meta.env;
 
 type Geo = {
@@ -109,14 +112,51 @@ function getThemeFromHtmlNode() {
   return htmlNode?.getAttribute("data-fr-theme") || "light";
 }
 
-function getFlagEmoji(countryCode) {
-  if (!countryCode) return "";
-  const codePoints = countryCode
-    .toUpperCase()
-    .split("")
-    .map((char) => 127397 + char.charCodeAt());
-  return String.fromCodePoint(...codePoints);
+/** Gestion des drapeaux ------------------------------------------- deb */
+// utilisation : <Flag countryCode="fr" /> ou getFlagEmoji("fr") !windows
+const isValidCode = (code?: string | null): code is string => /^[a-z]{2}$/i.test(code ?? "")
+
+function getFlagEmoji(countryCode?: string | null): string {
+  if (!isValidCode(countryCode)) return ""
+  const codePoints = [...countryCode.toUpperCase()].map((char) => 127397 + char.charCodeAt(0))
+  return String.fromCodePoint(...codePoints)
 }
+
+function useNeedsFlagFallback(): boolean {
+  const [needsFallback, setNeedsFallback] = useState(false)
+
+  useEffect(() => {
+    setNeedsFallback(/Windows/i.test(navigator.userAgent)) // test si windows
+  }, [])
+
+  return needsFallback
+}
+
+type FlagProps = {
+  countryCode?: string | null
+  className?: string
+}
+
+function Flag({ countryCode, className = "" }: FlagProps) {
+  const needsFallback = useNeedsFlagFallback()
+
+  if (!isValidCode(countryCode)) return null
+  const code = countryCode.toUpperCase()
+
+  // Windows : drapeau SVG via flag-icons
+  if (needsFallback) {
+    return <span role="img" aria-label={code} className={`fi fi-${code.toLowerCase()} ${className}`} />
+  }
+
+  // Autres systèmes : emoji natif
+  return (
+    <span role="img" aria-label={code} className={className}>
+      {getFlagEmoji(code)}
+    </span>
+  )
+}
+
+/** Gestion des drapeaux ------------------------------------------- fin*/
 
 async function getNeighbouringCountriesFromIso3(iso3: string) {
   if (!iso3) return [];
@@ -206,6 +246,7 @@ function getResponsiveChartHeight(length) {
 export {
   clearAllfavoriteIdsInCookie,
   deepMerge,
+  Flag,
   getfavoriteIdsInCookie,
   getFlagEmoji,
   getGeoLabel,
@@ -219,4 +260,4 @@ export {
   isInProduction,
   isInStaging,
   setfavoriteIdsInCookie,
-};
+}

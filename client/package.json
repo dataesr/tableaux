@@ -19,6 +19,7 @@
     "@turf/turf": "^7.3.1",
     "axios": "^1.13.2",
     "classnames": "^2.5.1",
+    "flag-icons": "^7.7.0",
     "highcharts": "^12.4.0",
     "highcharts-react-official": "^3.2.3",
     "js-cookie": "^3.0.5",

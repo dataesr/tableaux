@@ -10,7 +10,7 @@ import {
   ModalTitle,
 } from "@dataesr/dsfr-plus";
 
-import { getFlagEmoji, getI18nLabel } from "../../utils";
+import { Flag, getI18nLabel } from "../../utils"
 import allCountries from "./all-countries.json";
 import i18n from "./i18n.json";
 import { getCountriesWithData } from "./utils";
@@ -66,12 +66,14 @@ export default function CountrySelector() {
       <Button
         icon="global-line"
         onClick={() => {
-          setIsModalOpen(true);
+          setIsModalOpen(true)
         }}
         size="sm"
         variant="tertiary"
       >
-        {getI18nLabel(i18n, "selectedCountry")} {getCountryLabel()} {getFlagEmoji(getIso2(selectedCountry))}
+        <>
+          {getI18nLabel(i18n, "selectedCountry")} {getCountryLabel()} <Flag countryCode={getIso2(selectedCountry)} className="fr-ml-1w" />
+        </>
       </Button>
 
       <Modal isOpen={isModalOpen} hide={() => setIsModalOpen(false)}>
@@ -79,13 +81,7 @@ export default function CountrySelector() {
         <ModalContent>
           <div className="fr-mb-2w">
             <div className="fr-search-bar" role="search">
-              <input
-                className="fr-input"
-                placeholder={getI18nLabel(i18n, "searchCountry")}
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+              <input className="fr-input" placeholder={getI18nLabel(i18n, "searchCountry")} type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
               {searchQuery && (
                 <Button className="fr-mt-1w" size="sm" variant="secondary" onClick={() => setSearchQuery("")} icon="close-line">
                   {getI18nLabel(i18n, "clearSearch")}
@@ -98,7 +94,7 @@ export default function CountrySelector() {
             {filteredCountries?.map((country) => (
               <li key={country.id}>
                 <Link href={`${baseUrl}&country_code=${country.id}`}>
-                  {getFlagEmoji(getIso2(country.id))} {country[`label_${currentLang}`]}
+                  <Flag countryCode={getIso2(country.id)} /> {country[`label_${currentLang}`]}
                 </Link>
               </li>
             ))}
@@ -106,5 +102,5 @@ export default function CountrySelector() {
         </ModalContent>
       </Modal>
     </>
-  );
+  )
 }

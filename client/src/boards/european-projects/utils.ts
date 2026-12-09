@@ -82,20 +82,3 @@ const iso3ToIso2 = {
   USA: 'US', UMI: 'UM', URY: 'UY', UZB: 'UZ', VUT: 'VU', VEN: 'VE', VNM: 'VN', VIR: 'VI',
   WLF: 'WF', ESH: 'EH', YEM: 'YE', ZMB: 'ZM', ZWE: 'ZW'
 };
-
-export function getFlagEmoji(countryCode) {
-  if (!countryCode) return '';
-  
-  // Convertir le code ISO3 en ISO2 si nécessaire
-  const iso2Code = countryCode.length === 3 
-    ? iso3ToIso2[countryCode.toUpperCase()] 
-    : countryCode;
-
-  if (!iso2Code) return '';
-
-  const codePoints = iso2Code
-    .toUpperCase()
-    .split('')
-    .map((char) => 127397 + char.charCodeAt());
-  return String.fromCodePoint(...codePoints);
-}
