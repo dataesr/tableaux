@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { getData } from "../top-10-beneficiaries/query";
 import Callout from "../../../../../../components/callout";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
-import { getFlagEmoji } from "../../../../../../utils";
+import { Flag } from "../../../../../../utils"
 import { formatToPercentLang } from "../../../../../../utils/format";
 
 import i18n from "./i18n.json";
@@ -112,7 +112,7 @@ export default function Intro() {
 
     const positionText = getPositionText(selectedCountryPosition);
     const countryName = countryInfo.name[currentLang] || countryInfo.name.fr;
-    const flag = getFlagEmoji(ISO3_TO_ISO2[selectedCountryCode] || selectedCountryCode);
+    const flag = <Flag countryCode={ISO3_TO_ISO2[selectedCountryCode] || selectedCountryCode} />
 
     // En français, on utilise le genre pour la conjugaison ; en anglais, pas de distinction
     const genderKey =

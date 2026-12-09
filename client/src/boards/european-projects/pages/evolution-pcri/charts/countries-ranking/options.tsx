@@ -2,7 +2,7 @@ import type HighchartsInstance from "highcharts/es-modules/masters/highcharts.sr
 
 import { CreateChartOptions } from "../../../../components/chart-ep";
 import { formatToMillions } from "../../../../../../utils/format";
-import { getFlagEmoji } from "../../../../../../utils";
+import { getFlagHtml } from "../../../../../../utils";
 import allCountries from "../../../../../../components/country-selector/all-countries.json";
 import type { EvolutionDataItem } from "./types";
 import i18n from "./i18n.json";
@@ -75,7 +75,7 @@ export default function Options(data: EvolutionDataItem[], currentLang: string =
   const series = Array.from(allTopCountries).map((countryCode) => {
     const countryName = data.find((d) => d.country_code === countryCode)?.country_name_fr || countryCode;
     const iso2 = getIso2(countryCode);
-    const flag = iso2 ? getFlagEmoji(iso2) : "";
+    const flag = getFlagHtml(iso2);
 
     const countryData = frameworkOrder.map((framework, index) => {
       const rank = rankings[framework]?.find((r) => r.countryCode === countryCode);
@@ -89,6 +89,7 @@ export default function Options(data: EvolutionDataItem[], currentLang: string =
           y: rank.rank,
           dataLabels: {
             enabled: true,
+            useHTML: true,
             format: flag,
             style: {
               fontSize: "20px",

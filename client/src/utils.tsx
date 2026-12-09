@@ -122,6 +122,16 @@ function getFlagEmoji(countryCode?: string | null): string {
   return String.fromCodePoint(...codePoints)
 }
 
+const isWindows = () => /Windows/i.test(navigator.userAgent)
+
+// Version chaîne HTML de <Flag />, pour Highcharts (useHTML: true)
+function getFlagHtml(countryCode?: string | null): string {
+  if (!isValidCode(countryCode)) return ""
+  const code = countryCode.toUpperCase()
+  if (isWindows()) return `<span class="fi fi-${code.toLowerCase()}" role="img" aria-label="${code}"></span>`
+  return `<span role="img" aria-label="${code}">${getFlagEmoji(code)}</span>`
+}
+
 function useNeedsFlagFallback(): boolean {
   const [needsFallback, setNeedsFallback] = useState(false)
 
@@ -249,6 +259,7 @@ export {
   Flag,
   getfavoriteIdsInCookie,
   getFlagEmoji,
+  getFlagHtml,
   getGeoLabel,
   getI18nLabel,
   getNeighbouringCountriesFromIso3,

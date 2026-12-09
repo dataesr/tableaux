@@ -7,7 +7,7 @@ import { useGetParams, readingKey, renderDataTable } from "./utils.js";
 import ChartWrapper from "../../../../../../components/chart-wrapper";
 import DefaultSkeleton from "../../../../../../components/charts-skeletons/default";
 import { useChartColor } from "../../../../../../hooks/useChartColor";
-import { getFlagEmoji } from "../../../../../../utils";
+import { Flag } from "../../../../../../utils"
 import allCountries from "../../../../../../components/country-selector/all-countries.json";
 import Legend from "./legend";
 import { EPChartsSources } from "../../../../config.js";
@@ -34,7 +34,7 @@ export default function FundingByCountry() {
   // Récupérer le nom du pays depuis les données
   const countryName = data.length > 0 ? data[0].country_name_fr : "";
   const iso2Code = countryCode ? getIso2(countryCode) : "";
-  const flagEmoji = iso2Code ? getFlagEmoji(iso2Code) : "";
+  const flagEmoji = iso2Code ? <Flag countryCode={iso2Code} /> : ""
 
   const chartId = "fundingByCountryEvolution";
   const config = {

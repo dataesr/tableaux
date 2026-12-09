@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 
 import Breadcrumb from "../../../../components/breadcrumb";
 import { getCountryInfo } from "../../../../components/country-selector/utils";
-import { getFlagEmoji, getI18nLabel } from "../../../../utils";
+import { getI18nLabel, Flag } from "../../../../utils"
 import EpNavigator from "../../components/ep-navigator/index";
 import i18nGlobal from "../../i18n-global.json";
 import navigationConfig from "../../navigation-config.json";
@@ -44,8 +44,8 @@ function FloatingFilters() {
         ret = (
           <>
             <span>{i18n[param[0]][currentLang]}</span>
-            <Badge>
-              {countryInfo[`name_${currentLang}`]} {getFlagEmoji(countryInfo.iso2)}
+            <Badge className="fr-ml-1w">
+              {countryInfo[`name_${currentLang}`]} <Flag countryCode={countryInfo.iso2} className="fr-ml-1w" />
             </Badge>
           </>
         )
