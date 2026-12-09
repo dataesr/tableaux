@@ -27,7 +27,7 @@ export default function TabsContent() {
 
   return (
     <div>
-      {(activeTab === "entities" && hasH2020) && <Alert variant="info" description={getI18nLabel(i18n, "erc-entities-h2020-soon", currentLang)} />}
+      {(activeTab === "pi" && hasH2020) && <Alert className="fr-my-4w" variant="info" description={getI18nLabel(i18n, "erc-pi-h2020-soon", currentLang)} />}
       <nav className="fr-nav" aria-label="Menu principal de sélection des sous-parties">
         <ul className="fr-nav__list">
           <li className="fr-nav__item">

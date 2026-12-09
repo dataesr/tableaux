@@ -12,7 +12,7 @@ import { fillPlaceholders, renderBold } from "../../../utils/levelsGet";
 import i18n from "./i18n-evolution.json";
 
 export const metricLabels: Record<EvolutionMetric, { fr: string; en: string }> = {
-  pi: { fr: "Porteurs de projets", en: "Project PIs" },
+  pi: { fr: "Porteurs de projets", en: "Principal Investigators" },
   funding: { fr: "Financements", en: "Funding" },
   projects: { fr: "Projets", en: "Projects" },
 };

@@ -57,7 +57,11 @@ export default function Options(data: ErcDomainPanelEntitiesData, currentLang: s
       labels: {
         useHTML: true,
         formatter: function () {
-          return `<span style="color: var(--text-default-grey)">${this.value}</span>`;
+          const value =
+            metric === "funding"
+              ? `${(Number(this.value) / 1_000_000).toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 })} M`
+              : this.value;
+          return `<span style="color: var(--text-default-grey)">${value}</span>`;
         },
       },
       gridLineColor: "var(--background-default-grey-hover)",

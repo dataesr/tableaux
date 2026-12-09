@@ -455,8 +455,8 @@
     "en": "Year",
     "fr": "Année"
   },
-  "erc-entities-h2020-soon": {
-    "fr": "Bientôt disponible : les données Horizon 2020 des établissements d'accueil arrivent prochainement. Seules les années Horizon Europe sont prises en compte.",
-    "en": "Coming soon: Horizon 2020 data for host institutions will be available shortly. Only Horizon Europe years are taken into account."
+  "erc-pi-h2020-soon": {
+    "fr": "Non disponible : les données Horizon 2020 concernant les porteurs de projets ne sont pas disponibles pour la période 2014-2020.",
+    "en": "Not available: Horizon 2020 data on principal investigators is not available for the 2014-2020 period."
   }
 }
