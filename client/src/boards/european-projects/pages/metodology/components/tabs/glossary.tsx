@@ -1,6 +1,6 @@
 import { Title, Text } from "@dataesr/dsfr-plus";
 
-export default function Tab4() {
+export default function Glossary() {
   return (
     <>
       <Title as="h2" look="h4">

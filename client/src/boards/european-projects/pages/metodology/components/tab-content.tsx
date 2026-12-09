@@ -1,9 +1,10 @@
 import { useSearchParams } from "react-router-dom";
 
-import Tab1 from "./tabs/tab1";
-import Tab2 from "./tabs/tab2";
-import Tab3 from "./tabs/tab3";
-import Tab4 from "./tabs/tab4";
+import Scope from "./tabs/scope";
+import Entity_process from "./tabs/entity_process";
+import Data_process from "./tabs/data_process";
+import Glossary from "./tabs/glossary";
+
 import { getI18nLabel } from "../../../../../utils";
 
 import i18n from "../../../i18n-global.json";
@@ -15,7 +16,7 @@ export default function TabsContent() {
   const currentLang = searchParams.get("language") || "en";
 
   // Fonction pour changer d'onglet
-  const handleTabChange = (newTab: "tab1" | "tab2" | "tab3" | "tab4") => {
+  const handleTabChange = (newTab: "scope" | "entity_process" | "data_process" | "glossary") => {
     const newParams = new URLSearchParams(searchParams);
     newParams.set("section", newTab);
     setSearchParams(newParams);
@@ -30,11 +31,11 @@ export default function TabsContent() {
               className="fr-nav__link"
               onClick={(e) => {
                 e.preventDefault();
-                handleTabChange("tab1");
+                handleTabChange("scope");
               }}
-              aria-current={activeTab === "tab1" ? "page" : undefined}
+              aria-current={activeTab === "scope" ? "page" : undefined}
             >
-              {getI18nLabel(i18n, "tab1", currentLang)}
+              {getI18nLabel(i18n, "scope", currentLang)}
             </button>
           </li>
           <li className="fr-nav__item">
@@ -42,11 +43,11 @@ export default function TabsContent() {
               className="fr-nav__link"
               onClick={(e) => {
                 e.preventDefault();
-                handleTabChange("tab2");
+                handleTabChange("entity_process");
               }}
-              aria-current={activeTab === "tab2" ? "page" : undefined}
+              aria-current={activeTab === "entity_process" ? "page" : undefined}
             >
-              {getI18nLabel(i18n, "tab2", currentLang)}
+              {getI18nLabel(i18n, "entity_process", currentLang)}
             </button>
           </li>
           <li className="fr-nav__item">
@@ -54,11 +55,11 @@ export default function TabsContent() {
               className="fr-nav__link"
               onClick={(e) => {
                 e.preventDefault();
-                handleTabChange("tab3");
+                handleTabChange("data_process");
               }}
-              aria-current={activeTab === "tab3" ? "page" : undefined}
+              aria-current={activeTab === "data_process" ? "page" : undefined}
             >
-              {getI18nLabel(i18n, "tab3", currentLang)}
+              {getI18nLabel(i18n, "data_process", currentLang)}
             </button>
           </li>
           <li className="fr-nav__item">
@@ -66,20 +67,20 @@ export default function TabsContent() {
               className="fr-nav__link"
               onClick={(e) => {
                 e.preventDefault();
-                handleTabChange("tab4");
+                handleTabChange("glossary");
               }}
-              aria-current={activeTab === "tab4" ? "page" : undefined}
+              aria-current={activeTab === "glossary" ? "page" : undefined}
             >
-              {getI18nLabel(i18n, "tab4", currentLang)}
+              {getI18nLabel(i18n, "glossary", currentLang)}
             </button>
           </li>
         </ul>
       </nav>
       <div className="fr-mt-3w">
-        {activeTab === "tab1" && <Tab1 />}
-        {activeTab === "tab2" && <Tab2 />}
-        {activeTab === "tab3" && <Tab3 />}
-        {activeTab === "tab4" && <Tab4 />}
+        {activeTab === "scope" && <Scope />}
+        {activeTab === "entity_process" && <Entity_process />}
+        {activeTab === "data_process" && <Data_process />}
+        {activeTab === "glossary" && <Glossary />}
       </div>
     </div>
   );

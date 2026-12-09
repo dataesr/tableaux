@@ -1,6 +1,6 @@
 import { Title, Text } from "@dataesr/dsfr-plus";
 
-export default function Tab3() {
+export default function Data_process() {
   return (
     <>
       <Text>

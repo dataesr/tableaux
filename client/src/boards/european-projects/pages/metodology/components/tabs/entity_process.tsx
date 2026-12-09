@@ -1,6 +1,6 @@
 import { Title, Text } from "@dataesr/dsfr-plus"
 
-export default function Tab2() {
+export default function Entity_process() {
   return (
     <>
       <Text>Dans les données eCorda, chaque participant est identifié par un PIC (Participant Identification Code). Le MESRE complète cette information afin de suivre les entités dans le temps, de les qualifier et de les localiser.</Text>

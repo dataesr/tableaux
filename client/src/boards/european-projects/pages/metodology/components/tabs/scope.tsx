@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 const { VITE_APP_SERVER_URL } = import.meta.env
 
-import "./tab1.scss"
+import "./scope.scss"
 
 interface Entity {
   _id: string
@@ -28,7 +28,7 @@ function EntitiesList({ country }: { country: Country }) {
   return <div className="ep-methodology-entities-preview">{labels}</div>
 }
 
-export default function Tab1() {
+export default function Scope() {
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null)
   const { data: entitiesByCountry, isLoading } = useQuery({
     queryKey: ["isEjo entities"],
