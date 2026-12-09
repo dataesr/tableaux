@@ -1,26 +1,31 @@
-import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react"
+import { useSearchParams } from "react-router-dom"
 
-import Scope from "./tabs/scope";
-import Entity_process from "./tabs/entity_process";
-import Data_process from "./tabs/data_process";
-import Glossary from "./tabs/glossary";
+import Scope from "./tabs/scope"
+import Entity_process from "./tabs/entity_process"
+import Data_process from "./tabs/data_process"
+import Glossary from "./tabs/glossary"
 
-import { getI18nLabel } from "../../../../../utils";
+import { getI18nLabel } from "../../../../../utils"
 
-import i18n from "../../../i18n-global.json";
+import i18n from "../../../i18n-global.json"
 
 export default function TabsContent() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get("section") || "synthesis";
-
-  const currentLang = searchParams.get("language") || "en";
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get("section") || "scope"
+  const currentLang = searchParams.get("language") || "en"
 
   // Fonction pour changer d'onglet
   const handleTabChange = (newTab: "scope" | "entity_process" | "data_process" | "glossary") => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.set("section", newTab);
-    setSearchParams(newParams);
-  };
+    const newParams = new URLSearchParams(searchParams)
+    newParams.set("section", newTab)
+    setSearchParams(newParams)
+  }
+
+  // En cas de changement de page, on met scope par défaut
+  useEffect(() => {
+    handleTabChange("scope")
+  }, [])
 
   return (
     <div>
@@ -30,8 +35,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("scope");
+                e.preventDefault()
+                handleTabChange("scope")
               }}
               aria-current={activeTab === "scope" ? "page" : undefined}
             >
@@ -42,8 +47,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("entity_process");
+                e.preventDefault()
+                handleTabChange("entity_process")
               }}
               aria-current={activeTab === "entity_process" ? "page" : undefined}
             >
@@ -54,8 +59,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("data_process");
+                e.preventDefault()
+                handleTabChange("data_process")
               }}
               aria-current={activeTab === "data_process" ? "page" : undefined}
             >
@@ -66,8 +71,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("glossary");
+                e.preventDefault()
+                handleTabChange("glossary")
               }}
               aria-current={activeTab === "glossary" ? "page" : undefined}
             >
@@ -83,5 +88,5 @@ export default function TabsContent() {
         {activeTab === "glossary" && <Glossary />}
       </div>
     </div>
-  );
+  )
 }

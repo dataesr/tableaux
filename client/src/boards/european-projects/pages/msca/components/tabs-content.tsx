@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react"
 
 import i18n from "../../../i18n-global.json";
 // import EntitiesContent from "./tabs/EntitiesContent";
@@ -8,19 +9,24 @@ import PositionnementContent from "./tabs/positioning";
 import SyntheseContent from "./tabs/synthesis";
 
 export default function TabsContent() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get("section") || "synthesis";
-  const currentLang = searchParams.get("language") || "fr";
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get("section") || "synthesis"
+  const currentLang = searchParams.get("language") || "fr"
 
   function getIntlLabel(key: string): string {
-    return i18n[key][currentLang as "fr" | "en"] || i18n[key]["en"];
+    return i18n[key][currentLang as "fr" | "en"] || i18n[key]["en"]
   }
 
   const handleTabChange = (newTab: "synthesis" | "positioning" | "evolution" | "entities" | "calls") => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.set("section", newTab);
-    setSearchParams(newParams);
-  };
+    const newParams = new URLSearchParams(searchParams)
+    newParams.set("section", newTab)
+    setSearchParams(newParams)
+  }
+
+  // En cas de changement de page, on met synthesis par défaut
+  useEffect(() => {
+    handleTabChange("synthesis")
+  }, [])
 
   return (
     <div>
@@ -30,8 +36,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("synthesis");
+                e.preventDefault()
+                handleTabChange("synthesis")
               }}
               aria-current={activeTab === "synthesis" ? "page" : undefined}
             >
@@ -42,8 +48,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("positioning");
+                e.preventDefault()
+                handleTabChange("positioning")
               }}
               aria-current={activeTab === "positioning" ? "page" : undefined}
             >
@@ -67,8 +73,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("evolution");
+                e.preventDefault()
+                handleTabChange("evolution")
               }}
               aria-current={activeTab === "evolution" ? "page" : undefined}
             >
@@ -79,8 +85,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("calls");
+                e.preventDefault()
+                handleTabChange("calls")
               }}
               aria-current={activeTab === "calls" ? "page" : undefined}
             >
@@ -97,5 +103,5 @@ export default function TabsContent() {
         {activeTab === "calls" && <CallsContent />}
       </div>
     </div>
-  );
+  )
 }

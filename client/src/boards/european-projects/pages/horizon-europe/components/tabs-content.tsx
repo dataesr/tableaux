@@ -1,5 +1,6 @@
 import { Alert } from "@dataesr/dsfr-plus";
 import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react"
 
 import CheckEICAccelerator from "../../../components/check-eic-accelerator";
 import i18n from "../../../i18n-global.json";
@@ -12,25 +13,32 @@ import PositionnementContent from "./tabs/positioning";
 import SyntheseContent from "./tabs/synthesis";
 
 export default function TabsContent() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get("section") || "synthesis";
-  const currentLang = searchParams.get("language") || "en";
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get("section") || "synthesis"
+  const currentLang = searchParams.get("language") || "en"
   const selectedPillar = searchParams.get("pillarId")
 
   function getIntlLabel(key: string): string {
-    return i18n[key][currentLang as "fr" | "en"] || i18n[key]["en"];
+    return i18n[key][currentLang as "fr" | "en"] || i18n[key]["en"]
   }
 
   // Fonction pour changer d'onglet
   const handleTabChange = (newTab: "synthesis" | "axes" | "positioning" | "collaborations" | "entities" | "calls") => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.set("section", newTab);
-    setSearchParams(newParams);
-  };
+    const newParams = new URLSearchParams(searchParams)
+    newParams.set("section", newTab)
+    setSearchParams(newParams)
+  }
+
+  // En cas de changement de page, on met synthesis par défaut
+  useEffect(() => {
+    handleTabChange("synthesis")
+  }, [])
 
   return (
     <div>
-      {(selectedPillar === "HORIZON.1") && <Alert variant="warning" description="Cette page présente l'ensemble du Pilier 1, mais les actions ERC et MSCA ne sont pas détaillées dans cette rubrique. Elles bénéficient d'un focus dédié. Voir les onglets de navigation." />}
+      {selectedPillar === "HORIZON.1" && (
+        <Alert variant="warning" description="Cette page présente l'ensemble du Pilier 1, mais les actions ERC et MSCA ne sont pas détaillées dans cette rubrique. Elles bénéficient d'un focus dédié. Voir les onglets de navigation." />
+      )}
       <CheckEICAccelerator />
       <StructureIdentity />
       <nav className="fr-nav" role="navigation" aria-label="Menu principal">
@@ -39,8 +47,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("synthesis");
+                e.preventDefault()
+                handleTabChange("synthesis")
               }}
               aria-current={activeTab === "synthesis" ? "page" : undefined}
             >
@@ -51,8 +59,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("axes");
+                e.preventDefault()
+                handleTabChange("axes")
               }}
               aria-current={activeTab === "axes" ? "page" : undefined}
             >
@@ -63,8 +71,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("positioning");
+                e.preventDefault()
+                handleTabChange("positioning")
               }}
               aria-current={activeTab === "positioning" ? "page" : undefined}
             >
@@ -75,8 +83,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("collaborations");
+                e.preventDefault()
+                handleTabChange("collaborations")
               }}
               aria-current={activeTab === "collaborations" ? "page" : undefined}
             >
@@ -87,8 +95,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("entities");
+                e.preventDefault()
+                handleTabChange("entities")
               }}
               aria-current={activeTab === "entities" ? "page" : undefined}
             >
@@ -99,8 +107,8 @@ export default function TabsContent() {
             <button
               className="fr-nav__link"
               onClick={(e) => {
-                e.preventDefault();
-                handleTabChange("calls");
+                e.preventDefault()
+                handleTabChange("calls")
               }}
               aria-current={activeTab === "calls" ? "page" : undefined}
             >
@@ -118,5 +126,5 @@ export default function TabsContent() {
         {activeTab === "calls" && <CallsContent />}
       </div>
     </div>
-  );
+  )
 }
