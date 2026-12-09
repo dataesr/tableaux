@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchJson } from "./index.ts";
+import type { Entite } from "./index.ts";
 
 const { VITE_APP_SERVER_URL } = import.meta.env;
 const BASE_URL = `${VITE_APP_SERVER_URL}/suivi-recherche/innovation`;
@@ -23,4 +24,11 @@ export const useInnovationMeta = (enabled = true) =>
     enabled,
     queryKey: ["suivi-recherche", "innovation", "meta"],
     queryFn: () => fetchData<InnovationMeta>(`${BASE_URL}/meta`),
+  });
+
+export const useInnovationEntites = (enabled = true) =>
+  useQuery({
+    enabled,
+    queryKey: ["suivi-recherche", "innovation", "entites"],
+    queryFn: () => fetchData<Entite[]>(`${BASE_URL}/entites`),
   });

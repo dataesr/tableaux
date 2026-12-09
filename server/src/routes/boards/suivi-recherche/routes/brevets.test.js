@@ -17,13 +17,18 @@ const scienceRows = [
   { entite_id: "012345678", annee: 2021, cpc_code: "A61K", perimetre: "sous_classe_cpc", panels_erc_candidats: ["PE2"], nb_familles: 10, nb_familles_avec_science: 1, nb_dois: 2, nb_familles_reference: 200, nb_familles_avec_science_reference: 40 },
 ];
 const scienceQueries = [];
+const complementaryRows = [];
+const alignmentRows = [];
+const technologyRows = [];
 
 function matchesId(row, selector) {
   return typeof selector === "string" ? row.entite_id === selector : selector.$in.includes(row.entite_id);
 }
 
 function rowsFor(collection, filter) {
-  const rows = scienceRows;
+  const rows = collection === "brevets_science" ? scienceRows
+    : collection === "brevets_alignement" ? alignmentRows
+      : collection === "brevets_technologies_panels" ? technologyRows : complementaryRows;
   const matchesEntity = (row, match) => matchesId(row, match.entite_id)
     && (typeof match.entite_type === "string"
       ? row.entite_type === match.entite_type
@@ -31,12 +36,15 @@ function rowsFor(collection, filter) {
   return rows.filter((row) =>
     (filter.$or ? filter.$or.some((match) => matchesEntity(row, match)) : matchesEntity(row, filter))
     && (!filter.perimetre || row.perimetre === filter.perimetre)
-    && (!filter.cpc_code || filter.cpc_code.$ne === null && row.cpc_code !== null)
+    && (!Object.hasOwn(filter, "cpc_code") || (filter.cpc_code === null
+      ? row.cpc_code === null : filter.cpc_code.$ne === null && row.cpc_code !== null))
     && (!filter.panels_erc_candidats || row.panels_erc_candidats.some((panel) =>
       typeof filter.panels_erc_candidats === "string"
         ? panel === filter.panels_erc_candidats
         : new RegExp(filter.panels_erc_candidats.$regex).test(panel)))
-    && (!filter.annee || row.annee >= filter.annee.$gte && row.annee <= filter.annee.$lte));
+    && (!filter.annee || (filter.annee.$in
+      ? filter.annee.$in.includes(row.annee)
+      : row.annee >= filter.annee.$gte && row.annee <= filter.annee.$lte)));
 }
 
 const entiteRows = [
@@ -48,6 +56,7 @@ mock.module(new URL("../collections.js", import.meta.url), {
   namedExports: {
     getCollection: async (name) => {
       if (name === "brevets_meta") return { findOne: async () => meta };
+      if (name === "biblio_meta") return { findOne: async () => ({ snapshot_openalex: { date: "2026-01-02" } }) };
       if (name === "brevets_science") {
         return {
           distinct: async (_field, filter) => filter.entite_id === "FR" ? annees : ["012345678"],
@@ -55,6 +64,15 @@ mock.module(new URL("../collections.js", import.meta.url), {
             scienceQueries.push({ ...filter, projection: options.projection });
             return { toArray: async () => rowsFor(name, filter) };
           },
+        };
+      }
+      if (["brevets_portee", "brevets_nouveaute", "brevets_publications", "brevets_alignement", "brevets_technologies", "brevets_technologies_panels", "brevets_inventeurs"].includes(name)) {
+        return {
+          distinct: async () => annees,
+          find: (filter) => ({ toArray: async () => rowsFor(name, {
+            ...filter,
+            annee: typeof filter.annee === "number" ? { $gte: filter.annee, $lte: filter.annee } : filter.annee,
+          }) }),
         };
       }
       assert.equal(name, "entites");
@@ -100,6 +118,124 @@ test("les indicateurs agrègent les métriques science-brevet", async () => {
   });
   assert.equal(result.data.disponible, true);
   assert.deepEqual(result.data.taux_science, { valeur: 0.3333333333333333, numerateur: 30, denominateur: 90 });
+});
+
+test("les lignes d'une année sont additionnées sans répéter la référence ni sommer les DOI", async () => {
+  scienceRows.push({
+    ...scienceRows[3], panels_erc_candidats: ["LS1"], nb_familles: 10,
+    nb_familles_avec_science: 2, nb_dois: 3,
+  });
+  try {
+    const query = { ror_id: "012345678", year_min: "2020", year_max: "2020" };
+    const evolution = await request("/suivi-recherche/innovation/brevets/evolution", query);
+    assert.equal(evolution.data.annees[0].nb_familles, 50);
+    assert.deepEqual(evolution.data.annees[0].taux_science, { valeur: 0.24, numerateur: 12, denominateur: 50 });
+    const indicateurs = await request("/suivi-recherche/innovation/brevets/indicateurs", query);
+    assert.equal(indicateurs.data.nb_familles_reference, 100);
+    assert.equal(indicateurs.data.nb_familles_avec_science_reference, 20);
+    assert.equal(indicateurs.data.nb_dois, null);
+    assert.equal(indicateurs.data.intensite_npr, null);
+  } finally {
+    scienceRows.pop();
+  }
+});
+
+test("les indicateurs complémentaires agrègent les familles par année et conservent les années absentes", async () => {
+  complementaryRows.push(
+    { ...scienceRows[3], nb_familles_multi_offices: 15 },
+    { ...scienceRows[3], nb_familles: 10, nb_familles_multi_offices: 2 },
+    { ...scienceRows[3], cpc_code: "A61K", nb_familles_multi_offices: 10 },
+  );
+  try {
+    const result = await request("/suivi-recherche/innovation/brevets/portee", {
+      ror_id: "012345678", year_min: "2020", year_max: "2021",
+    });
+    assert.deepEqual(result.data.annees[0].ratio, { valeur: 0.34, numerateur: 17, denominateur: 50 });
+    assert.equal(result.data.annees[1].ratio, null);
+    assert.equal(result.data.annees[0].fiable, true);
+  } finally {
+    complementaryRows.length = 0;
+  }
+});
+
+test("l'alignement expose les effectifs des deux références France", async () => {
+  alignmentRows.push({
+    ...scienceRows[3], discipline_code: "LS1",
+    nb_publications: 30, nb_publications_entite: 100,
+    nb_publications_france_panel: 100, nb_publications_france: 500,
+  });
+  technologyRows.push({
+    ...scienceRows[3], discipline_code: "LS1",
+    nb_familles_panel: 20, nb_familles_classees: 40,
+    nb_familles_france_panel: 100, nb_familles_france_classees: 400,
+  });
+  try {
+    const result = await request("/suivi-recherche/innovation/brevets/alignement", {
+      ror_id: "012345678", year_min: "2020", year_max: "2020",
+    });
+    const point = result.data.points[0];
+    assert.ok(Math.abs(point.scientifique.valeur - 1.5) < 1e-12);
+    assert.equal(point.technologique.valeur, 2);
+    assert.deepEqual(point.technologique.reference, { valeur: 0.25, numerateur: 100, denominateur: 400 });
+  } finally {
+    alignmentRows.length = 0;
+    technologyRows.length = 0;
+  }
+});
+
+test("les paires inventeur-déposant restent distinctes sans construire de total", async () => {
+  complementaryRows.push(
+    { ...scienceRows[3], pays_inventeur: "FR", pays_deposant: "FR", nb_familles: 15 },
+    { ...scienceRows[3], pays_inventeur: "FR", pays_deposant: "US", nb_familles: 4 },
+    { ...scienceRows[3], pays_inventeur: "FR", pays_deposant: "FR", nb_familles: 2 },
+  );
+  try {
+    const result = await request("/suivi-recherche/innovation/brevets/inventeurs", {
+      ror_id: "012345678", year_min: "2020", year_max: "2020",
+    });
+    assert.deepEqual(result.data.points.map(({ inventeur, deposant, nombre }) => ({ inventeur, deposant, nombre })), [
+      { inventeur: "FR", deposant: "FR", nombre: 17 },
+      { inventeur: "FR", deposant: "US", nombre: 4 },
+    ]);
+  } finally {
+    complementaryRows.length = 0;
+  }
+});
+
+test("les technologies conservent les effectifs de croissance et de spécialisation", async () => {
+  complementaryRows.push(
+    { ...scienceRows[3], cpc_code: "A61K", nb_familles: 20, nb_familles_entite: 40,
+      nb_familles_source_cpc: 100, nb_familles_source: 400 },
+    { ...scienceRows[3], annee: 2015, cpc_code: "A61K", nb_familles_source_cpc: 50 },
+  );
+  try {
+    const result = await request("/suivi-recherche/innovation/brevets/technologies", {
+      ror_id: "012345678", year_min: "2020", year_max: "2020",
+    });
+    assert.equal(result.data.points[0].indice.valeur, 2);
+    assert.deepEqual(result.data.points[0].croissance, { valeur: 100, depart: 50, arrivee: 100 });
+  } finally {
+    complementaryRows.length = 0;
+  }
+});
+
+test("les publications utilisent leur propre dénominateur et refusent la vue avec composantes", async () => {
+  complementaryRows.push({
+    ...scienceRows[3], discipline_code: "LS1",
+    nb_publications: 100, nb_publications_avec_brevet: 5,
+  });
+  try {
+    const result = await request("/suivi-recherche/innovation/brevets/publications", {
+      ror_id: "012345678", year_min: "2020", year_max: "2020",
+    });
+    assert.deepEqual(result.data.annees[0].ratio, { valeur: 0.05, numerateur: 5, denominateur: 100 });
+    await assert.rejects(
+      () => request("/suivi-recherche/innovation/brevets/publications", { include_components: "true" }),
+      /unavailable for establishments with components/,
+    );
+  } finally {
+    complementaryRows.length = 0;
+  }
 });
 
 test("les panels ERC filtrent les familles de brevets sans dupliquer les panels candidats", async () => {

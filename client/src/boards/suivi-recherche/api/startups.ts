@@ -63,6 +63,13 @@ export type StartupsProfilRepartition = {
   part: { valeur: number; numerateur: number; denominateur: number };
 };
 
+export type StartupsPanels = {
+  entite_id: string;
+  periode: [number, number] | null;
+  panels: { panel: string; nombre: number; provisoire: boolean }[];
+  sources: SourceDonnees[];
+};
+
 async function fetchData<T>(url: string): Promise<T> {
   const response = await fetchJson<Envelope<T>>(url);
   return response.data;
@@ -118,5 +125,13 @@ export const useStartupsProfil = (selection: Selection | null) =>
     enabled: Boolean(selection),
     queryKey: ["suivi-recherche", "innovation", "startups", "profil", ...getSelectionKey(selection)],
     queryFn: () => fetchData<StartupsProfil>(`${BASE_URL}/profil?${getParams(selection)}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useStartupsPanels = (selection: Selection | null) =>
+  useQuery({
+    enabled: Boolean(selection),
+    queryKey: ["suivi-recherche", "innovation", "startups", "panels", ...getSelectionKey(selection)],
+    queryFn: () => fetchData<StartupsPanels>(`${BASE_URL}/panels?${getParams(selection)}`),
     placeholderData: keepPreviousData,
   });

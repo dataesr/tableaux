@@ -1,7 +1,11 @@
 import { Alert } from "@dataesr/dsfr-plus";
 
 import BrevetsCpcChart from "./charts/brevets-cpc/index.tsx";
+import BrevetsAlignementChart from "./charts/brevets-alignement/index.tsx";
+import BrevetsComplementaireChart from "./charts/brevets-complementaires/index.tsx";
 import BrevetsEvolutionChart from "./charts/brevets-evolution/index.tsx";
+import BrevetsInventeursChart from "./charts/brevets-inventeurs/index.tsx";
+import BrevetsTechnologiesChart from "./charts/brevets-technologies/index.tsx";
 import BrevetsChiffresCles from "./components/brevets-chiffres-cles/index.tsx";
 import MethodeBrevets from "./components/methode-brevets/index.tsx";
 import { useInnovation } from "../context.ts";
@@ -22,6 +26,12 @@ export default function BrevetsProfil() {
       <BrevetsChiffresCles />
       <BrevetsEvolutionChart />
       <BrevetsCpcChart />
+      <BrevetsAlignementChart />
+      <BrevetsTechnologiesChart />
+      <BrevetsComplementaireChart indicateur="publications" />
+      <BrevetsComplementaireChart indicateur="portee" />
+      <BrevetsComplementaireChart indicateur="nouveaute" />
+      <BrevetsInventeursChart />
       <MethodeBrevets meta={brevetsMeta} />
     </>
   );

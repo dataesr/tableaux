@@ -39,3 +39,6 @@ GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?incl
 
 ### 400 : ROR invalide
 GET http://localhost:3000/api/suivi-recherche/innovation/startups/evolution?ror_id=invalid
+
+### Répartition des créations par panel ERC candidat (non additive)
+GET http://localhost:3000/api/suivi-recherche/innovation/startups/panels?year_min=2015&year_max=2026

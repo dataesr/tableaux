@@ -44,7 +44,7 @@ function getOptions(rows: NonNullable<ReturnType<typeof useBrevetsProfil>["data"
       formatter: function () {
         const row = rows.find(({ cpc_code }) => cpcLabel(cpc_code) === String(this.key));
         if (!row) return false;
-        return `<b>${cpcLabel(row.cpc_code)}</b><br/>Familles : ${formatNombre(row.nb_familles)}<br/>Taux de lien scientifique : ${formatPart(row.taux_science.valeur)} (${formatNombre(row.taux_science.numerateur)} / ${formatNombre(row.taux_science.denominateur)})<br/>RSI : ${row.rsi.valeur === null ? "indisponible" : new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(row.rsi.valeur)} (taux CPC ${formatPart(row.rsi.numerateur)} / taux France ${formatPart(row.rsi.denominateur)})${row.fiable ? "" : "<br/>Peu fiable : effectif inférieur au seuil."}`;
+        return `<b>${cpcLabel(row.cpc_code)}</b><br/>Familles : ${formatNombre(row.nb_familles)}<br/>Taux de lien scientifique : ${formatPart(row.taux_science.valeur)} (${formatNombre(row.taux_science.numerateur)} / ${formatNombre(row.taux_science.denominateur)} familles)<br/>RSI : ${row.rsi.valeur === null ? "indisponible" : new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(row.rsi.valeur)} (taux CPC ${formatPart(row.rsi.numerateur)} / taux France ${formatPart(row.rsi.denominateur)}, soit ${formatNombre(row.taux_science_reference.numerateur)} / ${formatNombre(row.taux_science_reference.denominateur)} familles françaises)${row.fiable ? "" : "<br/>Peu fiable : effectif inférieur au seuil."}`;
       },
     },
     series: [{
@@ -78,7 +78,7 @@ function renderTable(rows: NonNullable<ReturnType<typeof useBrevetsProfil>["data
             <td>
               {row.rsi.valeur === null
                 ? "Indisponible"
-                : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(row.rsi.valeur)} (taux CPC ${formatPart(row.rsi.numerateur)} / taux France ${formatPart(row.rsi.denominateur)})`}
+                : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(row.rsi.valeur)} (taux CPC ${formatPart(row.rsi.numerateur)}, ${formatNombre(row.taux_science.numerateur)} / ${formatNombre(row.taux_science.denominateur)} familles ; taux France ${formatPart(row.rsi.denominateur)}, ${formatNombre(row.taux_science_reference.numerateur)} / ${formatNombre(row.taux_science_reference.denominateur)} familles)`}
             </td>
             <td>{row.fiable ? "Fiable" : "Peu fiable : effectif sous le seuil"}</td>
           </tr>

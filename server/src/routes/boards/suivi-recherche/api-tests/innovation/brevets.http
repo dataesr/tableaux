@@ -25,6 +25,24 @@ GET http://localhost:3000/api/suivi-recherche/innovation/brevets/evolution?ror_i
 ### Profil CPC
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/profil?ror_id=035xkbk20&year_min=2015&year_max=2026
 
+### Part des familles déposées auprès de plusieurs offices
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/portee?year_min=2015&year_max=2026
+
+### Part des familles comportant une combinaison CPC inédite dans l'export
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/nouveaute?year_min=2015&year_max=2026
+
+### Part des publications OpenAlex liées à une famille de brevets
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/publications?year_min=2015&year_max=2026
+
+### Spécialisations scientifiques et technologiques relatives à la France
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/alignement?year_min=2015&year_max=2026
+
+### Principales paires de pays inventeur–déposant
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/inventeurs?year_min=2015&year_max=2026
+
+### Spécialisation des sous-classes CPC et évolution dans l'export scanR
+GET http://localhost:3000/api/suivi-recherche/innovation/brevets/technologies?year_min=2015&year_max=2026
+
 ### Matrice d'établissements par taux de lien scientifique
 GET http://localhost:3000/api/suivi-recherche/innovation/brevets/etablissements?year_min=2015&year_max=2026
 

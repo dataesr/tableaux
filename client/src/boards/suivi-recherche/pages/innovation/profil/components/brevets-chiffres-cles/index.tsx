@@ -54,10 +54,12 @@ export default function BrevetsChiffresCles() {
     },
     {
       titre: "Intensité des liens NPR",
-      valeur: data.intensite_npr.valeur === null
+      valeur: data.intensite_npr?.valeur == null
         ? "—"
         : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(data.intensite_npr.valeur)} DOI / famille liée`,
-      detail: `${formatNombre(data.intensite_npr.numerateur)} DOI / ${formatNombre(data.intensite_npr.denominateur)} familles avec lien`,
+      detail: data.intensite_npr
+        ? `${formatNombre(data.intensite_npr.numerateur)} DOI / ${formatNombre(data.intensite_npr.denominateur)} familles avec lien`
+        : "Indisponible : les DOI distincts ne peuvent pas être dédoublonnés sur cette sélection.",
       fiable: data.fiable,
       provisoire: false,
     },

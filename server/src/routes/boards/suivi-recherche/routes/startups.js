@@ -247,4 +247,46 @@ router.route(`${STARTUPS_BASE}/profil`).get(async (req, res) => {
   });
 });
 
+router.route(`${STARTUPS_BASE}/panels`).get(async (req, res) => {
+  const meta = await getMeta();
+  const { ror_id } = req.query;
+  if (ror_id && !ROR_PATTERN.test(ror_id)) throw new BadRequestError("invalid ror_id");
+  if (req.query.secteur !== undefined) throw new BadRequestError("Sector filtering is unavailable for candidate panels");
+  if (!meta.bpi?.infos_entreprises?.source) throw new NotFoundError("Startup BPI company metadata is unavailable");
+  const entiteId = ror_id ?? ENTITE_NATIONALE;
+  const avecComposantes = parseIncludeComponents(req.query.include_components);
+  const panelMatch = getPanelMatch(req.query);
+  const periode = getPeriode(req.query, meta.annees);
+  const collection = await getCollection("startups_panels");
+  const rows = periode ? await collection.find({
+    ...(await matchEntites([entiteId], avecComposantes)),
+    annee: { $gte: periode[0], $lte: periode[1] },
+    ...(panelMatch && { discipline_code: panelMatch }),
+  }, { projection: { _id: 0, discipline_code: 1, nb_startups: 1, statut: 1 } }).toArray() : [];
+  const panels = new Map();
+  for (const row of rows) {
+    if (typeof row.discipline_code !== "string" || !/^(PE|LS|SH)\d+$/.test(row.discipline_code)
+      || !Number.isInteger(row.nb_startups) || row.nb_startups < 0
+      || !["disponible", "provisoire"].includes(row.statut)) {
+      throw new NotFoundError("Invalid startup candidate panel aggregate");
+    }
+    const panel = panels.get(row.discipline_code) ?? { panel: row.discipline_code, nombre: 0, provisoire: false };
+    panel.nombre += row.nb_startups;
+    panel.provisoire ||= row.statut === "provisoire";
+    panels.set(row.discipline_code, panel);
+  }
+  res.json({
+    data: {
+      entite_id: entiteId,
+      periode,
+      panels: [...panels.values()].sort((a, b) => b.nombre - a.nombre || a.panel.localeCompare(b.panel)),
+      sources: [
+        ...getSourcesStartupsBpi(meta),
+        { libelle: "Bpifrance, informations entreprises (jeu non public)", url: null, date: meta.bpi.infos_entreprises.source.date_extraction ?? null },
+      ],
+    },
+    provenance: provenance(meta),
+  });
+});
+
 export default router;

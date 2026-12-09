@@ -27,12 +27,12 @@ export type BrevetsIndicateurs = {
   periode: [number, number] | null;
   nb_familles: number;
   nb_familles_avec_science: number;
-  nb_dois: number;
+  nb_dois: number | null;
   nb_familles_reference: number;
   nb_familles_avec_science_reference: number;
   taux_science: BrevetsRatio;
   taux_science_reference: BrevetsRatio;
-  intensite_npr: BrevetsRatio;
+  intensite_npr: BrevetsRatio | null;
   rsi: BrevetsRatio;
   fiable: boolean;
 };
@@ -50,12 +50,60 @@ export type BrevetsEvolution = {
   sources: SourceDonnees[];
 };
 
+export type BrevetsComplementaire = {
+  entite_id: string;
+  periode: [number, number] | null;
+  annees: {
+    annee: number;
+    ratio: BrevetsRatio | null;
+    fiable: boolean | null;
+    provisoire: boolean;
+  }[];
+  sources: SourceDonnees[];
+};
+
+export type BrevetsAlignement = {
+  entite_id: string;
+  annee: number | null;
+  provisoire: boolean;
+  points: {
+    panel: string;
+    scientifique: { valeur: number; part: BrevetsRatio; reference: BrevetsRatio };
+    technologique: { valeur: number; part: BrevetsRatio; reference: BrevetsRatio };
+    fiable: boolean;
+  }[];
+  sources: SourceDonnees[];
+};
+
+export type BrevetsInventeurs = {
+  entite_id: string;
+  periode: [number, number] | null;
+  inventeurs: string[];
+  deposants: string[];
+  points: { inventeur: string; deposant: string; nombre: number; x: number; y: number }[];
+  sources: SourceDonnees[];
+};
+
+export type BrevetsTechnologies = {
+  entite_id: string;
+  annee: number | null;
+  points: {
+    cpc: string;
+    indice: { valeur: number; part: BrevetsRatio; reference: BrevetsRatio };
+    croissance: { valeur: number; depart: number; arrivee: number };
+    nombre: number;
+    fiable: boolean;
+  }[];
+  sources: SourceDonnees[];
+};
+
 export type BrevetsCpc = {
   cpc_code: string;
   nb_familles: number;
   nb_familles_avec_science: number;
   taux_science: BrevetsRatio;
-  intensite_npr: BrevetsRatio;
+  taux_science_reference: BrevetsRatio;
+  intensite_npr: BrevetsRatio | null;
   rsi: BrevetsRatio;
   fiable: boolean;
 };
@@ -159,6 +207,38 @@ export const useBrevetsEvolution = (selection: Selection | null) =>
     enabled: Boolean(selection),
     queryKey: ["suivi-recherche", "innovation", "brevets", "evolution", ...getSelectionKey(selection)],
     queryFn: () => fetchData<BrevetsEvolution>(`${BASE_URL}/evolution?${getParams(selection)}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useBrevetsComplementaire = (selection: Selection | null, indicateur: "portee" | "nouveaute" | "publications") =>
+  useQuery({
+    enabled: Boolean(selection),
+    queryKey: ["suivi-recherche", "innovation", "brevets", indicateur, ...getSelectionKey(selection)],
+    queryFn: () => fetchData<BrevetsComplementaire>(`${BASE_URL}/${indicateur}?${getParams(selection)}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useBrevetsAlignement = (selection: Selection | null) =>
+  useQuery({
+    enabled: Boolean(selection),
+    queryKey: ["suivi-recherche", "innovation", "brevets", "alignement", ...getSelectionKey(selection)],
+    queryFn: () => fetchData<BrevetsAlignement>(`${BASE_URL}/alignement?${getParams(selection)}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useBrevetsInventeurs = (selection: Selection | null) =>
+  useQuery({
+    enabled: Boolean(selection),
+    queryKey: ["suivi-recherche", "innovation", "brevets", "inventeurs", ...getSelectionKey(selection)],
+    queryFn: () => fetchData<BrevetsInventeurs>(`${BASE_URL}/inventeurs?${getParams(selection)}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useBrevetsTechnologies = (selection: Selection | null) =>
+  useQuery({
+    enabled: Boolean(selection),
+    queryKey: ["suivi-recherche", "innovation", "brevets", "technologies", ...getSelectionKey(selection)],
+    queryFn: () => fetchData<BrevetsTechnologies>(`${BASE_URL}/technologies?${getParams(selection)}`),
     placeholderData: keepPreviousData,
   });
 

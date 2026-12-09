@@ -80,7 +80,12 @@ function parseFilters(query, annees) {
 function totalise(rows, fields) {
   return Object.fromEntries(fields.map((field) => [
     field,
-    rows.reduce((total, row) => total + (Number.isFinite(row[field]) ? row[field] : 0), 0),
+    rows.reduce((total, row) => {
+      if (!Number.isInteger(row[field]) || row[field] < 0) {
+        throw new NotFoundError(`Invalid patent aggregate: ${field}`);
+      }
+      return total + row[field];
+    }, 0),
   ]));
 }
 
@@ -89,6 +94,21 @@ function ratio(numerateur, denominateur) {
     denominateur,
     numerateur,
     valeur: denominateur ? numerateur / denominateur : null,
+  };
+}
+
+function specialisation(numerateur, denominateur, referenceNumerateur, referenceDenominateur) {
+  const counts = [numerateur, denominateur, referenceNumerateur, referenceDenominateur];
+  if (counts.some((value) => !Number.isInteger(value) || value < 0)
+    || numerateur > denominateur || referenceNumerateur > referenceDenominateur) {
+    throw new NotFoundError("Invalid specialization counts");
+  }
+  const part = ratio(numerateur, denominateur);
+  const reference = ratio(referenceNumerateur, referenceDenominateur);
+  return {
+    valeur: part.valeur === null || !reference.valeur ? null : part.valeur / reference.valeur,
+    part,
+    reference,
   };
 }
 
@@ -122,15 +142,27 @@ function aggregateScience(rows) {
   const values = totalise(rows, [
     "nb_familles",
     "nb_familles_avec_science",
-    "nb_dois",
+  ]);
+  const references = new Map();
+  for (const row of rows) {
+    const reference = references.get(row.annee);
+    if (reference && (reference.nb_familles_reference !== row.nb_familles_reference
+      || reference.nb_familles_avec_science_reference !== row.nb_familles_avec_science_reference)) {
+      throw new NotFoundError("Inconsistent patent reference counts for the same year");
+    }
+    references.set(row.annee, row);
+  }
+  Object.assign(values, totalise([...references.values()], [
     "nb_familles_reference",
     "nb_familles_avec_science_reference",
-  ]);
+  ]));
+  const nbDois = rows.length === 1 && Number.isFinite(rows[0].nb_dois) ? rows[0].nb_dois : null;
   const tauxScience = ratio(values.nb_familles_avec_science, values.nb_familles);
   const tauxReference = ratio(values.nb_familles_avec_science_reference, values.nb_familles_reference);
   return {
     ...values,
-    intensite_npr: ratio(values.nb_dois, values.nb_familles_avec_science),
+    nb_dois: nbDois,
+    intensite_npr: nbDois === null ? null : ratio(nbDois, values.nb_familles_avec_science),
     rsi: {
       denominateur: tauxReference.valeur,
       numerateur: tauxScience.valeur,
@@ -200,10 +232,16 @@ router.route(`${BASE}/evolution`).get(async (req, res) => {
     });
   }
   const science = await loadScience(filters);
-  const scienceByYear = new Map(science.map((row) => [row.annee, aggregateScience([row])]));
+  const scienceByYear = new Map();
+  for (const row of science) {
+    const rows = scienceByYear.get(row.annee) ?? [];
+    rows.push(row);
+    scienceByYear.set(row.annee, rows);
+  }
   const annees = Array.from({ length: filters.periode[1] - filters.periode[0] + 1 }, (_value, index) => {
     const annee = filters.periode[0] + index;
-    const totals = scienceByYear.get(annee);
+    const rows = scienceByYear.get(annee);
+    const totals = rows ? aggregateScience(rows) : null;
     return {
       annee,
       nb_familles: totals?.nb_familles ?? null,
@@ -253,6 +291,239 @@ router.route(`${BASE}/profil`).get(async (req, res) => {
       periode: filters.periode,
       cpc,
       sources: getSourcesBrevets(),
+    },
+    provenance: provenance(meta),
+  });
+});
+
+const INDICATEURS_COMPLEMENTAIRES = {
+  portee: {
+    collection: "brevets_portee",
+    numerateur: "nb_familles_multi_offices",
+    denominateur: "nb_familles",
+    toutesCpc: true,
+  },
+  nouveaute: {
+    collection: "brevets_nouveaute",
+    numerateur: "nb_familles_combinaison_inedite",
+    denominateur: "nb_familles_avec_combinaison_cpc",
+    toutesCpc: false,
+  },
+  publications: {
+    collection: "brevets_publications",
+    numerateur: "nb_publications_avec_brevet",
+    denominateur: "nb_publications",
+    toutesCpc: false,
+    panelsPublications: true,
+  },
+};
+
+for (const [nom, indicateur] of Object.entries(INDICATEURS_COMPLEMENTAIRES)) {
+  router.route(`${BASE}/${nom}`).get(async (req, res) => {
+    const [meta, collection] = await Promise.all([getMeta(), getCollection(indicateur.collection)]);
+    const anneesDisponibles = indicateur.panelsPublications
+      ? (await collection.distinct("annee", { entite_id: ENTITE_NATIONALE })).filter(Number.isInteger).sort((a, b) => a - b)
+      : await getYears();
+    if (!anneesDisponibles.length) throw new NotFoundError("No patent years are available");
+    const filters = parseFilters(req.query, anneesDisponibles);
+    if (indicateur.panelsPublications && filters.avecComposantes) {
+      throw new BadRequestError("Publication links are unavailable for establishments with components");
+    }
+    const biblioMeta = indicateur.panelsPublications
+      ? await (await getCollection("biblio_meta")).findOne({}, { projection: { snapshot_openalex: 1 } })
+      : null;
+    const rows = filters.periode ? await collection.find({
+      ...(await matchEntites([filters.entiteId], filters.avecComposantes)),
+      annee: { $gte: filters.periode[0], $lte: filters.periode[1] },
+      ...(indicateur.toutesCpc && { cpc_code: null }),
+      ...(filters.panelMatch && (indicateur.panelsPublications
+        ? { discipline_code: filters.panelMatch }
+        : { panels_erc_candidats: filters.panelMatch })),
+    }, {
+      projection: { _id: 0, annee: 1, [indicateur.numerateur]: 1, [indicateur.denominateur]: 1 },
+    }).toArray() : [];
+    const parAnnee = new Map();
+    for (const row of rows) {
+      const numerateur = row[indicateur.numerateur];
+      const denominateur = row[indicateur.denominateur];
+      if (!Number.isInteger(row.annee) || !Number.isInteger(numerateur) || !Number.isInteger(denominateur)
+        || numerateur < 0 || denominateur < 0 || numerateur > denominateur) {
+        throw new NotFoundError(`Invalid ${indicateur.collection} aggregate`);
+      }
+      const counts = parAnnee.get(row.annee) ?? { numerateur: 0, denominateur: 0 };
+      counts.numerateur += numerateur;
+      counts.denominateur += denominateur;
+      parAnnee.set(row.annee, counts);
+    }
+    const annees = filters.periode
+      ? Array.from({ length: filters.periode[1] - filters.periode[0] + 1 }, (_value, index) => {
+        const annee = filters.periode[0] + index;
+        const counts = parAnnee.get(annee);
+        return {
+          annee,
+          ratio: counts ? ratio(counts.numerateur, counts.denominateur) : null,
+          fiable: counts ? reliability(counts.denominateur, BREVETS_SEUIL_FAMILLES) : null,
+          provisoire: indicateur.panelsPublications || filters.provisoires.has(annee),
+        };
+      })
+      : [];
+    res.json({
+      data: {
+        entite_id: filters.entiteId,
+        periode: filters.periode,
+        annees,
+        sources: [
+          ...getSourcesBrevets().map((source, index) => index === 0
+            ? { ...source, date: meta.source_scanr?.date_extraction ?? null } : source),
+          ...(indicateur.panelsPublications ? [{ libelle: "OpenAlex", url: "https://openalex.org", date: biblioMeta?.snapshot_openalex?.date ?? null }] : []),
+        ],
+      },
+      provenance: provenance(meta),
+    });
+  });
+}
+
+router.route(`${BASE}/alignement`).get(async (req, res) => {
+  const [meta, annees, alignement, technologies, biblioMeta] = await Promise.all([
+    getMeta(), getYears(), getCollection("brevets_alignement"), getCollection("brevets_technologies_panels"),
+    getCollection("biblio_meta").then((collection) => collection.findOne({}, { projection: { snapshot_openalex: 1 } })),
+  ]);
+  if (!annees.length) throw new NotFoundError("No patent years are available");
+  const filters = parseFilters(req.query, annees);
+  const match = {
+    ...(await matchEntites([filters.entiteId], filters.avecComposantes)),
+    annee: filters.fin,
+    ...(filters.panelMatch && { discipline_code: filters.panelMatch }),
+  };
+  const [science, tech] = filters.periode
+    ? await Promise.all([
+      alignement.find(match, { projection: { _id: 0 } }).toArray(),
+      technologies.find(match, { projection: { _id: 0 } }).toArray(),
+    ])
+    : [[], []];
+  const techByPanel = new Map(tech.map((row) => [row.discipline_code, row]));
+  const points = science.map((row) => {
+    if (typeof row.discipline_code !== "string" || !/^(PE|LS|SH)\d+$/.test(row.discipline_code)) {
+      throw new NotFoundError("Invalid specialization panel");
+    }
+    const technologie = techByPanel.get(row.discipline_code);
+    if (!technologie) throw new NotFoundError("Patent technology reference counts are unavailable");
+    return {
+      panel: row.discipline_code,
+      scientifique: specialisation(row.nb_publications, row.nb_publications_entite,
+        row.nb_publications_france_panel, row.nb_publications_france),
+      technologique: specialisation(technologie.nb_familles_panel, technologie.nb_familles_classees,
+        technologie.nb_familles_france_panel, technologie.nb_familles_france_classees),
+      fiable: row.nb_publications_entite >= BREVETS_SEUIL_FAMILLES
+        && technologie.nb_familles_classees >= BREVETS_SEUIL_FAMILLES,
+    };
+  }).filter((row) => row.scientifique.valeur !== null && row.technologique.valeur !== null);
+  res.json({
+    data: {
+      entite_id: filters.entiteId,
+      annee: filters.periode ? filters.fin : null,
+      provisoire: filters.provisoires.has(filters.fin),
+      points,
+      sources: [
+        ...getSourcesBrevets().map((source, index) => index === 0
+          ? { ...source, date: meta.source_scanr?.date_extraction ?? null } : source),
+        { libelle: "OpenAlex", url: "https://openalex.org", date: biblioMeta?.snapshot_openalex?.date ?? null },
+      ],
+    },
+    provenance: provenance(meta),
+  });
+});
+
+router.route(`${BASE}/technologies`).get(async (req, res) => {
+  const [meta, annees, collection] = await Promise.all([
+    getMeta(), getYears(), getCollection("brevets_technologies"),
+  ]);
+  if (!annees.length) throw new NotFoundError("No patent years are available");
+  const filters = parseFilters(req.query, annees);
+  const rows = filters.periode ? await collection.find({
+    ...(await matchEntites([filters.entiteId], filters.avecComposantes)),
+    annee: { $in: [filters.fin - 5, filters.fin] },
+    ...(filters.panelMatch && { panels_erc_candidats: filters.panelMatch }),
+  }, { projection: { _id: 0 } }).toArray() : [];
+  const anciennes = new Map(rows.filter(({ annee }) => annee === filters.fin - 5).map((row) => [row.cpc_code, row]));
+  const points = rows.filter(({ annee }) => annee === filters.fin).map((row) => {
+    if (typeof row.cpc_code !== "string" || !/^[A-Z0-9]+$/.test(row.cpc_code)) {
+      throw new NotFoundError("Invalid patent CPC code");
+    }
+    const indice = specialisation(row.nb_familles, row.nb_familles_entite,
+      row.nb_familles_source_cpc, row.nb_familles_source);
+    const ancienne = anciennes.get(row.cpc_code);
+    const depart = ancienne?.nb_familles_source_cpc;
+    const arrivee = row.nb_familles_source_cpc;
+    if (depart !== undefined && (!Number.isInteger(depart) || depart < 0)) {
+      throw new NotFoundError("Invalid technology growth counts");
+    }
+    const croissance = depart > 0
+      ? { valeur: (arrivee / depart - 1) * 100, depart, arrivee }
+      : null;
+    return {
+      cpc: row.cpc_code,
+      indice,
+      croissance,
+      nombre: row.nb_familles,
+      fiable: row.nb_familles_entite >= BREVETS_SEUIL_FAMILLES && row.nb_familles_source_cpc >= BREVETS_SEUIL_FAMILLES,
+    };
+  }).filter((row) => row.indice.valeur !== null && row.croissance !== null)
+    .sort((a, b) => b.nombre - a.nombre || a.cpc.localeCompare(b.cpc))
+    .slice(0, NB_CPC);
+  res.json({
+    data: {
+      entite_id: filters.entiteId,
+      annee: filters.periode ? filters.fin : null,
+      points,
+      sources: getSourcesBrevets().map((source, index) => index === 0
+        ? { ...source, date: meta.source_scanr?.date_extraction ?? null } : source),
+    },
+    provenance: provenance(meta),
+  });
+});
+
+router.route(`${BASE}/inventeurs`).get(async (req, res) => {
+  const [meta, annees, collection] = await Promise.all([
+    getMeta(), getYears(), getCollection("brevets_inventeurs"),
+  ]);
+  if (!annees.length) throw new NotFoundError("No patent years are available");
+  const filters = parseFilters(req.query, annees);
+  const rows = filters.periode ? await collection.find({
+    ...(await matchEntites([filters.entiteId], filters.avecComposantes)),
+    annee: { $gte: filters.periode[0], $lte: filters.periode[1] },
+    ...(filters.panelMatch && { panels_erc_candidats: filters.panelMatch }),
+  }, {
+    projection: { _id: 0, pays_inventeur: 1, pays_deposant: 1, nb_familles: 1 },
+  }).toArray() : [];
+  const paires = new Map();
+  for (const row of rows) {
+    const validCountry = (value) => typeof value === "string" && /^[\p{L}0-9 .-]{1,60}$/u.test(value);
+    if (!validCountry(row.pays_inventeur) || !validCountry(row.pays_deposant)
+      || !Number.isInteger(row.nb_familles) || row.nb_familles < 0) {
+      throw new NotFoundError("Invalid inventor and applicant aggregate");
+    }
+    const key = JSON.stringify([row.pays_inventeur, row.pays_deposant]);
+    const paire = paires.get(key) ?? { inventeur: row.pays_inventeur, deposant: row.pays_deposant, nombre: 0 };
+    paire.nombre += row.nb_familles;
+    paires.set(key, paire);
+  }
+  const points = [...paires.values()]
+    .sort((a, b) => b.nombre - a.nombre || a.inventeur.localeCompare(b.inventeur) || a.deposant.localeCompare(b.deposant))
+    .slice(0, 20);
+  const inventeurs = [...new Set(points.map((point) => point.inventeur))].sort();
+  const deposants = [...new Set(points.map((point) => point.deposant))].sort();
+  res.json({
+    data: {
+      entite_id: filters.entiteId,
+      periode: filters.periode,
+      inventeurs,
+      deposants,
+      points: points.map((point) => ({
+        ...point, x: inventeurs.indexOf(point.inventeur), y: deposants.indexOf(point.deposant),
+      })),
+      sources: getSourcesBrevets().map((source, index) => index === 0
+        ? { ...source, date: meta.source_scanr?.date_extraction ?? null } : source),
     },
     provenance: provenance(meta),
   });

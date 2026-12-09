@@ -63,6 +63,35 @@ test("le sélecteur startup joint les ROR des effectifs au registre commun", asy
   assert.equal(result.provenance.date_observation, "2022-01-01");
 });
 
+test("les panels candidats sont agrégés séparément et conservent leur état provisoire", async () => {
+  meta.bpi.infos_entreprises = { source: { date_extraction: "2022-01-01" } };
+  collections.startups_panels = {
+    find: (filter) => {
+      calls.push({ filter });
+      return { toArray: async () => [
+        { discipline_code: "LS1", nb_startups: 2, statut: "disponible" },
+        { discipline_code: "LS1", nb_startups: 1, statut: "provisoire" },
+        { discipline_code: "LS2", nb_startups: 2, statut: "disponible" },
+      ] };
+    },
+  };
+  try {
+    const result = await request("/suivi-recherche/innovation/startups/panels", { domaine: "LS" });
+    assert.deepEqual(result.data.panels, [
+      { panel: "LS1", nombre: 3, provisoire: true },
+      { panel: "LS2", nombre: 2, provisoire: false },
+    ]);
+    assert.deepEqual(calls.at(-1).filter.discipline_code, { $regex: "^LS" });
+    await assert.rejects(
+      () => request("/suivi-recherche/innovation/startups/panels", { secteur: "c2FudGU" }),
+      /Sector filtering is unavailable/,
+    );
+  } finally {
+    delete meta.bpi.infos_entreprises;
+    delete collections.startups_panels;
+  }
+});
+
 test("l'évolution utilise les effectifs startups sans indicateur_id", async () => {
   calls.length = 0;
   const result = await request("/suivi-recherche/innovation/startups/evolution");
