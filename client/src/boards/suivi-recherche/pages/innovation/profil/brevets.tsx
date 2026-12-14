@@ -5,9 +5,9 @@ import BrevetsAlignementChart from "./charts/brevets-alignement/index.tsx";
 import BrevetsComplementaireChart from "./charts/brevets-complementaires/index.tsx";
 import BrevetsEvolutionChart from "./charts/brevets-evolution/index.tsx";
 import BrevetsInventeursChart from "./charts/brevets-inventeurs/index.tsx";
-import BrevetsTechnologiesChart from "./charts/brevets-technologies/index.tsx";
 import BrevetsChiffresCles from "./components/brevets-chiffres-cles/index.tsx";
 import MethodeBrevets from "./components/methode-brevets/index.tsx";
+import { ENTITE_NATIONALE } from "../../../api/index.ts";
 import { useInnovation } from "../context.ts";
 
 export default function BrevetsProfil() {
@@ -26,11 +26,8 @@ export default function BrevetsProfil() {
       <BrevetsChiffresCles />
       <BrevetsEvolutionChart />
       <BrevetsCpcChart />
-      <BrevetsAlignementChart />
-      <BrevetsTechnologiesChart />
-      <BrevetsComplementaireChart indicateur="publications" />
-      <BrevetsComplementaireChart indicateur="portee" />
-      <BrevetsComplementaireChart indicateur="nouveaute" />
+      {selection.entiteId !== ENTITE_NATIONALE && <BrevetsAlignementChart />}
+      <BrevetsComplementaireChart />
       <BrevetsInventeursChart />
       <MethodeBrevets meta={brevetsMeta} />
     </>

@@ -84,19 +84,6 @@ export type BrevetsInventeurs = {
   sources: SourceDonnees[];
 };
 
-export type BrevetsTechnologies = {
-  entite_id: string;
-  annee: number | null;
-  points: {
-    cpc: string;
-    indice: { valeur: number; part: BrevetsRatio; reference: BrevetsRatio };
-    croissance: { valeur: number; depart: number; arrivee: number };
-    nombre: number;
-    fiable: boolean;
-  }[];
-  sources: SourceDonnees[];
-};
-
 export type BrevetsCpc = {
   cpc_code: string;
   nb_familles: number;
@@ -210,11 +197,11 @@ export const useBrevetsEvolution = (selection: Selection | null) =>
     placeholderData: keepPreviousData,
   });
 
-export const useBrevetsComplementaire = (selection: Selection | null, indicateur: "portee" | "nouveaute" | "publications") =>
+export const useBrevetsComplementaire = (selection: Selection | null) =>
   useQuery({
     enabled: Boolean(selection),
-    queryKey: ["suivi-recherche", "innovation", "brevets", indicateur, ...getSelectionKey(selection)],
-    queryFn: () => fetchData<BrevetsComplementaire>(`${BASE_URL}/${indicateur}?${getParams(selection)}`),
+    queryKey: ["suivi-recherche", "innovation", "brevets", "publications", ...getSelectionKey(selection)],
+    queryFn: () => fetchData<BrevetsComplementaire>(`${BASE_URL}/publications?${getParams(selection)}`),
     placeholderData: keepPreviousData,
   });
 
@@ -231,14 +218,6 @@ export const useBrevetsInventeurs = (selection: Selection | null) =>
     enabled: Boolean(selection),
     queryKey: ["suivi-recherche", "innovation", "brevets", "inventeurs", ...getSelectionKey(selection)],
     queryFn: () => fetchData<BrevetsInventeurs>(`${BASE_URL}/inventeurs?${getParams(selection)}`),
-    placeholderData: keepPreviousData,
-  });
-
-export const useBrevetsTechnologies = (selection: Selection | null) =>
-  useQuery({
-    enabled: Boolean(selection),
-    queryKey: ["suivi-recherche", "innovation", "brevets", "technologies", ...getSelectionKey(selection)],
-    queryFn: () => fetchData<BrevetsTechnologies>(`${BASE_URL}/technologies?${getParams(selection)}`),
     placeholderData: keepPreviousData,
   });
 

@@ -54,7 +54,7 @@ export default function StartupsPanelsChart() {
   const premier = data.panels[0];
   return (
     <ChartBusy busy={query.isPlaceholderData || busy}>
-      {!premier ? <p role="status">Aucune start-up associée à un panel candidat pour cette sélection.</p> : (
+      {!premier ? <p role="status">Aucune donnée de panel candidat disponible pour cette sélection.</p> : (
         <ChartWrapper config={{
           id: "suivi-recherche-startups-panels",
           title: { fr: titre, size: "h3", look: "h5" },

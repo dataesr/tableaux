@@ -74,7 +74,7 @@ export default function StartupsProfilCharts({ entites, selection }: Props) {
       />
       ) : (
         <p role="status">
-          Aucune création recensée pour la répartition sectorielle sur cette période.
+          Aucune donnée de répartition sectorielle disponible pour cette sélection.
         </p>
       )}
     </ChartBusy>

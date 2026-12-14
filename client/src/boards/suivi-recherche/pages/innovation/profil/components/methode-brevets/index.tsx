@@ -13,8 +13,10 @@ export default function MethodeBrevets({ meta }: { meta: BrevetsMeta }) {
         {meta.methode.map((texte) => <li key={texte}>{texte}</li>)}
       </ul>
       <p>
-        Le seuil de fiabilité est de {meta.seuils.familles} familles. Les années provisoires sont les
-        {" "}{meta.annees_provisoires.length} années les plus récentes ; elles sont signalées dans les graphiques.
+        Le seuil de fiabilité est de {meta.seuils.familles} familles.{" "}
+        {meta.annees_provisoires.length
+          ? `Années provisoires dans la période publiée : ${meta.annees_provisoires.join(", ")}.`
+          : "Aucune année de la période publiée n’est provisoire selon la source."}
       </p>
       {controles.length > 0 && (
         <>

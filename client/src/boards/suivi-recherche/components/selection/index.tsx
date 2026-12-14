@@ -2,7 +2,6 @@ import { Container, SegmentedControl, SegmentedElement, Select, SelectOption, To
 import { useEffect, useId, useMemo, useState } from "react";
 
 import { useBiblioDisciplines, useBiblioEntites, useBiblioMeta } from "../../api";
-import { useInnovationEntites, useInnovationMeta } from "../../api/innovation.ts";
 import type { Entite } from "../../api";
 import { useSelection } from "../../hooks/use-selection";
 
@@ -15,20 +14,17 @@ function optionLabel(entite: Entite) {
 type SelectionBarProps = {
   // La page propose la vue « avec ses établissements composantes » (`include_components`)
   composantes?: boolean;
-  innovation?: boolean;
   pays?: boolean;
 };
 
 // Sélection commune aux pages : périmètre d'analyse, période, discipline (paramètres d'URL, voir use-selection).
 // `pays` : la vue compare des pays ; le choix d'établissement, sans effet, est remplacé par une mention fixe.
-export default function SelectionBar({ composantes = false, innovation = false, pays = false }: SelectionBarProps) {
+export default function SelectionBar({ composantes = false, pays = false }: SelectionBarProps) {
   const meta = useBiblioMeta();
   const disciplines = useBiblioDisciplines();
   const entites = useBiblioEntites();
-  const innovationMeta = useInnovationMeta(innovation);
-  const innovationEntites = useInnovationEntites(innovation);
-  const annees = innovation ? innovationMeta.data?.annees : meta.data?.annees;
-  const entitesActives = innovation ? innovationEntites.data : entites.data;
+  const annees = meta.data?.annees;
+  const entitesActives = entites.data;
   const { etablissement, selection, setParams } = useSelection(
     annees ? { annees } : undefined,
     entitesActives,

@@ -66,7 +66,7 @@ mock.module(new URL("../collections.js", import.meta.url), {
           },
         };
       }
-      if (["brevets_portee", "brevets_nouveaute", "brevets_publications", "brevets_alignement", "brevets_technologies", "brevets_technologies_panels", "brevets_inventeurs"].includes(name)) {
+      if (["brevets_publications", "brevets_alignement", "brevets_technologies_panels", "brevets_inventeurs"].includes(name)) {
         return {
           distinct: async () => annees,
           find: (filter) => ({ toArray: async () => rowsFor(name, {
@@ -105,6 +105,20 @@ test("les métadonnées dérivent les années provisoires et exposent seuils, m�
   assert.equal(result.data.sources[0].libelle, "scanR — brevets (export dénormalisé)");
 });
 
+test("les années provisoires proviennent de la source avant filtrage de la période publiée", async () => {
+  meta.annees_provisoires = [2022];
+  try {
+    const metadata = await request("/suivi-recherche/innovation/brevets/meta");
+    const evolution = await request("/suivi-recherche/innovation/brevets/evolution", {
+      year_min: "2021", year_max: "2022",
+    });
+    assert.deepEqual(metadata.data.annees_provisoires, [2022]);
+    assert.deepEqual(evolution.data.annees.map(({ provisoire }) => provisoire), [false, true]);
+  } finally {
+    delete meta.annees_provisoires;
+  }
+});
+
 test("les filtres de période invalides sont rejetés", async () => {
   await assert.rejects(
     () => request("/suivi-recherche/innovation/brevets/indicateurs", { year_min: "2022", year_max: "2020" }),
@@ -140,21 +154,10 @@ test("les lignes d'une année sont additionnées sans répéter la référence n
   }
 });
 
-test("les indicateurs complémentaires agrègent les familles par année et conservent les années absentes", async () => {
-  complementaryRows.push(
-    { ...scienceRows[3], nb_familles_multi_offices: 15 },
-    { ...scienceRows[3], nb_familles: 10, nb_familles_multi_offices: 2 },
-    { ...scienceRows[3], cpc_code: "A61K", nb_familles_multi_offices: 10 },
-  );
-  try {
-    const result = await request("/suivi-recherche/innovation/brevets/portee", {
-      ror_id: "012345678", year_min: "2020", year_max: "2021",
-    });
-    assert.deepEqual(result.data.annees[0].ratio, { valeur: 0.34, numerateur: 17, denominateur: 50 });
-    assert.equal(result.data.annees[1].ratio, null);
-    assert.equal(result.data.annees[0].fiable, true);
-  } finally {
-    complementaryRows.length = 0;
+test("les routes des indicateurs retirés ne sont plus exposées", () => {
+  for (const indicateur of ["portee", "nouveaute", "technologies"]) {
+    assert.equal(router.stack.some((layer) =>
+      layer.route?.path === `/suivi-recherche/innovation/brevets/${indicateur}`), false);
   }
 });
 
@@ -197,23 +200,6 @@ test("les paires inventeur-déposant restent distinctes sans construire de total
       { inventeur: "FR", deposant: "FR", nombre: 17 },
       { inventeur: "FR", deposant: "US", nombre: 4 },
     ]);
-  } finally {
-    complementaryRows.length = 0;
-  }
-});
-
-test("les technologies conservent les effectifs de croissance et de spécialisation", async () => {
-  complementaryRows.push(
-    { ...scienceRows[3], cpc_code: "A61K", nb_familles: 20, nb_familles_entite: 40,
-      nb_familles_source_cpc: 100, nb_familles_source: 400 },
-    { ...scienceRows[3], annee: 2015, cpc_code: "A61K", nb_familles_source_cpc: 50 },
-  );
-  try {
-    const result = await request("/suivi-recherche/innovation/brevets/technologies", {
-      ror_id: "012345678", year_min: "2020", year_max: "2020",
-    });
-    assert.equal(result.data.points[0].indice.valeur, 2);
-    assert.deepEqual(result.data.points[0].croissance, { valeur: 100, depart: 50, arrivee: 100 });
   } finally {
     complementaryRows.length = 0;
   }
