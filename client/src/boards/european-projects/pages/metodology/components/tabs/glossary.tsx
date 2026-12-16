@@ -7,7 +7,7 @@ export default function Glossary() {
         Glossaire
       </Title>
 
-      <Title as="h3" look="h6">
+      <Title as="h3" look="h6" className="fr-mt-4w">
         Le programme-cadre
       </Title>
       <div>
@@ -49,7 +49,7 @@ export default function Glossary() {
         </ul>
       </div>
 
-      <Title as="h3" look="h6">
+      <Title as="h3" look="h6" className="fr-mt-4w">
         Les instruments
       </Title>
       <div>
@@ -82,7 +82,7 @@ export default function Glossary() {
         </ul>
       </div>
 
-      <Title as="h3" look="h6">
+      <Title as="h3" look="h6" className="fr-mt-4w">
         Les acteurs et les données
       </Title>
       <div>

@@ -387,19 +387,23 @@
     "en": "Summary",
     "fr": "Synthèse"
   },
-  "tab1": {
+  "scope": {
     "en": "Scope and indicators",
     "fr": "Périmètre et indicateurs"
   },
-  "tab2": {
-    "en": "Entity processing,",
+  "architecture": {
+    "en": "Programme architecture",
+    "fr": "Architecture du programme"
+  },
+  "entity_process": {
+    "en": "Entity processing",
     "fr": "Traitement des entités"
   },
-  "tab3": {
+  "data_process": {
     "en": "Data processing",
     "fr": "Traitement des données"
   },
-  "tab4": {
+  "glossary": {
     "en": "Glossary and useful links",
     "fr": "Glossaire et liens utiles"
   },

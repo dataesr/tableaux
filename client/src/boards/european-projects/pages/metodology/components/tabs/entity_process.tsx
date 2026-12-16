@@ -6,34 +6,33 @@ export default function Entity_process() {
       <Text>Dans les données eCorda, chaque participant est identifié par un PIC (Participant Identification Code). Le MESRE complète cette information afin de suivre les entités dans le temps, de les qualifier et de les localiser.</Text>
 
       {/* ------------------------------------------------------------------ */}
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mt-6w fr-mb-2w">
         Le référentiel des PIC
       </Title>
       <Text>
         Le référentiel legalEntities répertorie les PIC et les informations qui leur sont associées. La variable <code>generalState</code> renseigne l'état du PIC, et non celui du participant : DECLARED, VALIDATED, SUSPENDED, SLEEPING, BLOCKED ou
         DEPRECATED. Pour les PIC ne disposant que d'une seule entrée dans legalEntities, les informations associées sont conservées même lorsque le statut du PIC n'est pas valide.
       </Text>
-      <br />
 
       {/* ------------------------------------------------------------------ */}
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mt-6w fr-mb-2w">
         Une entité, plusieurs PIC
       </Title>
-      <div>
+      <div className="fr-mb-3w">
         <ul>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Problématique</strong>
             <br />
             Une même entité peut être enregistrée sous plusieurs PIC : sur les périodes H2020 et Horizon Europe, projets évalués et lauréats confondus, une vingtaine de PIC peuvent ainsi être liés au CNRS. Si l'information est en grande partie
             homogénéisée au niveau du PIC dans les projets lauréats, le problème persiste dans les projets évalués. Il rend difficile le suivi des participants d'un programme-cadre à l'autre.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Solution retenue</strong>
             <br />
             Chaque entité, quel que soit le nombre de PIC qu'elle détient, est rattachée à un identifiant unique issu d'un référentiel utilisé par le MESRE (SIRENE, ROR, référentiel interne). Cette mise en correspondance porte sur l'ensemble des
             entités, tous pays confondus.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Mise en œuvre</strong>
             <ul style={{ listStyle: "circle", paddingLeft: "1.2rem" }}>
               <li>
@@ -48,7 +47,7 @@ export default function Entity_process() {
             </ul>
             Les dénominations et les catégorisations des entités sont issues des référentiels associés aux identifiants.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Limites</strong>
             <br />
             Le processus d'identification n'est pas exhaustif. Un participant peut ne pas être rattaché à une entrée de référentiel lorsque :
@@ -60,29 +59,28 @@ export default function Entity_process() {
           </li>
         </ul>
       </div>
-      <br />
 
       {/* ------------------------------------------------------------------ */}
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mt-6w fr-mb-2w">
         Les structures de recherche françaises
       </Title>
       <Text>Pour analyser la participation française au plus près des acteurs, le MESRE identifie les structures de recherche impliquées dans les projets portés par une institution académique. Ce travail est en cours. Il vise à :</Text>
-      <div>
+      <div className="fr-mb-3w">
         <ul>
           <li>prendre en compte la spécificité de la recherche universitaire française en identifiant les structures les plus proches de l'activité de recherche,</li>
           <li>qualifier et catégoriser l'ensemble des participants,</li>
           <li>localiser les activités de recherche à un niveau géographique fin, en limitant les effets de siège.</li>
         </ul>
       </div>
-      <div>
+      <div className="fr-mb-3w">
         <ul>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Contribution des organismes de recherche</strong>
             <br />
             Le processus repose d'abord sur la collaboration des organismes de recherche (CEA, CNRS, INRAE, Inria, ONERA). Chacun attribue à ses participations un identifiant propre ou un numéro RNSR (Répertoire national des structures de recherche)
             et ajoute si nécessaire une information géographique permettant d'atténuer les effets de siège.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Appariement semi-automatisé</strong>
             <br />
             Le département Ingénierie et science des données complète l'identification par des méthodes semi-automatisées, notamment l'appariement de chaînes de caractères avec des annuaires et référentiels institutionnels :
@@ -128,9 +126,8 @@ export default function Entity_process() {
           </li>
         </ul>
       </div>
-      <br />
       {/* ------------------------------------------------------------------ */}
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mt-6w fr-mb-2w">
         La localisation
       </Title>
       <Text>

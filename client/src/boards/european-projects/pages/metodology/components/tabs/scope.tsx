@@ -36,29 +36,29 @@ export default function Scope() {
   })
   return (
     <>
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mb-2w">
         Le périmètre des données retenues pour l'analyse
       </Title>
-      <div>
+      <div className="fr-mb-3w">
         <ul>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Projets évalués</strong>
             <br />
             Ensemble des propositions déposées et évaluées, hors propositions inadmissibles, inéligibles, retirées ou sans information sur leur état d’évaluation.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Projets lauréats</strong>
             <br />
             Ensemble des projets lauréats, hors projets rejetés lors de la négociation. Sont pris en compte les projets signés, suspendus, terminés, clôturés et en cours de négociation.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Programmes</strong>
             <br />
             Le programme EURATOM n'est pas intégré aux données eCorda pour Horizon Europe (2021-2027). Il est donc exclu des calculs pour les PCRI précédents.
             <br />
             Pour les évolutions, l'analyse couvre l'ensemble des PCRI depuis le FP6 (2002-2006). Pour le FP6 sont uniquement disponibles les projets lauréats.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Pays</strong>
             <br />
             Les territoires d'outre-mer sont rattachés au pays dont ils dépendent, qu'il s'agisse d'un État membre ou non (par exemple, Porto Rico et Guam sont comptabilisés avec les États-Unis). Le périmètre « France » inclut donc l'ensemble des
@@ -66,7 +66,7 @@ export default function Scope() {
             Wallis-et-Futuna), la Nouvelle-Calédonie, les Terres australes et antarctiques françaises et Clipperton. Il comprend également les écoles françaises à l'étranger : l'École française d'Athènes, l'École française de Rome, la Casa de
             Velázquez (Madrid), l'Institut français d'archéologie orientale (Le Caire) et l'École française d'Extrême-Orient.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Entités européennes et internationales</strong>
             <br />
             Ces entités ne sont rattachées à aucun pays mais à une zone spécifique (zone européenne ou zone internationale). Leur repérage permet de proposer deux visions de la participation au programme-cadre : une vision proche de celle de la
@@ -138,21 +138,21 @@ export default function Scope() {
           </li>
         </ul>
       </div>
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mt-6w fr-mb-2w">
         Les 4 indicateurs de base
       </Title>
       <Text>
         Chaque indicateur peut être mesuré à deux stades : sur les <strong>projets évalués</strong> (ce qui a été demandé) et sur les <strong>projets lauréats</strong> (ce qui a été obtenu).
       </Text>
-      <div>
+      <div className="fr-mb-3w">
         <ul>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Nombre de projets</strong>
             <br />
             Un projet est soit un projet lauréat, soit une proposition évaluée (dite projet évalué). Pour un pays, on compte les projets (ou propositions) dans lesquels au moins une de ses entités participe (trois institutions françaises dans un même
             projet = un seul projet pour la France).
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Nombre de participants et de candidats</strong>
             <br />
             Un <em>candidat</em> est une organisation disposant de la personnalité juridique qui peut déposer une proposition auprès de la Commission européenne, seule ou au sein d’un consortium selon les critères de sélection des appels à projets.
@@ -160,7 +160,7 @@ export default function Scope() {
             <br />
             Pour un pays, on compte le nombre d’entités indépendantes qui participent à un projet donné (trois institutions françaises dans un même projet = trois participants pour la France).
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Nombre de projets coordonnés (ou coordinations)</strong>
             <br />
             Dans la plupart des projets du PCRI, les candidats constituent un consortium composé d’un coordinateur et de participants. Le coordinateur est l'interlocuteur privilégié de la Commission en particulier pendant la négociation, puis tout au
@@ -177,7 +177,7 @@ export default function Scope() {
             </ul>
             ainsi que les programmes de réseaux et d'infrastructures spécifiques tels que les actions COST et le projet GEANT, dont les modes de gouvernance et de gestion financière diffèrent des instruments collaboratifs classiques.
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Financements demandés ou obtenus</strong>
             <br />
             Chaque participant déclare le coût total qu’il doit assumer dans un projet et sollicite une aide de l’Union européenne. C’est ce montant, demandé (projets évalués) ou obtenu (projets lauréats), qui est repris dans les analyses.
@@ -186,21 +186,20 @@ export default function Scope() {
           </li>
         </ul>
       </div>
-      <br />
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mt-6w fr-mb-2w">
         Des indicateurs de base aux indicateurs dérivés
       </Title>
       <Text>Tous les autres indicateurs du site sont calculés à partir de ces quatre mesures.</Text>
-      <div>
+      <div className="fr-mb-3w">
         <ul>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Parts</strong>
             <br />
             Une part rapporte la valeur d’un pays à celle d’un ensemble de référence (l'ensemble des pays, par exemple), pour chacun des quatre indicateurs, au stade évalué comme au stade lauréat.
             <br />
             <em>Part des financements obtenus par la France = financements obtenus par la France / ensemble des financements obtenus tous pays confondus</em>
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Taux de succès</strong>
             <br />
             Un taux de succès compare ce qui a été obtenu à ce qui a été évalué, pour chacun des quatre indicateurs.
@@ -209,7 +208,7 @@ export default function Scope() {
             <br />
             <em>Taux de succès des financements = financements obtenus / financements demandés</em>
           </li>
-          <li>
+          <li className="fr-mb-2w">
             <strong>Collaborations</strong>
             <br />
             Les collaborations se déduisent des projets et des participations : deux pays collaborent lorsqu'au moins un participant de chaque pays figure dans un même projet. Le nombre de projets en commun mesure l’intensité de la collaboration, et
