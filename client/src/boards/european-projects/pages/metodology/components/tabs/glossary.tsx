@@ -1,4 +1,4 @@
-import { Title, Text } from "@dataesr/dsfr-plus";
+import { Title } from "@dataesr/dsfr-plus";
 
 export default function Glossary() {
   return (
@@ -116,12 +116,13 @@ export default function Glossary() {
           </li>
         </ul>
       </div>
-      <br />
 
-      <Title as="h2" look="h4">
+      <Title as="h2" look="h4" className="fr-mt-6w">
         Liens utiles
       </Title>
-      <Text>Commission européenne</Text>
+      <Title as="h6" look="h6" className="fr-mt-2w">
+        Commission européenne
+      </Title>
       <div>
         <ul>
           <li>
@@ -155,7 +156,9 @@ export default function Glossary() {
           </li>
         </ul>
       </div>
-      <Text>France</Text>
+      <Title as="h3" look="h6" className="fr-mt-4w">
+        France
+      </Title>
       <div>
         <ul>
           <li>

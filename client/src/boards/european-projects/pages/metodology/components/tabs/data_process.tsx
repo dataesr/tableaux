@@ -11,7 +11,7 @@ export default function Data_process() {
   return (
     <>
       <Text>
-        Les données eCorda font l'objet de plusieurs traitements avant analyse : application de filtres de sélection, création de variables et adaptation des nomenclatures aux besoins du MESRE.
+        Les données eCorda font l'objet de plusieurs traitements, par le département Ingénierie et science des données, avant analyse : application de filtres de sélection, création de variables et adaptation des nomenclatures aux besoins du MESRE.
       </Text>
 
       {/* ------------------------------------------------------------------ */}
