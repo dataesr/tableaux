@@ -224,6 +224,30 @@ test("les publications utilisent leur propre dénominateur et refusent la vue av
   }
 });
 
+test("les années de publication ne reprennent pas les années provisoires de dépôt des brevets", async () => {
+  meta.annees_provisoires = [2020, 2021, 2022];
+  try {
+    const result = await request("/suivi-recherche/innovation/brevets/publications", {
+      year_min: "2020", year_max: "2022",
+    });
+    assert.deepEqual(result.data.annees.map(({ provisoire }) => provisoire), [false, false, false]);
+  } finally {
+    delete meta.annees_provisoires;
+  }
+});
+
+test("les seules années de publication déclarées provisoires par Athena sont signalées", async () => {
+  meta.annees_provisoires_publications = [2021];
+  try {
+    const result = await request("/suivi-recherche/innovation/brevets/publications", {
+      year_min: "2020", year_max: "2022",
+    });
+    assert.deepEqual(result.data.annees.map(({ provisoire }) => provisoire), [false, true, false]);
+  } finally {
+    delete meta.annees_provisoires_publications;
+  }
+});
+
 test("les panels ERC filtrent les familles de brevets sans dupliquer les panels candidats", async () => {
   const result = await request("/suivi-recherche/innovation/brevets/indicateurs", {
     year_min: "2020", year_max: "2022", discipline: "PE2",

@@ -305,6 +305,7 @@ router.route(`${BASE}/publications`).get(async (req, res) => {
   if (filters.avecComposantes) {
     throw new BadRequestError("Publication links are unavailable for establishments with components");
   }
+  const anneesProvisoiresPublications = new Set(meta.annees_provisoires_publications ?? []);
   const biblioMeta = await (await getCollection("biblio_meta")).findOne({}, { projection: { snapshot_openalex: 1 } });
   const rows = filters.periode ? await collection.find({
     ...(await matchEntites([filters.entiteId], filters.avecComposantes)),
@@ -334,7 +335,7 @@ router.route(`${BASE}/publications`).get(async (req, res) => {
         annee,
         ratio: counts ? ratio(counts.numerateur, counts.denominateur) : null,
         fiable: counts ? reliability(counts.denominateur, BREVETS_SEUIL_FAMILLES) : null,
-        provisoire: true,
+        provisoire: anneesProvisoiresPublications.has(annee),
       };
     })
     : [];

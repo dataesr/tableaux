@@ -40,7 +40,7 @@ function optionsFor(rows: Annee[]): HighchartsInstance.Options {
   return createChartOptions("line", {
     chart: { height: 380 },
     xAxis: { categories: rows.map(anneeLabel), title: { text: INDICATEUR.annee } },
-    yAxis: { min: 0, max: 100, title: { text: INDICATEUR.axe } },
+    yAxis: { min: 0, title: { text: INDICATEUR.axe } },
     tooltip: {
       formatter: function () {
         const row = rows.find((item) => anneeLabel(item) === String(this.key));
