@@ -29,14 +29,14 @@ type Node = { code: string; name: string; sort: string; children: Node[]; topics
 const labels = {
   fr: {
     intro:
-      "L'architecture du programme-cadre est présentée du pilier jusqu'au topic : pilier, programme, thématique, destination et code du topic.",
+      "L'architecture du programme-cadre est présentée du pilier jusqu'à la destination : pilier, programme, thématique, destination.",
     loading: "Chargement...",
     error: "Impossible de charger l'architecture du programme.",
     noResult: "Aucun topic disponible.",
   },
   en: {
     intro:
-      "The framework programme architecture is shown from pillar to topic: pillar, programme, thematic, destination and topic code.",
+      "The framework programme architecture is shown from pillar to destination: pillar, programme, thematic, destination.",
     loading: "Loading...",
     error: "Unable to load the programme architecture.",
     noResult: "No topic available.",
@@ -151,19 +151,19 @@ export default function Architecture() {
       <div className="fr-mb-3w">
         <ul>
           <li className="fr-mb-2w">
-            <strong>Pilier</strong> (<code>pilier_code</code>) et <strong>programme</strong> (<code>programme_code</code>)
+            <strong>Pilier</strong> et <strong>programme</strong>
             <br />
-            Issus de la table topicLbDivisions : le pilier correspond au niveau 2 (<code>lvl2Code</code>, par exemple HORIZON.2 - Global Challenges and European Industrial Competitiveness) et le programme au niveau 3 (
-            <code>lvl3Code</code>, par exemple HORIZON.2.4 - Digital, Industry and Space). Deux programmes sont ajoutés par le MESRE dans le pilier 2 : les Missions (HORIZON.2.MISS) et le New European Bauhaus (HORIZON.2.NEB).
+            Le pilier correspond au niveau 2 de l'arborescence (par exemple le pilier 2 - Global Challenges and European Industrial Competitiveness est codifié HORIZON.2) et le programme au niveau 3 (
+              par exemple Digital, Industry and Space est codifié HORIZON.2.4). Deux programmes sont ajoutés par le MESRE dans le pilier 2 : les Missions (HORIZON.2.MISS) et le New European Bauhaus (HORIZON.2.NEB).
           </li>
           <li className="fr-mb-2w">
-            <strong>Thématique</strong> (<code>thema_code</code>)
+            <strong>Thématique</strong>
             <br />
             Elle distingue au sein d'un programme les grands ensembles de topics (clusters et leurs sous-ensembles, partenariats public-privé, missions, instruments EIC...). Elle est repérée par une chaîne de caractères distinctive du{" "}
             <code>topicCode</code> de la table Topics (par exemple HLTH, CL, MISS, JU).
           </li>
           <li className="fr-mb-2w">
-            <strong>Destination</strong> (<code>destination_code</code>)
+            <strong>Destination</strong>
             <br />
             Elle correspond au niveau le plus fin du <code>topicCode</code>, en général la dernière chaîne de caractères significative.
           </li>
@@ -180,10 +180,10 @@ export default function Architecture() {
       <div className="fr-mb-3w">
         <ul>
           <li className="fr-mb-2w">
-            <strong>ERC</strong> : destinations par type de financement, ERC-2024-<strong>ADG</strong> (STG, COG, ADG, SyG, POC, PERA, SJI).
+            <strong>ERC</strong> : les destinations correspondent aux types de financement, ERC-2024-<strong>ADG</strong> (STG, COG, ADG, SyG, POC, PERA, SJI).
           </li>
           <li className="fr-mb-2w">
-            <strong>MSCA</strong> : destinations par action, HORIZON-MSCA-2022-<strong>SE</strong>-01-01 (DN, PF, SE, COFUND, CITIZENS).
+            <strong>MSCA</strong> : les destinations correspondent aux types de financement, HORIZON-MSCA-2022-<strong>SE</strong>-01-01 (DN, PF, SE, COFUND, CITIZENS).
           </li>
           <li className="fr-mb-2w">
             <strong>Infrastructures de recherche</strong> : destinations préfixées par INFRA, HORIZON-INFRA-2023-<strong>EOSC</strong> devient INFRAEOSC (INFRADEV, INFRASERV, INFRATECH, INFRANET, INFRAEOSC), ainsi que GEANT.
@@ -201,7 +201,7 @@ export default function Architecture() {
             <strong>Clusters</strong>
             <br />
             Pour le programme Health (HORIZON.2.1), la thématique est repérée par HLTH (HORIZON-<strong>HLTH</strong>-2022-DISEASE-07-01) ; pour les autres programmes, par CL (HORIZON-<strong>CL</strong>6-2022-CIRCBIO). La destination
-            correspond à la destination du programme de travail, numérotée (HORIZON-CL6-2022-<strong>CIRCBIO</strong> devient Destination 3-CIRCBIO).
+            correspond à la destination du programme de travail, par exemple HORIZON-CL6-2022-<strong>CIRCBIO</strong> devient la Destination <strong>CIRCBIO</strong>.
             <br />
             Les clusters 4 et 5 sont déclinés en sous-thématiques :
             <ul style={{ listStyle: "circle", paddingLeft: "1.2rem" }}>
@@ -256,7 +256,7 @@ export default function Architecture() {
       <div className="fr-mb-3w">
         <ul>
           <li className="fr-mb-2w">
-            <strong>EIC</strong> : la thématique correspond à l'instrument (PATHFINDER, TRANSITION, ACCELERATOR) et la destination distingue les appels ouverts (OPEN) des appels thématiques (CHALLENGES) : HORIZON-EIC-2022-
+            <strong>EIC</strong> : la thématique correspond aux trois stades de maturité technologique : PATHFINDER, TRANSITION, ACCELERATOR et la destination distingue les appels ouverts (OPEN) des appels thématiques (CHALLENGES) : HORIZON-EIC-2022-
             <strong>PATHFINDER</strong>
             <strong>CHALLENGES</strong>-01-05. Les prix sont regroupés dans la thématique PRIZE (EPWI, EUIPA, EUSIC, ICAPITAL, HUMANITARIAN).
           </li>
